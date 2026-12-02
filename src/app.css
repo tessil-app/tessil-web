@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./lib/components/v3/tokens.css";
 
 @font-face {
   font-family: "Switzer";
