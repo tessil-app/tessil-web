@@ -15,7 +15,7 @@
 
 <label
   class={cn(
-    "flex items-center gap-2 rounded-md border border-border bg-card px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
+    "flex items-center gap-2 rounded-md border border-input bg-card px-2.5 transition-[border-color,box-shadow] duration-150 focus-within:border-primary focus-within:shadow-[inset_0_0_0_0.5px_var(--primary)]",
     className,
   )}
 >
@@ -25,6 +25,6 @@
     type="search"
     bind:value
     {placeholder}
-    class="min-w-0 flex-1 bg-transparent py-[9px] text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+    class="min-w-0 flex-1 bg-transparent py-[5px] text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
   />
 </label>

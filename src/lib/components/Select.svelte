@@ -28,7 +28,7 @@
     <select
       {id}
       bind:value
-      class="w-full appearance-none py-[9px] pl-3 pr-9 text-base sm:text-sm bg-card border border-input rounded-md text-foreground cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 disabled:cursor-not-allowed"
+      class="w-full appearance-none py-[5px] pl-2.5 pr-9 text-base sm:text-sm bg-card border border-input rounded-md text-foreground cursor-pointer transition-[border-color,box-shadow] duration-150 focus:outline-none focus-visible:border-primary focus-visible:shadow-[inset_0_0_0_0.5px_var(--primary)] disabled:opacity-50 disabled:cursor-not-allowed"
       {...rest}
     >
       {#each options as option (option.value)}

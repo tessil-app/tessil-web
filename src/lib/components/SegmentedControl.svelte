@@ -34,7 +34,7 @@
   <div
     role="group"
     aria-label={label}
-    class="flex gap-2 flex-wrap"
+    class="inline-flex max-w-full flex-wrap gap-0.5 rounded-[9px] bg-secondary p-0.5"
   >
     {#each options as opt (keyFor(opt.value))}
       {@const isActive = opt.value === value}
@@ -44,10 +44,10 @@
         {disabled}
         aria-pressed={isActive}
         class={cn(
-          "hover:cursor-pointer flex-1 py-2 px-3 text-sm rounded-full transition-[background-color,color] duration-200 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
+          "hover:cursor-pointer flex-1 py-1 px-3 text-[13px] rounded-[7px] whitespace-nowrap transition-[background-color,color] duration-200 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60",
           isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-secondary text-secondary-foreground hover:bg-accent"
+            ? "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--input)]"
+            : "text-muted-foreground hover:text-foreground"
         )}
       >
         {opt.label}

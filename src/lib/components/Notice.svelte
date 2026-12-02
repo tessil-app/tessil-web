@@ -16,7 +16,7 @@
 
 <div
   class={cn(
-    "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-border bg-card p-4",
+    "flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-md bg-secondary px-3 py-2.5",
     className,
   )}
 >

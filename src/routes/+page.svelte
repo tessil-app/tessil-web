@@ -55,12 +55,6 @@
       // Clipboard refused; the text is on the page to select by hand.
     }
   }
-
-  // The header and page ground take the v3 paper colour while this page is open.
-  $effect(() => {
-    document.documentElement.classList.add("v3-page");
-    return () => document.documentElement.classList.remove("v3-page");
-  });
 </script>
 
 <Seo title={t.pageTitle} description={t.pageDescription} path="/" structured={false} />

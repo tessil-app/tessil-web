@@ -57,13 +57,13 @@
   oncancel={handleCancel}
   onclick={handleBackdrop}
   class={cn(
-    "fixed inset-0 m-auto max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 bg-transparent backdrop:bg-foreground/15",
+    "fixed inset-0 m-auto max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 bg-transparent backdrop:bg-[rgb(10_11_13/0.4)]",
     "open:animate-in open:fade-in",
   )}
 >
   <div
     class={cn(
-      "flex flex-col max-h-[calc(100dvh-2rem)] rounded-lg border border-border bg-card text-card-foreground overflow-hidden",
+      "flex flex-col max-h-[calc(100dvh-2rem)] rounded-[14px] bg-card text-card-foreground overflow-hidden shadow-[0_0_0_1px_var(--border),0_10px_28px_-14px_rgb(19_20_22/0.3)]",
       className,
     )}
   >
@@ -93,7 +93,7 @@
     {/if}
 
     {#if footer}
-      <div class="shrink-0 flex items-center justify-end gap-2 px-6 py-4 border-t border-border bg-muted/30">
+      <div class="shrink-0 flex items-center justify-end gap-2 px-6 py-4 border-t border-border">
         {@render footer()}
       </div>
     {/if}

@@ -11,6 +11,8 @@
 
 @theme inline {
   --font-sans: "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius-md: 0.5625rem;
+  --radius-lg: 0.6875rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -59,30 +61,30 @@
      v2 radius anchor: 0.5rem (was 0.625rem) - slightly tighter
      baseline that cascades through every Tailwind-derived radius. */
   --radius: 0.5rem;
-  --background: #fafaf7;
-  --foreground: #1a1a1a;
+  --background: #f4f4f0;
+  --foreground: #131416;
   --card: #ffffff;
-  --card-foreground: #1a1a1a;
+  --card-foreground: #131416;
   --popover: #ffffff;
-  --popover-foreground: #1a1a1a;
+  --popover-foreground: #131416;
   --primary: #1b4dff;
   --primary-foreground: #ffffff;
-  --secondary: --alpha(var(--color-black) / 4%);
-  --secondary-foreground: #1a1a1a;
-  --muted: --alpha(var(--color-black) / 4%);
-  --muted-foreground: #5a6364;
-  --accent: #fafaf7;
-  --accent-foreground: #1a1a1a;
-  --destructive: #a03634;
-  --destructive-foreground: #7f2a28;
+  --secondary: rgb(19 20 22 / 0.05);
+  --secondary-foreground: #131416;
+  --muted: rgb(19 20 22 / 0.05);
+  --muted-foreground: #5c6166;
+  --accent: #f5f5f3;
+  --accent-foreground: #131416;
+  --destructive: #c4342d;
+  --destructive-foreground: #c4342d;
   --info: #1b4dff;
   --info-foreground: #0d2f99;
-  --success: #0f5132;
-  --success-foreground: #0a3a23;
-  --warning: #b8843c;
-  --warning-foreground: #8b5e1f;
-  --border: --alpha(var(--color-black) / 8%);
-  --input: --alpha(var(--color-black) / 10%);
+  --success: #17925a;
+  --success-foreground: #12784a;
+  --warning: #b06a00;
+  --warning-foreground: #8f5600;
+  --border: rgb(19 20 22 / 0.08);
+  --input: rgb(19 20 22 / 0.15);
   --ring: #1b4dff;
   --sidebar: #f5f3ed;
   --sidebar-foreground: color-mix(
@@ -102,30 +104,30 @@
   /* Dark palette - neutral cool near-black so the cobalt primary
      feels at home rather than colour-clashing. Background → card →
      accent forms the three-step elevation. */
-  --background: #0e0f12;
-  --foreground: #f2f3f5;
-  --card: #16181d;
-  --card-foreground: #f2f3f5;
-  --popover: #16181d;
-  --popover-foreground: #f2f3f5;
+  --background: #0d0e10;
+  --foreground: #f1f2f3;
+  --card: #17191c;
+  --card-foreground: #f1f2f3;
+  --popover: #17191c;
+  --popover-foreground: #f1f2f3;
   --primary: #1b4dff;
   --primary-foreground: #ffffff;
-  --secondary: --alpha(var(--color-white) / 4%);
-  --secondary-foreground: #f2f3f5;
-  --muted: --alpha(var(--color-white) / 4%);
-  --muted-foreground: #c0c4cc;
-  --accent: #1e2129;
-  --accent-foreground: #f2f3f5;
-  --destructive: #c46663;
-  --destructive-foreground: #e8a8a6;
+  --secondary: rgb(255 255 255 / 0.06);
+  --secondary-foreground: #f1f2f3;
+  --muted: rgb(255 255 255 / 0.06);
+  --muted-foreground: #a3a8ad;
+  --accent: #1f2125;
+  --accent-foreground: #f1f2f3;
+  --destructive: #e2564e;
+  --destructive-foreground: #ff8079;
   --info: #4a72ff;
   --info-foreground: #8da7ff;
-  --success: #10b981;
-  --success-foreground: #34d399;
-  --warning: #d4a05c;
-  --warning-foreground: #e8c389;
-  --border: --alpha(var(--color-white) / 6%);
-  --input: --alpha(var(--color-white) / 8%);
+  --success: #4cc38a;
+  --success-foreground: #4cc38a;
+  --warning: #e3a23c;
+  --warning-foreground: #e3a23c;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.17);
   --ring: #1b4dff;
   --sidebar: #0a0b0e;
   --sidebar-foreground: color-mix(

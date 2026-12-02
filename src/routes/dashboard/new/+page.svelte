@@ -34,7 +34,7 @@
       align="left"
     />
 
-    <SendPanel layout="page" returnTo="/dashboard/new" {locale} />
+    <div class="mx-auto w-full max-w-[34rem]"><SendPanel layout="sheet" returnTo="/dashboard/new" {locale} /></div>
 
     {#if sent}
       <p class="mt-4 text-sm text-muted-foreground">

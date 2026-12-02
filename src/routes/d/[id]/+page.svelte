@@ -375,12 +375,6 @@
       ? t.sawNothing
       : t.seeNothing
   );
-
-  // The header and page ground take the v3 paper colour while this page is open.
-  $effect(() => {
-    document.documentElement.classList.add("v3-page");
-    return () => document.documentElement.classList.remove("v3-page");
-  });
   const totalSize = $derived(files.reduce((sum, f) => sum + f.size, 0));
   const v3Mood = $derived.by(() => {
     if (pageStatus === "password_required" || pageStatus === "loading") return "shut" as const;

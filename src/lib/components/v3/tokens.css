@@ -61,9 +61,3 @@
 .t-in {
   animation: t-in 0.18s var(--t-appear);
 }
-
-/* A page built in v3 hands its ground colour to the shared header and body. */
-html.v3-page {
-  --background: var(--t-paper);
-  --card: var(--t-panel);
-}

@@ -40,16 +40,16 @@
   {disabled}
   onclick={toggle}
   class={cn(
-    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-150 ease-out hover:cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
-    checked ? "bg-primary" : "bg-input",
+    "relative inline-flex h-[18px] w-[30px] shrink-0 items-center rounded-[5px] transition-colors duration-150 ease-out hover:cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
+    checked ? "bg-primary" : "bg-foreground/20",
     className,
   )}
 >
   <span
     aria-hidden="true"
     class={cn(
-      "inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out",
-      checked ? "translate-x-[22px]" : "translate-x-0.5",
+      "inline-block size-[14px] rounded-[3px] bg-white transition-transform duration-150 ease-out",
+      checked ? "translate-x-[14px]" : "translate-x-[2px]",
     )}
   ></span>
 </button>

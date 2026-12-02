@@ -55,7 +55,7 @@
 >
   <div
     class={cn(
-      "flex h-full flex-col bg-background text-foreground",
+      "flex h-full flex-col bg-card text-foreground",
       className,
     )}
   >

@@ -34,7 +34,7 @@
   }: Props = $props();
 
   const base =
-    "inline-flex items-center justify-center gap-2 text-sm font-medium transition-[background-color,color,border-color] duration-200 ease-out hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+    "inline-flex items-center justify-center gap-2 text-sm font-medium transition-[background-color,color,border-color,scale] duration-150 ease-out active:scale-[0.98] disabled:active:scale-100 hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
   const radiusFor: Record<Variant, string> = {
     primary: "rounded-md",
@@ -45,18 +45,18 @@
 
   const variants: Record<Variant, string> = {
     primary:
-      "bg-primary hover:bg-primary/90 disabled:bg-muted text-primary-foreground shadow-sm",
+      "bg-primary hover:bg-[color-mix(in_srgb,var(--primary)_90%,black)] active:bg-[color-mix(in_srgb,var(--primary)_80%,black)] disabled:bg-muted disabled:text-muted-foreground text-primary-foreground",
     secondary:
-      "bg-secondary hover:bg-secondary/80 disabled:bg-muted text-secondary-foreground",
+      "bg-card hover:bg-accent disabled:bg-muted text-secondary-foreground shadow-[inset_0_0_0_1px_var(--input)] disabled:shadow-none",
     ghost:
       "bg-transparent hover:bg-accent text-muted-foreground hover:text-foreground",
     destructive:
-      "bg-transparent hover:bg-destructive/10 text-destructive-foreground",
+      "bg-destructive/10 hover:bg-destructive/15 text-destructive-foreground",
   };
 
   const sizing = $derived(
-    // 40px tall with the 20px line of text-sm.
-    iconOnly ? "p-2" : variant === "primary" ? "py-2.5 px-5" : "py-2.5 px-4",
+    // 32px tall with the 20px line of text-sm.
+    iconOnly ? "p-1.5" : "py-1.5 px-3",
   );
   const widthClass = $derived(fullWidth && !iconOnly ? "w-full" : "");
 </script>
