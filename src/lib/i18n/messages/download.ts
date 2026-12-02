@@ -49,6 +49,24 @@ const en = {
   hide: "Hide",
   reveal: "Reveal",
   artist: "Artist",
+
+  v3FilesFor: (n: number) => `${n} ${n === 1 ? "file" : "files"} for you`,
+  v3Downloading: (n: number) => `Downloading ${n} ${n === 1 ? "file" : "files"}`,
+  v3SavedTitle: (n: number) => `${n} ${n === 1 ? "file" : "files"} saved`,
+  v3Saved: "Saved",
+  v3Done: "Done",
+  v3HasPassword: "This transfer has a password",
+  v3Open: "Open",
+  v3Again: "Download again",
+  v3SendOwn: "Send my own files",
+  v3Unlocked: "Unlocked in this browser as they arrive.",
+  v3KeepTab: "Keep this tab open until it is done.",
+  v3Under: "Sent with Tessil. Locked so that only someone with this link can open it.",
+  v3How: "How that works",
+  v3DownloadFile: (name: string) => `Download ${name}`,
+  v3SpeedLeft: (speed: string, eta: string) => `${speed}, ${eta} left`,
+  v3NoKeyTitle: "This link is missing its key",
+  v3NoKey: "The part of the link after the # is the key, and it is not here. Without it nobody can open these files, including us. Ask the sender to copy the whole link again.",
 };
 
 const nl: typeof en = {
@@ -97,6 +115,24 @@ const nl: typeof en = {
   hide: "Verbergen",
   reveal: "Tonen",
   artist: "Kunstenaar",
+
+  v3FilesFor: (n: number) => `${n} ${n === 1 ? "bestand" : "bestanden"} voor jou`,
+  v3Downloading: (n: number) => `${n} ${n === 1 ? "bestand" : "bestanden"} downloaden`,
+  v3SavedTitle: (n: number) => `${n} ${n === 1 ? "bestand" : "bestanden"} opgeslagen`,
+  v3Saved: "Opgeslagen",
+  v3Done: "Klaar",
+  v3HasPassword: "Deze transfer heeft een wachtwoord",
+  v3Open: "Openen",
+  v3Again: "Opnieuw downloaden",
+  v3SendOwn: "Zelf bestanden versturen",
+  v3Unlocked: "Hier in je browser ontsleuteld terwijl ze binnenkomen.",
+  v3KeepTab: "Houd dit tabblad open tot het klaar is.",
+  v3Under: "Verstuurd met Tessil. Versleuteld zodat alleen iemand met deze link het kan openen.",
+  v3How: "Hoe dat werkt",
+  v3DownloadFile: (name: string) => `Download ${name}`,
+  v3SpeedLeft: (speed: string, eta: string) => `${speed}, nog ${eta}`,
+  v3NoKeyTitle: "Deze link mist zijn sleutel",
+  v3NoKey: "Het deel van de link na de # is de sleutel, en dat ontbreekt. Zonder dat deel kan niemand deze bestanden openen, wij ook niet. Vraag de afzender om de hele link opnieuw te kopiëren.",
 };
 
 export const downloadMessages: Record<Locale, typeof en> = { en, nl };
