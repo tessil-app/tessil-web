@@ -46,6 +46,16 @@
   import { fade } from "svelte/transition";
   import type { Locale } from "$lib/i18n/locale";
   import { sendMessages } from "$lib/i18n/messages/send";
+  import V3Button from "$lib/components/v3/Button.svelte";
+  import V3Field from "$lib/components/v3/Field.svelte";
+  import V3FileGroup from "$lib/components/v3/FileGroup.svelte";
+  import V3FileRow from "$lib/components/v3/FileRow.svelte";
+  import V3Menu from "$lib/components/v3/Menu.svelte";
+  import V3Notice from "$lib/components/v3/Notice.svelte";
+  import V3ProgressLine from "$lib/components/v3/ProgressLine.svelte";
+  import V3Sheet from "$lib/components/v3/Sheet.svelte";
+  import V3Switch from "$lib/components/v3/Switch.svelte";
+  import { unfold } from "$lib/components/v3/motion";
 
   interface Props {
     /** Where "Sign in" comes back to when a limit asks for an account. */
@@ -55,8 +65,9 @@
     /**
      * "panel": the glass panel that hangs on the homepage's wall.
      * "page": files on the left, the link's settings on the right, for a page of its own.
+     * "sheet": the v3 sheet of paper that holds the whole transfer.
      */
-    layout?: "panel" | "page";
+    layout?: "panel" | "page" | "sheet";
     /** The language to show; the page decides, from its address or the account. */
     locale?: Locale;
   }
@@ -626,13 +637,64 @@
   function goToSetup() {
     goto("/setup/vault");
   }
+
+  // ── the v3 sheet ──
+  // Every duration, with the plan it needs; what the plan lacks is shown switched off.
+  const sheetDurations = $derived.by(() => {
+    const allowed = new Set(EXPIRES_OPTIONS.map((o) => o.value));
+    const all: [number, string][] = [
+      [1, ""], [6, ""], [12, ""], [24, ""], [72, ""],
+      [168, t.needAccount], [336, t.needPro], [720, t.needPro], [1440, t.needMax], [2160, t.needMax],
+    ];
+    return all.map(([hours, need]) => ({
+      value: String(hours),
+      label: t.sheetDuration(hours),
+      note: allowed.has(hours) ? "" : need,
+      disabled: !allowed.has(hours),
+    }));
+  });
+  const sheetDownloads = $derived(
+    DOWNLOADS_OPTIONS.map((o) => ({ value: o.value === null ? "any" : String(o.value), label: o.label })),
+  );
+  let passwordOn = $state(uploadStore.password.length > 0);
+  const sheetMood = $derived(
+    isDraggingOver ? "drag" : uploadStore.status === "error" ? "trouble" : isSuccess ? "sent" : isProcessing ? "sending" : "idle",
+  );
+  const sheetTitle = $derived.by(() => {
+    if (uploadStore.status === "error") return t.uploadFailed;
+    if (isSuccess) return t.sheetReady;
+    if (isProcessing) return uploadStore.status === "validating" ? t.checking : t.sheetSending(uploadStore.files.length);
+    return hasFiles ? t.fileCount(uploadStore.files.length) : undefined;
+  });
+  const sheetSub = $derived.by(() => {
+    if (uploadStore.status === "error") return undefined;
+    if (isSuccess)
+      return `${t.expiresIn(uploadStore.expiresInHours)} ${uploadStore.maxDownloads === null ? t.unlimitedDownloads : t.maxDownloads(uploadStore.maxDownloads)}`;
+    if (isProcessing) {
+      if (isSending && uploadStalled) return t.stalled;
+      if (isSending && uploadSpeed) return uploadEta ? t.speedLeft(formatSpeed(uploadSpeed), formatEta(uploadEta)) : formatSpeed(uploadSpeed);
+      return formatSize(totalSize);
+    }
+    return hasFiles ? formatSize(totalSize) : undefined;
+  });
+  function sheetRow(f: FileUploadState) {
+    const size = formatSize(f.file.size);
+    if (f.status === "complete") return { state: "sent" as const, mark: t.markSent, meta: size };
+    if (f.status === "encrypting") return { state: "locking" as const, mark: t.markLocking, meta: size };
+    if (f.status === "uploading")
+      return { state: uploadStalled ? ("held" as const) : ("sending" as const), mark: `${Math.floor(f.progress)}%`, meta: size };
+    if (f.status === "error") return { state: "stopped" as const, mark: "", meta: f.error ?? t.uploadFailed };
+    return { state: isProcessing ? ("waiting" as const) : ("ready" as const), mark: isProcessing ? t.markWaiting : "", meta: size };
+  }
 </script>
 
 <input
   bind:this={fileInput}
+  id="send-file-input"
   type="file"
   multiple
-  class="hidden"
+  tabindex="-1"
+  class="sr-only"
   onchange={handleFileChange}
   disabled={isProcessing}
 />
@@ -719,7 +781,152 @@
   </div>
 {/snippet}
 
-{#if layout === "page"}
+{#if layout === "sheet"}
+  <V3Sheet mood={sheetMood} title={sheetTitle} sub={sheetSub}>
+    {#snippet big()}
+      {#if isProcessing}{Math.floor(uploadStore.overallProgress)}<small>%</small>{:else if isSuccess}{t.sheetSentWord}{/if}
+    {/snippet}
+
+    {#if isSuccess}
+      <div transition:unfold>
+      <V3Field
+        label={t.shareLink}
+        hideLabel
+        readonly
+        value={uploadStore.shareUrl ?? ""}
+        hint={lastUploadVaulted ? t.saved : auth.isAuthenticated ? t.keepLink : undefined}
+        onclick={(e) => (e.currentTarget as HTMLInputElement).select()}
+      >
+        {#snippet trail()}
+          <V3Button kind="primary" size="sm" onclick={copyShareLink}>{copied ? t.copied : t.copy}</V3Button>
+        {/snippet}
+      </V3Field>
+      </div>
+      <div class="sheet-foot" transition:unfold>
+        <V3Button kind="secondary" size="lg" wide onclick={resetUpload}>{t.another}</V3Button>
+      </div>
+    {:else if !hasFiles}
+      <div class="sheet-drop" transition:unfold>
+        <strong>{t.dropHere}</strong>
+        <p>{t.sheetAnywhere}</p>
+        <V3Button kind="primary" size="lg" picks="send-file-input">{t.sheetChoose}</V3Button>
+        <small>{t.upTo(formatSize(MAX_TOTAL_UPLOAD_SIZE))}</small>
+      </div>
+    {:else}
+      {#if isProcessing}
+        <div transition:unfold><V3ProgressLine value={uploadStore.overallProgress / 100} thick state={uploadStalled ? "held" : "moving"} label={sheetTitle} /></div>
+      {/if}
+      {#if uploadStore.status === "error"}
+        <div transition:unfold><V3Notice kind="bad" title={uploadStore.error ?? t.uploadFailed} /></div>
+      {/if}
+
+      <V3FileGroup>
+        {#each uploadStore.files as fileState, index (fileState.id)}
+          {@const row = sheetRow(fileState)}
+          <V3FileRow name={fileState.file.name} meta={row.meta} state={row.state} mark={row.mark} progress={fileState.progress / 100}>
+            {#snippet action()}
+              {#if !isProcessing && uploadStore.status !== "error"}
+                <V3Button kind="plain" size="sm" icon aria-label={t.removeFile(fileState.file.name)} onclick={() => removeFile(index)}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+                </V3Button>
+              {/if}
+            {/snippet}
+          </V3FileRow>
+        {/each}
+      </V3FileGroup>
+
+      {#if uploadStore.status === "error"}
+        <div class="sheet-foot two" transition:unfold>
+          <V3Button kind="soft" size="lg" onclick={returnToSettings}>{t.back}</V3Button>
+          {#if uploadStore.errorUpgradeUrl && !auth.isAuthenticated}
+            <V3Button kind="primary" size="lg" onclick={() => goto(`/login?redirect=${encodeURIComponent(returnTo)}`)}>{t.signIn}</V3Button>
+          {:else}
+            <V3Button kind="primary" size="lg" onclick={retryUpload}>{t.tryAgain}</V3Button>
+          {/if}
+        </div>
+      {:else if isProcessing}
+        <div class="sheet-foot" transition:unfold>
+          <V3Button kind="soft" size="lg" wide onclick={stopUpload}>{t.stop}</V3Button>
+          <span class="sheet-cap">{t.keepTab}</span>
+        </div>
+      {:else}
+        <div class="sheet-opts" transition:unfold>
+          <div class="sheet-opt">
+            <V3Field
+              label={t.sheetName}
+              optional
+              placeholder={t.titlePlaceholder}
+              value={uploadStore.title}
+              oninput={(e) => uploadStore.setTitle((e.currentTarget as HTMLInputElement).value)}
+              maxlength={TITLE_MAX + 32}
+              error={uploadStore.title.length > TITLE_MAX ? t.titleTooLong(uploadStore.title.length, TITLE_MAX) : undefined}
+            />
+          </div>
+          <div class="sheet-opt row">
+            <div><b>{t.sheetLasts}</b><p>{t.sheetLastsHint(t.sheetDuration(uploadStore.expiresInHours))}</p></div>
+            <V3Menu
+              label={t.sheetLasts}
+              align="end"
+              options={sheetDurations}
+              value={String(uploadStore.expiresInHours)}
+              onChange={(v) => uploadStore.setExpiresInHours(Number(v))}
+            />
+          </div>
+          <div class="sheet-opt row">
+            <div>
+              <b>{t.sheetDownloads}</b>
+              <p>{uploadStore.maxDownloads === null ? t.sheetDownloadsAny : t.sheetDownloadsMax(uploadStore.maxDownloads)}</p>
+            </div>
+            <V3Menu
+              label={t.sheetDownloads}
+              align="end"
+              options={sheetDownloads}
+              value={uploadStore.maxDownloads === null ? "any" : String(uploadStore.maxDownloads)}
+              onChange={(v) => uploadStore.setMaxDownloads(v === "any" ? null : Number(v))}
+            />
+          </div>
+          <div class="sheet-opt row">
+            <div><b id="sheet-pw">{t.sheetPassword}</b><p>{t.sheetPasswordHint}</p></div>
+            <V3Switch
+              bind:checked={passwordOn}
+              labelledby="sheet-pw"
+              onChange={(on) => {
+                if (!on) uploadStore.setPassword("");
+              }}
+            />
+            {#if passwordOn}
+              <div class="sheet-more" transition:unfold={{ duration: 200 }}>
+                <V3Field
+                  label={t.sheetPassword}
+                  hideLabel
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder={t.passwordShort(MIN_PASSWORD_LENGTH)}
+                  value={uploadStore.password}
+                  oninput={(e) => uploadStore.setPassword((e.currentTarget as HTMLInputElement).value)}
+                  error={passwordTooShort ? t.passwordShort(MIN_PASSWORD_LENGTH) : undefined}
+                  hint={t.sheetPasswordSend}
+                />
+              </div>
+            {/if}
+          </div>
+        </div>
+        <div class="sheet-foot" transition:unfold>
+          <V3Button kind="primary" size="lg" wide onclick={handleUpload} disabled={passwordTooShort}>{t.sheetCreate}</V3Button>
+          <V3Button kind="plain" size="sm" picks="send-file-input">{t.addMore}</V3Button>
+          <span class="sheet-cap">
+            {#if auth.isAuthenticated && auth.needsVaultSetup}
+              {t.noVaultBefore}
+              <button type="button" class="sheet-link" onclick={goToSetup}>{t.setUpVault}</button>.
+            {:else}
+              {t.sheetLocked}
+            {/if}
+          </span>
+        </div>
+      {/if}
+    {/if}
+  </V3Sheet>
+{:else if layout === "page"}
   {#if isSuccess}
     <section class="max-w-2xl space-y-4 rounded-lg bg-card p-5 sm:p-6" aria-labelledby="send-ready">
       <div>
@@ -1221,6 +1428,86 @@
 </Modal>
 
 <style>
+  /* The v3 sheet's own parts. */
+  .sheet-drop {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 1.5rem 0 2rem;
+  }
+  .sheet-drop strong {
+    font-size: 24px;
+    font-weight: 520;
+    letter-spacing: -0.025em;
+  }
+  .sheet-drop p {
+    font-size: 14px;
+    color: var(--t-ink-2);
+    margin-bottom: 14px;
+  }
+  .sheet-drop small {
+    font-size: 12px;
+    color: var(--t-ink-3);
+    margin-top: 10px;
+  }
+  .sheet-opts {
+    display: grid;
+  }
+  .sheet-opt:first-child {
+    padding-top: 0;
+  }
+  .sheet-opt {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--t-hair);
+  }
+  .sheet-opt:last-child {
+    border-bottom: 0;
+  }
+  .sheet-opt.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+  }
+  .sheet-opt b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 520;
+  }
+  .sheet-opt p {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  .sheet-more {
+    grid-column: 1 / -1;
+  }
+  .sheet-foot {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding-top: 2px;
+  }
+  .sheet-foot.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+  .sheet-cap {
+    font-size: 12px;
+    color: var(--t-ink-2);
+    text-align: center;
+  }
+  .sheet-link {
+    font: inherit;
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
   /* Minimal scrollbar - neutral grayscale, never brand colour. */
   :global(.file-list-scroll) {
     scrollbar-width: thin;
