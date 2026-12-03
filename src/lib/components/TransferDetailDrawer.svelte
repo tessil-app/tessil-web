@@ -7,7 +7,9 @@
   import FileRow from "$lib/components/v3/FileRow.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
   import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Switch from "$lib/components/v3/Switch.svelte";
   import { toast } from "$lib/components/v3/toast.svelte";
+  import { unfold } from "$lib/components/v3/motion";
   import { addTokenFor } from "$lib/transfer/adding";
   import { auth } from "$lib/stores/auth.svelte";
   import Status from "$lib/components/v3/Status.svelte";
@@ -48,7 +50,7 @@
     onUnlock: () => void;
     /** A file someone added was removed. */
     onFileRemoved: (id: string, fileId: string) => void;
-    onAddingChanged: (id: string, canAdd: boolean) => void;
+    onAddingChanged: (id: string, canAdd: boolean, notifyOnAdd?: boolean) => void;
     /** Parent updates its cached title + ciphertext for the row. */
     onTitleSaved: (
       id: string,
@@ -225,12 +227,28 @@
         token = await addTokenFor(raw);
       }
       await api.setMyTransferAdding(transfer.id, token);
-      onAddingChanged(transfer.id, next === "add");
+      onAddingChanged(transfer.id, next === "add", next === "add" ? transfer.notifyOnAdd === true : false);
     } catch {
       can = next === "add" ? "get" : "add";
       canError = m.canFailed;
     } finally {
       canBusy = false;
+    }
+  }
+
+  let notify = $state(false);
+  $effect(() => {
+    notify = transfer?.notifyOnAdd === true;
+  });
+  async function setNotify(on: boolean) {
+    if (!transfer) return;
+    canError = null;
+    try {
+      await api.setMyTransferAddNotice(transfer.id, on);
+      onAddingChanged(transfer.id, true, on);
+    } catch {
+      notify = !on;
+      canError = m.canFailed;
     }
   }
 
@@ -387,6 +405,12 @@
               />
             </dd>
           </div>
+          {#if can === "add"}
+            <div class="ctl" transition:unfold={{ duration: 200 }}>
+              <dt id="tr-notify">{m.notify}</dt>
+              <dd><Switch bind:checked={notify} labelledby="tr-notify" onChange={setNotify} /></dd>
+            </div>
+          {/if}
         {/if}
       </dl>
       {#if canError}

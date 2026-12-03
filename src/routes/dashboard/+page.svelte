@@ -683,8 +683,10 @@
     openTransferId = null;
     openUnlockPrompt();
   }}
-  onAddingChanged={(id, canAdd) => {
-    transfers = transfers.map((tr) => (tr.id === id ? { ...tr, canAdd } : tr));
+  onAddingChanged={(id, canAdd, notifyOnAdd) => {
+    transfers = transfers.map((tr) =>
+      tr.id === id ? { ...tr, canAdd, notifyOnAdd: notifyOnAdd ?? tr.notifyOnAdd } : tr,
+    );
   }}
   onFileRemoved={(id, fileId) => {
     transfers = transfers.map((tr) =>

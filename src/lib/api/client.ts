@@ -209,6 +209,8 @@ export interface OwnedTransferSummary {
   canAdd?: boolean;
   /** Files others have added so far. */
   addedCount?: number;
+  /** The owner is emailed when files are added. */
+  notifyOnAdd?: boolean;
 }
 
 /** An access key: a program that may act for the account. */
@@ -566,12 +568,25 @@ export class ApiClient {
     });
   }
 
-  /** A token lets people with the link add files; null stops that. */
-  async setMyTransferAdding(id: string, addToken: string | null): Promise<void> {
-    await this.request(`/api/me/transfers/${id}/adding`, {
+  // The answer is empty, which `request` does not accept.
+  private async putAdding(id: string, body: { addToken?: string | null; notify?: boolean }): Promise<void> {
+    const response = await fetch(`${this.baseUrl}/api/me/transfers/${encodeURIComponent(id)}/adding`, {
       method: "PUT",
-      body: JSON.stringify({ addToken }),
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
     });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  }
+
+  /** A token lets people with the link add files; null stops that. */
+  setMyTransferAdding(id: string, addToken: string | null): Promise<void> {
+    return this.putAdding(id, { addToken });
+  }
+
+  /** Whether the owner gets an email when files are added. */
+  setMyTransferAddNotice(id: string, notify: boolean): Promise<void> {
+    return this.putAdding(id, { notify });
   }
 
   /** Up to 50 at once. `keepalive` lets it finish while the page is closing. */
