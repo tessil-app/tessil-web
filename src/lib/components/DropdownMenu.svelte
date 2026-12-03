@@ -136,8 +136,8 @@
       onkeydown={handleMenuKey}
       transition:scale={{ duration: 150, start: 0.96, opacity: 0, easing: expoOut }}
       class={cn(
-        "absolute z-50 min-w-[12rem] rounded-md border border-border bg-card p-1 space-y-0.5 focus:outline-none",
-        side === "top" ? "bottom-full mb-2" : "mt-2",
+        "absolute z-50 min-w-[12rem] rounded-[11px] border border-border bg-card p-1 space-y-0.5 shadow-[var(--t-shadow)] focus:outline-none",
+        side === "top" ? "bottom-full mb-1.5" : "mt-1.5",
         align === "end" ? "right-0" : "left-0",
         side === "top"
           ? align === "end"

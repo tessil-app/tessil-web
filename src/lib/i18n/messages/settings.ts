@@ -15,6 +15,8 @@ const en = {
   tiers: { free: "Free", pro: "Pro", max: "Max" } as Record<string, string>,
 
   account: {
+    emailTitle: "Email",
+    emailBody: "Where sign-in links and notices go.",
     dataTitle: "Your data",
     dataBody:
       "Export everything we have on you as JSON: your account, transfers, and recent sign-in activity. File contents aren't included: we never had them.",
@@ -259,6 +261,8 @@ const nl: typeof en = {
   tiers: { free: "Gratis", pro: "Pro", max: "Max" },
 
   account: {
+    emailTitle: "E-mailadres",
+    emailBody: "Hier komen inloglinks en meldingen aan.",
     dataTitle: "Je gegevens",
     dataBody:
       "Exporteer alles wat we over je hebben als JSON: je account, je transfers en je recente inlogactiviteit. De inhoud van bestanden zit er niet bij: die hadden we nooit.",

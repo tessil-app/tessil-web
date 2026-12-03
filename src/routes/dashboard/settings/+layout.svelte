@@ -4,8 +4,6 @@
   // back-forward sane (each tab is its own route).
 
   import { page } from "$app/state";
-  import IdentityStrip from "$lib/components/IdentityStrip.svelte";
-  import DefinitionRow from "$lib/components/DefinitionRow.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
@@ -15,7 +13,6 @@
   import { cn } from "$lib/utils";
 
   import { appLocale } from "$lib/i18n/app.svelte";
-  import { HTML_LANG } from "$lib/i18n/locale";
   import { settingsMessages } from "$lib/i18n/messages/settings";
   let { children } = $props();
 
@@ -30,8 +27,6 @@
   ]);
 
   const currentPath = $derived(page.url.pathname);
-
-  const memberSinceFmt = $derived(new Intl.DateTimeFormat(HTML_LANG[locale], { year: "numeric", month: "long" }));
 </script>
 
 <Seo title={t.seoTitle} robots="noindex" />
@@ -47,24 +42,12 @@
       <p class="text-muted-foreground">{t.loading}</p>
     </div>
   {:else if auth.user}
-    <PageHeader title={t.title} align="left" back={{ href: "/dashboard", label: t.back }} />
+    <PageHeader title={t.title} align="left" />
 
-    <IdentityStrip>
-      <DefinitionRow label={t.email} value={auth.user.email} />
-      <DefinitionRow
-        label={t.plan}
-        value={t.tiers[auth.user.tier] ?? auth.user.tier}
-      />
-      <DefinitionRow
-        label={t.memberSince}
-        value={memberSinceFmt.format(new Date(auth.user.createdAt))}
-      />
-    </IdentityStrip>
-
-    <div class="grid grid-cols-1 md:grid-cols-[12rem_1fr] gap-6 md:gap-8 mt-6">
+    <div class="grid grid-cols-1 md:grid-cols-[11rem_minmax(0,38rem)] gap-5 md:gap-10">
       <nav aria-label={t.sections}>
         <ul
-          class="flex md:flex-col gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0"
+          class="flex md:flex-col gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0"
         >
           {#each navItems as item (item.href)}
             {@const active = currentPath === item.href || currentPath.startsWith(item.href + "/")}
@@ -72,10 +55,10 @@
               <a
                 href={item.href}
                 class={cn(
-                  "block px-3 py-2 rounded-md text-sm transition-colors duration-200 ease-out whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "block px-2.5 py-1.5 rounded-[7px] text-[13.5px] transition-colors duration-150 ease-out whitespace-nowrap focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
-                    ? "bg-accent text-foreground font-medium"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    ? "bg-secondary text-foreground font-medium"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
                 aria-current={active ? "page" : undefined}
               >
@@ -86,7 +69,7 @@
         </ul>
       </nav>
 
-      <div class="min-w-0 space-y-6">
+      <div class="min-w-0 space-y-4">
         {@render children()}
       </div>
     </div>
