@@ -4,6 +4,9 @@
   // is not required to be here; pages that need one ask for it.
 
   import { goto } from "$app/navigation";
+  import Toaster from "$lib/components/v3/Toaster.svelte";
+  import { appLocale } from "$lib/i18n/app.svelte";
+  import { transfersMessages } from "$lib/i18n/messages/transfers";
   import { auth } from "$lib/stores/auth.svelte";
 
   let { children } = $props();
@@ -17,3 +20,4 @@
 </script>
 
 {@render children()}
+<Toaster undoLabel={transfersMessages[appLocale()].undo} />

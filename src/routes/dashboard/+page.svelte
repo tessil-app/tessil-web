@@ -2,10 +2,7 @@
   import TextLink from "$lib/components/TextLink.svelte";
   import { goto } from "$app/navigation";
   import Alert from "$lib/components/Alert.svelte";
-  import Badge from "$lib/components/Badge.svelte";
   import Button from "$lib/components/Button.svelte";
-  import EmptyState from "$lib/components/EmptyState.svelte";
-  import IconButton from "$lib/components/IconButton.svelte";
   import Modal from "$lib/components/Modal.svelte";
   import Notice from "$lib/components/Notice.svelte";
   import PageHeader from "$lib/components/PageHeader.svelte";
@@ -14,7 +11,16 @@
   import PasswordInput from "$lib/components/PasswordInput.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
-  import * as Table from "$lib/components/table";
+  import BulkBar from "$lib/components/v3/BulkBar.svelte";
+  import VButton from "$lib/components/v3/Button.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import List from "$lib/components/v3/List.svelte";
+  import ListRow from "$lib/components/v3/ListRow.svelte";
+  import ListSort from "$lib/components/v3/ListSort.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
+  import { toast } from "$lib/components/v3/toast.svelte";
   import Textarea from "$lib/components/Textarea.svelte";
   import TransferDetailDrawer, {
     type VaultRowState,
@@ -38,9 +44,6 @@
     vaultHasPassword,
   } from "$lib/vault/client";
   import { vaultFailureMessage } from "$lib/vault/messages";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconCopyRegular from "phosphor-icons-svelte/IconCopyRegular.svelte";
-  import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte";
   import { onDestroy, onMount } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { HTML_LANG } from "$lib/i18n/locale";
@@ -56,8 +59,11 @@
   let isLoading = $state(false);
   let isLoadingMore = $state(false);
   let errorMessage = $state<string | null>(null);
-  let inlineDeletingId = $state<string | null>(null);
-  let confirmDeleteId = $state<string | null>(null);
+  let query = $state("");
+  let filter = $state<"all" | "live" | "off">("all");
+  let sortKey = $state<"name" | "size" | "ends" | null>(null);
+  let sortAsc = $state(false);
+  let picked = $state<string[]>([]);
   let copyingId = $state<string | null>(null);
   let copiedId = $state<string | null>(null);
   let vaultStates = $state<Record<string, VaultRowState>>({});
@@ -137,7 +143,17 @@
     }
   });
 
-  onDestroy(() => unsubscribeVault());
+  // Closing the tab does not destroy the page, so a waiting delete is sent then too.
+  onMount(() => {
+    const flush = () => void commitDelete(true);
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  });
+
+  onDestroy(() => {
+    unsubscribeVault();
+    void commitDelete(true);
+  });
 
   $effect(() => {
     if (!auth.loaded) return;
@@ -185,6 +201,7 @@
       nextCursor = res.nextCursor;
       await seedVaultStates(res.transfers);
     } catch (err) {
+      loadMoreFailed = true;
       errorMessage =
         err instanceof Error ? err.message : t.errors.loadMore;
     } finally {
@@ -217,10 +234,21 @@
     try {
       const transferKey = await importTransferKey(raw);
       const { files } = await api.getMyTransferFiles(tr.id);
+      // What others added is listed apart from what the owner sent.
+      const others = files.filter((f) => f.addedAt);
+      const own = files.filter((f) => !f.addedAt);
       const names = await Promise.all(
-        files.map((f) =>
+        own.map((f) =>
           decryptFilename(f.encryptedName, f.encryptedNameIv, transferKey),
         ),
+      );
+      const added = await Promise.all(
+        others.map(async (f) => ({
+          id: f.id,
+          name: await decryptFilename(f.encryptedName, f.encryptedNameIv, transferKey).catch(() => "?"),
+          size: plaintextSize(f.size),
+          addedAt: f.addedAt!,
+        })),
       );
       let title: string | null = null;
       if (tr.encryptedTitle && tr.encryptedTitleIv) {
@@ -231,8 +259,8 @@
           title = null;
         }
       }
-      const sizes = files.map((f) => plaintextSize(f.size));
-      vaultStates[tr.id] = { status: "unlocked", names, sizes, title };
+      const sizes = own.map((f) => plaintextSize(f.size));
+      vaultStates[tr.id] = { status: "unlocked", names, sizes, title, added };
     } catch {
       vaultStates[tr.id] = { status: "blind-error" };
     }
@@ -281,8 +309,7 @@
   }
 
 
-  async function copyRowLink(tr: OwnedTransferSummary, e: Event) {
-    e.stopPropagation();
+  async function copyRowLink(tr: OwnedTransferSummary) {
     if (!tr.wrappedKey || !auth.user) return;
     if (copyingId === tr.id) return;
     copyingId = tr.id;
@@ -307,7 +334,7 @@
       copiedId = tr.id;
       setTimeout(() => {
         if (copiedId === tr.id) copiedId = null;
-      }, 2000);
+      }, 1500);
     } catch {
       errorMessage = t.errors.copy;
     } finally {
@@ -315,47 +342,118 @@
     }
   }
 
-  function requestInlineDelete(tr: OwnedTransferSummary, e: Event) {
-    e.stopPropagation();
-    if (inlineDeletingId) return;
-    confirmDeleteId = tr.id;
+  // A delete leaves the list at once and reaches the server when the toast
+  // goes, so Undo has something to bring back.
+  let pending: { rows: OwnedTransferSummary[]; timer: ReturnType<typeof setTimeout> } | null = null;
+
+  async function commitDelete(closing = false) {
+    if (!pending) return;
+    const { rows, timer } = pending;
+    pending = null;
+    clearTimeout(timer);
+    // One request for up to 50. Rows that were already gone count as deleted.
+    const failed: OwnedTransferSummary[] = [];
+    for (let i = 0; i < rows.length; i += 50) {
+      const batch = rows.slice(i, i + 50);
+      try {
+        await api.deleteMyTransfers(batch.map((row) => row.id), closing);
+        for (const row of batch) delete vaultStates[row.id];
+      } catch {
+        failed.push(...batch);
+      }
+    }
+    if (failed.length > 0 && !closing) {
+      putBack(failed);
+      errorMessage = t.errors.delete;
+    }
   }
 
-  async function performInlineDelete() {
-    if (!confirmDeleteId || inlineDeletingId) return;
-    const id = confirmDeleteId;
-    inlineDeletingId = id;
-    try {
-      await api.deleteMyTransfer(id);
-      transfers = transfers.filter((row) => row.id !== id);
-      delete vaultStates[id];
-      if (openTransferId === id) openTransferId = null;
-      confirmDeleteId = null;
-    } catch (err) {
-      errorMessage =
-        err instanceof Error ? err.message : t.errors.delete;
-      if (errorMessage === "Transfer not found.") {
-        transfers = transfers.filter((row) => row.id !== id);
-        confirmDeleteId = null;
-      }
-    } finally {
-      inlineDeletingId = null;
-    }
+  function putBack(rows: OwnedTransferSummary[]) {
+    const have = new Set(transfers.map((tr) => tr.id));
+    transfers = [...transfers, ...rows.filter((row) => !have.has(row.id))].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  }
+
+  function remove(ids: string[]) {
+    void commitDelete();
+    const rows = transfers.filter((tr) => ids.includes(tr.id));
+    if (rows.length === 0) return;
+    transfers = transfers.filter((tr) => !ids.includes(tr.id));
+    picked = picked.filter((id) => !ids.includes(id));
+    if (openTransferId && ids.includes(openTransferId)) openTransferId = null;
+    const mine = { rows, timer: setTimeout(() => void commitDelete(), 4200) };
+    pending = mine;
+    toast.say(t.deleted(rows.length), () => {
+      if (pending !== mine) return;
+      clearTimeout(mine.timer);
+      pending = null;
+      putBack(rows);
+    });
   }
 
   function rowDisplayName(tr: OwnedTransferSummary): string {
     const vs = vaultStates[tr.id];
     if (vs?.status === "unlocked") {
       if (vs.title && vs.title.length > 0) return vs.title;
-      if (vs.names.length > 0) return summariseNames(vs.names);
+      if (vs.names.length > 0) return vs.names[0];
     }
     return t.files(tr.fileCount);
   }
 
-  function summariseNames(names: string[]): string {
-    if (names.length === 0) return t.noFiles;
-    if (names.length === 1) return names[0];
-    return t.more(names[0], names.length - 1);
+  /** The one quiet line under a name. Empty when there is nothing to add. */
+  function rowSub(tr: OwnedTransferSummary): string {
+    const vs = vaultStates[tr.id];
+    const parts: string[] = [];
+    if (vs?.status === "unlocked") {
+      if (vs.title && vs.title.length > 0) parts.push(t.files(tr.fileCount));
+      else if (vs.names.length > 1) parts.push(t.andMore(vs.names.length - 1));
+    } else if (tr.deviceId) parts.push(t.sentBy(keyNames[tr.deviceId] ?? t.anAccessKey));
+    else if (!tr.wrappedKey) parts.push(t.nameNotKept);
+    else if (vs?.status === "locked") parts.push(t.vaultLocked);
+    else if (vs?.status === "unlocking") parts.push(t.decrypting);
+    else if (vs?.status === "blind-error") parts.push(t.couldntDecrypt);
+    if (tr.hasPassword) parts.push(t.passwordProtected);
+    return parts.join(", ");
+  }
+
+  const isExpired = (tr: OwnedTransferSummary) => new Date(tr.expiresAt) < new Date();
+
+  const visible = $derived.by(() => {
+    const q = query.trim().toLowerCase();
+    const rows = transfers.filter((tr) => {
+      if (filter !== "all" && (filter === "off") !== isExpired(tr)) return false;
+      if (!q) return true;
+      const vs = vaultStates[tr.id];
+      const text = [rowDisplayName(tr), ...(vs?.status === "unlocked" ? vs.names : [])];
+      return text.some((s) => s.toLowerCase().includes(q));
+    });
+    if (!sortKey) return rows;
+    const dir = sortAsc ? 1 : -1;
+    return [...rows].sort((a, b) => {
+      if (sortKey === "name") return rowDisplayName(a).localeCompare(rowDisplayName(b), HTML_LANG[locale]) * dir;
+      if (sortKey === "size") return (a.totalBytes - b.totalBytes) * dir;
+      return (new Date(a.expiresAt).getTime() - new Date(b.expiresAt).getTime()) * dir;
+    });
+  });
+
+  function sortBy(key: "name" | "size" | "ends") {
+    if (sortKey === key) sortAsc = !sortAsc;
+    else {
+      sortKey = key;
+      sortAsc = key === "name";
+    }
+  }
+
+  // Search, filters and sorting work on everything, so fetch what is not here yet.
+  let loadMoreFailed = false;
+  const narrowed = $derived(query.trim() !== "" || filter !== "all" || sortKey !== null);
+  $effect(() => {
+    if (narrowed && nextCursor && !isLoadingMore && !loadMoreFailed) void loadMore();
+  });
+
+  function pick(id: string, on: boolean) {
+    picked = on ? [...picked, id] : picked.filter((x) => x !== id);
   }
 
   // Names of the access keys behind transfers a program sent.
@@ -375,32 +473,23 @@
       .length,
   );
 
-  function statusOf(tr: OwnedTransferSummary): {
-    label: string;
-    tone: "success" | "warning" | "muted";
-  } {
-    const expired = new Date(tr.expiresAt) < new Date();
-    if (expired) return { label: t.status.expired, tone: "muted" };
-    if (!tr.isCompleted) return { label: t.status.inProgress, tone: "warning" };
-    return { label: t.status.active, tone: "success" };
+  const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+  function statusOf(tr: OwnedTransferSummary): { label: string; kind: "ok" | "warn" | "off" } {
+    if (isExpired(tr)) return { label: t.status.expired, kind: "off" };
+    if (!tr.isCompleted) return { label: t.status.inProgress, kind: "warn" };
+    if (sameDay(new Date(tr.expiresAt), new Date())) return { label: t.expiresToday, kind: "warn" };
+    return { label: t.status.active, kind: "ok" };
   }
 
-  const dateFmt = $derived(
-    new Intl.DateTimeFormat(HTML_LANG[locale], { year: "numeric", month: "short", day: "numeric" }),
+  const dayFmt = $derived(
+    new Intl.DateTimeFormat(HTML_LANG[locale], { weekday: "short", day: "numeric", month: "short" }),
   );
+  const timeFmt = $derived(new Intl.DateTimeFormat(HTML_LANG[locale], { hour: "2-digit", minute: "2-digit" }));
 
-  function shortDate(iso: string) {
-    return dateFmt.format(new Date(iso));
-  }
-
-  function relativeExpiry(iso: string): string {
-    const ms = new Date(iso).getTime() - Date.now();
-    if (ms <= 0) return t.expired;
-    const mins = Math.round(ms / 60000);
-    if (mins < 60) return t.inMinutes(mins);
-    const hours = Math.round(mins / 60);
-    if (hours < 24) return t.inHours(hours);
-    return t.inDays(Math.round(hours / 24));
+  function ends(iso: string): string {
+    const at = new Date(iso);
+    return sameDay(at, new Date()) ? t.todayAt(timeFmt.format(at)) : dayFmt.format(at);
   }
 
   const canSubmitUnlock = $derived(
@@ -425,21 +514,11 @@
     }
   }
 
-  function handleDrawerDelete(id: string) {
-    transfers = transfers.filter((tr) => tr.id !== id);
-    delete vaultStates[id];
-  }
-
   const openTransfer = $derived(
     openTransferId ? transfers.find((tr) => tr.id === openTransferId) ?? null : null,
   );
   const openVaultState = $derived(
     openTransferId ? vaultStates[openTransferId] : undefined,
-  );
-  const confirmDeleteTransfer = $derived(
-    confirmDeleteId
-      ? transfers.find((tr) => tr.id === confirmDeleteId) ?? null
-      : null,
   );
 </script>
 
@@ -456,18 +535,7 @@
       <p class="text-muted-foreground">{t.loading}</p>
     </div>
   {:else if auth.user}
-    <PageHeader
-      title={t.title}
-      tagline={t.tagline}
-      align="left"
-    >
-      {#snippet actions()}
-        <!-- The empty state has its own button; two would be one too many. -->
-        {#if transfers.length > 0}
-          <Button href="/dashboard/new" fullWidth={false} class="whitespace-nowrap">{t.newTransfer}</Button>
-        {/if}
-      {/snippet}
-    </PageHeader>
+    <PageHeader title={t.title} tagline={t.tagline} align="left" />
 
     <UsageBanner {usage} />
 
@@ -480,11 +548,7 @@
       </Notice>
     {/if}
 
-    <div class="space-y-6">
-      <p class="text-sm text-muted-foreground">
-        {t.intro}
-      </p>
-
+    <div class="space-y-4">
       {#if errorMessage}
         <Alert tone="destructive">{errorMessage}</Alert>
       {/if}
@@ -510,154 +574,127 @@
       {/if}
 
       {#if isLoading}
-        <div
-          role="status"
-          aria-live="polite"
-          class="flex flex-col items-center gap-4 py-12 text-info"
-        >
-          <Spinner class="size-8" aria-hidden="true" />
-          <p class="text-muted-foreground">{t.loadingTransfers}</p>
-        </div>
+        <p class="quiet" role="status" aria-live="polite">{t.loadingTransfers}</p>
       {:else if transfers.length === 0}
-        <EmptyState title={t.emptyTitle}>
+        <div class="none first">
+          <Ghost state="asleep" size={56} />
+          <strong>{t.emptyTitle}</strong>
           <p>{t.empty}</p>
-          {#snippet actions()}
-            <Button href="/dashboard/new" fullWidth={false}>{t.first}</Button>
-          {/snippet}
-        </EmptyState>
+          <VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton>
+        </div>
       {:else}
-        <Table.Root
-          cols="grid-cols-[minmax(0,2.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)]"
-          actions="sm"
-        >
-          {#snippet header()}
-            <div>{t.cols.name}</div>
-            <div>{t.cols.size}</div>
-            <div>{t.cols.created}</div>
-            <div>{t.cols.expires}</div>
-            <div>{t.cols.status}</div>
-          {/snippet}
-
-          {#each transfers as tr (tr.id)}
-            {@const status = statusOf(tr)}
-            {@const vs = vaultStates[tr.id]}
-            {@const isVaulted = !!tr.wrappedKey}
-            {@const canRowAction = isVaulted && vs?.status === "unlocked"}
-            <Table.Row onclick={() => (openTransferId = tr.id)}>
-              {#snippet cells()}
-                <div class="min-w-0">
-                  <div class="text-foreground font-medium truncate" title={rowDisplayName(tr)}>
-                    {rowDisplayName(tr)}
-                  </div>
-                  <div class="text-xs text-muted-foreground truncate">
-                    {t.files(tr.fileCount)}
-                    {#if tr.hasPassword}
-                      · {t.passwordProtected}
-                    {/if}
-                    {#if tr.deviceId}
-                      · {t.sentBy(keyNames[tr.deviceId] ?? t.anAccessKey)}
-                    {:else if !isVaulted}
-                      · {t.nameNotKept}
-                    {:else if vs?.status === "locked"}
-                      · {t.vaultLocked}
-                    {:else if vs?.status === "unlocking"}
-                      · {t.decrypting}
-                    {:else if vs?.status === "blind-error"}
-                      · {t.couldntDecrypt}
-                    {/if}
-                  </div>
-                </div>
-                <div class="text-muted-foreground">{formatSize(tr.totalBytes)}</div>
-                <div class="text-muted-foreground">{shortDate(tr.createdAt)}</div>
-                <div class="text-muted-foreground">
-                  {shortDate(tr.expiresAt)}
-                  <span class="text-xs">({relativeExpiry(tr.expiresAt)})</span>
-                </div>
-                <div>
-                  <Badge tone={status.tone}>{status.label}</Badge>
-                </div>
-              {/snippet}
-
-              {#snippet stacked()}
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                      <p class="font-medium text-foreground truncate">{rowDisplayName(tr)}</p>
-                      <p class="text-xs text-muted-foreground">
-                        {t.files(tr.fileCount)} · {formatSize(tr.totalBytes)}
-                      </p>
-                    </div>
-                    <Badge tone={status.tone}>{status.label}</Badge>
-                  </div>
-                  <p class="text-xs text-muted-foreground">
-                    {t.createdExpires(shortDate(tr.createdAt), relativeExpiry(tr.expiresAt))}
-                  </p>
-                  {#if vs?.status === "locked"}
-                    <p class="text-xs text-muted-foreground">{t.lockedRow}</p>
-                  {:else if vs?.status === "unlocking"}
-                    <p class="text-xs text-muted-foreground">{t.decryptingRow}</p>
-                  {:else if vs?.status === "blind-error"}
-                    <p class="text-xs text-muted-foreground">{t.couldntDecryptRow}</p>
-                  {/if}
-                </div>
-              {/snippet}
-
-              {#snippet actions()}
-                <IconButton
-                  label={copiedId === tr.id ? t.linkCopied : t.copyLink}
-                  onclick={(e) => copyRowLink(tr, e)}
-                  disabled={!canRowAction || copyingId === tr.id}
-                >
-                  {#if copyingId === tr.id}
-                    <Spinner class="size-4" aria-hidden="true" />
-                  {:else if copiedId === tr.id}
-                    <IconCheckRegular class="size-4 text-success-foreground" />
-                  {:else}
-                    <IconCopyRegular class="size-4" />
-                  {/if}
-                </IconButton>
-                <IconButton
-                  label={t.deleteTransfer}
-                  tone="destructive"
-                  onclick={(e) => requestInlineDelete(tr, e)}
-                  disabled={inlineDeletingId === tr.id}
-                >
-                  <IconTrashRegular class="size-4" />
-                </IconButton>
-              {/snippet}
-            </Table.Row>
-          {/each}
-        </Table.Root>
-
-        {#if nextCursor}
-          <div class="flex justify-center">
-            <Button
-              variant="secondary"
-              fullWidth={false}
-              onclick={loadMore}
-              disabled={isLoadingMore}
-            >
-              {#if isLoadingMore}
-                <Spinner aria-hidden="true" />
-                {t.loading}
-              {:else}
-                {t.loadMore}
-              {/if}
-            </Button>
+        <div>
+          <div class="bar">
+            <div class="search">
+              <Field label={t.search} hideLabel type="search" placeholder={t.search} bind:value={query}>
+                {#snippet lead()}
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+                {/snippet}
+              </Field>
+            </div>
+            <Segmented
+              size="sm"
+              label={t.show}
+              bind:value={filter}
+              options={[
+                { value: "all", label: t.filter.all },
+                { value: "live", label: t.filter.live },
+                { value: "off", label: t.filter.off },
+              ]}
+            />
+            <span class="grow"></span>
+            <VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton>
           </div>
-        {/if}
+
+          <List cols="minmax(0, 1fr) 4.5rem 8rem 6.5rem" actions="6.5rem" picking={picked.length > 0}>
+            {#snippet head()}
+              <ListSort active={sortKey === "name"} desc={!sortAsc} onclick={() => sortBy("name")}>{t.cols.name}</ListSort>
+              <ListSort right active={sortKey === "size"} desc={!sortAsc} onclick={() => sortBy("size")}>{t.cols.size}</ListSort>
+              <span>{t.cols.status}</span>
+              <ListSort right active={sortKey === "ends"} desc={!sortAsc} onclick={() => sortBy("ends")}>{t.ends}</ListSort>
+            {/snippet}
+
+            {#each visible as tr (tr.id)}
+              {@const status = statusOf(tr)}
+              {@const canCopy = !!tr.wrappedKey && vaultStates[tr.id]?.status === "unlocked" && status.kind !== "off"}
+              <ListRow
+                name={rowDisplayName(tr)}
+                gone={status.kind === "off"}
+                current={openTransferId === tr.id}
+                picked={picked.includes(tr.id)}
+                selectLabel={t.select(rowDisplayName(tr))}
+                onPick={(on) => pick(tr.id, on)}
+                onOpen={() => (openTransferId = tr.id)}
+                sub={rowSub(tr)}
+                mark={tr.addedCount ? t.addedByOthers(tr.addedCount) : undefined}
+              >
+                {#snippet cells()}
+                  <span class="num r wide">{formatSize(tr.totalBytes)}</span>
+                  <Status kind={status.kind}>{status.label}</Status>
+                  <span class="num r wide">{ends(tr.expiresAt)}</span>
+                {/snippet}
+                {#snippet actions()}
+                  {#if canCopy}
+                    <VButton kind="plain" size="sm" class="wide" onclick={() => copyRowLink(tr)} disabled={copyingId === tr.id}>
+                      {#key copiedId === tr.id}<span class="t-in">{copiedId === tr.id ? t.copied : t.copyLink}</span>{/key}
+                    </VButton>
+                  {/if}
+                {/snippet}
+              </ListRow>
+            {:else}
+              <div class="none">
+                <strong>{query.trim() ? t.noMatchTitle(query.trim()) : t.noMatchFilter}</strong>
+                {#if query.trim()}
+                  <p>{t.noMatch}</p>
+                  <VButton onclick={() => (query = "")}>{t.clearSearch}</VButton>
+                {:else}
+                  <VButton onclick={() => (filter = "all")}>{t.showAll}</VButton>
+                {/if}
+              </div>
+            {/each}
+          </List>
+
+          <div class="foot">
+            <span>{nextCursor ? t.shownMore(transfers.length) : t.shown(visible.length)}</span>
+            {#if nextCursor}
+              <VButton size="sm" onclick={loadMore} working={isLoadingMore}>{t.loadMore}</VButton>
+            {/if}
+          </div>
+        </div>
       {/if}
     </div>
   {/if}
 </PageLayout>
 
+<BulkBar open={picked.length > 0} text={t.selected(picked.length)}>
+  <button type="button" class="careful" onclick={() => remove(picked)}>{t.delete}</button>
+  <button type="button" onclick={() => (picked = [])}>{t.clear}</button>
+</BulkBar>
+
 <TransferDetailDrawer
   open={openTransferId !== null}
   userId={auth.user?.id ?? null}
   transfer={openTransfer}
+  name={openTransfer ? rowDisplayName(openTransfer) : ""}
   vaultState={openVaultState}
   onClose={() => (openTransferId = null)}
-  onDeleted={handleDrawerDelete}
+  onDelete={(id) => remove([id])}
+  onUnlock={() => {
+    openTransferId = null;
+    openUnlockPrompt();
+  }}
+  onAddingChanged={(id, canAdd) => {
+    transfers = transfers.map((tr) => (tr.id === id ? { ...tr, canAdd } : tr));
+  }}
+  onFileRemoved={(id, fileId) => {
+    transfers = transfers.map((tr) =>
+      tr.id === id ? { ...tr, addedCount: Math.max(0, (tr.addedCount ?? 1) - 1) } : tr,
+    );
+    const vs = vaultStates[id];
+    if (vs?.status === "unlocked") {
+      vaultStates[id] = { ...vs, added: (vs.added ?? []).filter((f) => f.id !== fileId) };
+    }
+  }}
   onTitleSaved={handleTitleSaved}
 />
 
@@ -744,45 +781,68 @@
   </form>
 </Modal>
 
-<Modal
-  open={confirmDeleteId !== null}
-  title={t.deleteTitle}
-  description={t.deleteBody}
-  onClose={() => {
-    if (!inlineDeletingId) confirmDeleteId = null;
-  }}
->
-  {#if confirmDeleteTransfer}
-    <p class="text-sm text-muted-foreground">
-      <span class="font-medium text-foreground">{rowDisplayName(confirmDeleteTransfer)}</span>
-      · {t.files(confirmDeleteTransfer.fileCount)}
-      · {formatSize(confirmDeleteTransfer.totalBytes)}
-    </p>
-  {/if}
-
-  {#snippet footer()}
-    <Button
-      type="button"
-      variant="ghost"
-      fullWidth={false}
-      onclick={() => (confirmDeleteId = null)}
-      disabled={!!inlineDeletingId}
-    >
-      {c.cancel}
-    </Button>
-    <Button
-      type="button"
-      variant="destructive"
-      fullWidth={false}
-      onclick={performInlineDelete}
-      disabled={!!inlineDeletingId}
-    >
-      {#if inlineDeletingId}
-        <Spinner aria-hidden="true" />
-        {t.deleting}
-      {:else}
-        {t.deleteTransfer}
-      {/if}
-    </Button>
-  {/snippet}
-</Modal>
+<style>
+  .quiet {
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .search {
+    width: 15rem;
+    max-width: 100%;
+  }
+  .search svg {
+    width: 14px;
+    height: 14px;
+    color: var(--t-ink-3);
+    flex: none;
+  }
+  .grow {
+    flex: 1;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 26px;
+    padding-top: 10px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .none {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 26px 16px;
+    color: var(--t-ink);
+  }
+  .none strong {
+    font-size: 15px;
+    font-weight: 560;
+  }
+  .none p {
+    font-size: 13px;
+    color: var(--t-ink-2);
+    margin-bottom: 10px;
+  }
+  .none.first {
+    padding: 56px 16px;
+  }
+  .none.first strong {
+    margin-top: 10px;
+  }
+  @media (max-width: 560px) {
+    .search {
+      width: 100%;
+    }
+  }
+</style>

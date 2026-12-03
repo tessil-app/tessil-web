@@ -27,6 +27,8 @@
   import V3ProgressLine from "$lib/components/v3/ProgressLine.svelte";
   import V3Sheet from "$lib/components/v3/Sheet.svelte";
   import { unfold } from "$lib/components/v3/motion";
+  import V3Notice from "$lib/components/v3/Notice.svelte";
+  import { AddRefused, sendAddition } from "$lib/transfer/adding";
 
   type PageStatus = "loading" | "password_required" | "ready" | "error";
   type FileDownloadStatus = "idle" | "downloading" | "complete" | "error";
@@ -45,6 +47,8 @@
     status: FileDownloadStatus;
     progress: number;
     error?: string;
+    /** Someone with the link added it. */
+    added?: boolean;
   }
 
   let pageStatus = $state<PageStatus>("loading");
@@ -150,9 +154,17 @@
         fileIv: file.fileIv,
         status: "idle",
         progress: 0,
+        added: file.added,
       });
     }
     files = decryptedFiles;
+    canAdd = meta.canAdd === true;
+    // Adding needs the key itself, to derive the token that proves the link.
+    try {
+      rawKey = new Uint8Array(await crypto.subtle.exportKey("raw", cryptoKey));
+    } catch {
+      rawKey = rawFragment && !isWrappedKey(rawFragment) && !rawFragment.startsWith("w2.") ? fragmentBytes(rawFragment) : null;
+    }
 
     if (meta.encryptedTitle && meta.encryptedTitleIv) {
       try {
@@ -223,6 +235,56 @@
         err instanceof Error ? err.message : t.wrongPassword;
     } finally {
       isVerifyingPassword = false;
+    }
+  }
+
+  // ── adding files to a transfer that takes them ──
+  let canAdd = $state(false);
+  let rawKey = $state<Uint8Array | null>(null);
+  let adding = $state<{ name: string; size: number; percent: number }[]>([]);
+  let addError = $state<string | null>(null);
+  let addDragging = $state(false);
+
+  function fragmentBytes(fragment: string): Uint8Array | null {
+    try {
+      const b64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return bytes.length === 32 ? bytes : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function addFiles(list: FileList | File[] | null | undefined) {
+    const picked = [...(list ?? [])];
+    if (picked.length === 0 || !transferId || !rawKey || adding.length > 0) return;
+    addError = null;
+    adding = picked.map((f) => ({ name: f.name, size: f.size, percent: 0 }));
+    try {
+      const done = await sendAddition({
+        transferId,
+        rawKey,
+        files: picked,
+        accessToken: accessToken ?? undefined,
+        onProgress: (i, percent) => {
+          if (adding[i]) adding[i].percent = percent;
+        },
+      });
+      files = [
+        ...files,
+        ...done.map((f) => ({ ...f, status: "idle" as const, progress: 0, added: true })),
+      ];
+    } catch (err) {
+      addError =
+        err instanceof AddRefused
+          ? err.reason === "too_large"
+            ? t.addTooLarge(err.fileName)
+            : `"${err.fileName}": ${err.detail}`
+          : err instanceof Error && err.message
+            ? err.message
+            : t.addFailed;
+    } finally {
+      adding = [];
     }
   }
 
@@ -402,7 +464,7 @@
     if (f.status === "complete") return { state: "sent" as const, mark: t.v3Saved, meta: size };
     if (f.status === "downloading") return { state: "sending" as const, mark: `${Math.floor(f.progress)}%`, meta: size };
     if (f.status === "error") return { state: "stopped" as const, mark: "", meta: f.error ?? t.failed };
-    return { state: "ready" as const, mark: "", meta: size };
+    return { state: "ready" as const, mark: "", meta: f.added ? t.addedMeta(size) : size };
   }
   function downloadAgain() {
     files.forEach((f) => {
@@ -465,6 +527,48 @@
                 </V3FileRow>
               {/each}
             </V3FileGroup>
+            {#if canAdd && rawKey}
+              <div class="add">
+                {#if adding.length > 0}
+                  <V3FileGroup>
+                    {#each adding as up (up.name)}
+                      <V3FileRow name={up.name} meta={formatSize(up.size)} state="sending" mark={`${Math.floor(up.percent)}%`} progress={up.percent / 100} />
+                    {/each}
+                  </V3FileGroup>
+                {:else}
+                  <label
+                    class="drop"
+                    class:over={addDragging}
+                    ondragover={(e) => {
+                      e.preventDefault();
+                      addDragging = true;
+                    }}
+                    ondragleave={() => (addDragging = false)}
+                    ondrop={(e) => {
+                      e.preventDefault();
+                      addDragging = false;
+                      void addFiles(e.dataTransfer?.files);
+                    }}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      class="sr-only"
+                      onchange={(e) => {
+                        void addFiles(e.currentTarget.files);
+                        e.currentTarget.value = "";
+                      }}
+                    />
+                    {t.addHere}
+                  </label>
+                {/if}
+                {#if addError}
+                  <V3Notice kind="bad" title={t.addFailedTitle}>{addError}</V3Notice>
+                {:else}
+                  <V3Notice title={t.addSharedTitle}>{t.addShared}</V3Notice>
+                {/if}
+              </div>
+            {/if}
             {#if allComplete}
               <div class="foot two" transition:unfold>
                 <V3Button kind="secondary" size="lg" onclick={downloadAgain}>{t.v3Again}</V3Button>
@@ -486,6 +590,41 @@
 </div>
 
 <style>
+  .add {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .drop {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    border: 1px dashed var(--t-hair-2);
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+  }
+  @media (hover: hover) {
+    .drop:hover {
+      color: var(--t-ink);
+      border-color: var(--t-ink-3);
+    }
+  }
+  .drop.over {
+    color: var(--t-ink);
+    border-color: var(--t-blue);
+    background: color-mix(in srgb, var(--t-blue) 6%, transparent);
+  }
+  .drop:focus-within {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+
   /* The v3 page. */
   .v3dl {
     background: var(--t-paper);

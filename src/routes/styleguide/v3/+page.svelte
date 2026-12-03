@@ -3,12 +3,16 @@
   // Rules in full: docs/design/design-language-v3.md.
 
   import Seo from "$lib/components/Seo.svelte";
+  import BulkBar from "$lib/components/v3/BulkBar.svelte";
   import Button from "$lib/components/v3/Button.svelte";
   import Dialog from "$lib/components/v3/Dialog.svelte";
   import Drawer from "$lib/components/v3/Drawer.svelte";
   import Field from "$lib/components/v3/Field.svelte";
   import Ghost from "$lib/components/v3/Ghost.svelte";
   import type { GhostState } from "$lib/components/v3/ghost";
+  import List from "$lib/components/v3/List.svelte";
+  import ListRow from "$lib/components/v3/ListRow.svelte";
+  import ListSort from "$lib/components/v3/ListSort.svelte";
   import Menu from "$lib/components/v3/Menu.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
   import ProBadge from "$lib/components/v3/ProBadge.svelte";
@@ -45,6 +49,14 @@
   let ticked = $state(true);
   let dialogOpen = $state(false);
   let drawerOpen = $state(false);
+  const rows = [
+    { id: "a", name: "Annual accounts 2025.pdf", sub: "and 3 more files", size: 433, live: true, ends: "Thu 3 Dec" },
+    { id: "b", name: "Lease agreement signed.pdf", sub: "", size: 2.4, live: true, ends: "Sat 5 Dec" },
+    { id: "c", name: "Interview recording.m4a", sub: "", size: 64.5, live: false, ends: "Fri 27 Nov" },
+  ];
+  let bySize = $state(false);
+  let ticks = $state<string[]>([]);
+  const sorted = $derived(bySize ? [...rows].sort((a, b) => b.size - a.size) : rows);
 
   const durations = $derived(
     [
@@ -187,6 +199,41 @@
         <Button onclick={() => (drawerOpen = true)}>Drawer</Button>
       </div>
     </section>
+
+    <section>
+      <header>
+        <h2>List</h2>
+        <p>One row per thing. A name opens the drawer; a row never unfolds in place. Tick rows to act on several.</p>
+      </header>
+      <List cols="minmax(0, 1fr) 4.5rem 7rem 6rem" picking={ticks.length > 0}>
+        {#snippet head()}
+          <span>Name</span>
+          <ListSort right active={bySize} desc onclick={() => (bySize = !bySize)}>Size</ListSort>
+          <span>Status</span>
+          <span class="r">Ends</span>
+        {/snippet}
+        {#each sorted as row (row.id)}
+          <ListRow
+            name={row.name}
+            sub={row.sub}
+            gone={!row.live}
+            picked={ticks.includes(row.id)}
+            selectLabel={"Select " + row.name}
+            onPick={(on) => (ticks = on ? [...ticks, row.id] : ticks.filter((x) => x !== row.id))}
+            onOpen={() => (drawerOpen = true)}
+          >
+            {#snippet cells()}
+              <span class="num r wide">{row.size} MB</span>
+              <Status kind={row.live ? "ok" : "off"}>{row.live ? "Active" : "Expired"}</Status>
+              <span class="num r wide">{row.ends}</span>
+            {/snippet}
+            {#snippet actions()}
+              {#if row.live}<Button kind="plain" size="sm" onclick={() => toast.say("Link copied")}>Copy link</Button>{/if}
+            {/snippet}
+          </ListRow>
+        {/each}
+      </List>
+    </section>
   </div>
 </div>
 
@@ -207,6 +254,11 @@
     <Button kind="careful" onclick={() => (drawerOpen = false)}>Delete</Button>
   {/snippet}
 </Drawer>
+
+<BulkBar open={ticks.length > 0} text="{ticks.length} selected">
+  <button type="button" class="careful" onclick={() => { ticks = []; toast.say("Transfers deleted", () => {}); }}>Delete</button>
+  <button type="button" onclick={() => (ticks = [])}>Clear</button>
+</BulkBar>
 
 <Toaster />
 

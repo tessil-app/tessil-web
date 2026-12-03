@@ -1,15 +1,16 @@
 <script lang="ts">
   import { api, type OwnedTransferSummary } from "$lib/api/client";
-  import Alert from "$lib/components/Alert.svelte";
-  import Badge from "$lib/components/Badge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DetailItem from "$lib/components/DetailItem.svelte";
-  import DetailList from "$lib/components/DetailList.svelte";
-  import Drawer from "$lib/components/Drawer.svelte";
-  import DrawerSection from "$lib/components/DrawerSection.svelte";
-  import FileRow from "$lib/components/FileRow.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Drawer from "$lib/components/v3/Drawer.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import FileGroup from "$lib/components/v3/FileGroup.svelte";
+  import FileRow from "$lib/components/v3/FileRow.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import { toast } from "$lib/components/v3/toast.svelte";
+  import { addTokenFor } from "$lib/transfer/adding";
+  import { auth } from "$lib/stores/auth.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
   import { encryptString } from "$lib/crypto/encrypt";
   import { formatSize } from "$lib/utils";
   import { appLocale } from "$lib/i18n/app.svelte";
@@ -24,17 +25,30 @@
   export type VaultRowState =
     | { status: "locked" }
     | { status: "unlocking" }
-    | { status: "unlocked"; names: string[]; sizes?: number[]; title: string | null }
+    | {
+        status: "unlocked";
+        names: string[];
+        sizes?: number[];
+        title: string | null;
+        /** Files people with the link added. */
+        added?: { id: string; name: string; size: number; addedAt: string }[];
+      }
     | { status: "blind-error" };
 
   interface Props {
     open: boolean;
     userId: string | null;
     transfer: OwnedTransferSummary | null;
+    /** What the list calls this transfer. */
+    name: string;
     vaultState: VaultRowState | undefined;
     onClose: () => void;
-    /** Parent removes the row from its list. */
-    onDeleted: (id: string) => void;
+    /** The list removes the row and offers Undo. */
+    onDelete: (id: string) => void;
+    onUnlock: () => void;
+    /** A file someone added was removed. */
+    onFileRemoved: (id: string, fileId: string) => void;
+    onAddingChanged: (id: string, canAdd: boolean) => void;
     /** Parent updates its cached title + ciphertext for the row. */
     onTitleSaved: (
       id: string,
@@ -50,9 +64,13 @@
     open,
     userId,
     transfer,
+    name,
     vaultState,
     onClose,
-    onDeleted,
+    onDelete,
+    onUnlock,
+    onFileRemoved,
+    onAddingChanged,
     onTitleSaved,
   }: Props = $props();
 
@@ -62,13 +80,14 @@
   let titleError = $state<string | null>(null);
 
   let shareUrl = $state<string | null>(null);
-  let recovering = $state(false);
-  let recoverError = $state<string | null>(null);
   let copied = $state(false);
 
-  let confirmingDelete = $state(false);
-  let deleting = $state(false);
-  let deleteError = $state<string | null>(null);
+  const locale = $derived(appLocale());
+  const list = $derived(transfersMessages[locale]);
+  const m = $derived(list.drawer);
+
+  const expired = $derived(transfer ? new Date(transfer.expiresAt) < new Date() : false);
+  const unlocked = $derived(vaultState?.status === "unlocked");
 
   // Re-seed transient state every time the open transfer changes.
   let lastSeededId = $state<string | null>(null);
@@ -76,18 +95,12 @@
     if (!open || !transfer) return;
     if (lastSeededId === transfer.id) return;
     lastSeededId = transfer.id;
-    const decrypted =
-      vaultState?.status === "unlocked" ? vaultState.title ?? "" : "";
+    const decrypted = vaultState?.status === "unlocked" ? (vaultState.title ?? "") : "";
     originalTitle = decrypted;
     titleInput = decrypted;
     titleError = null;
     shareUrl = null;
-    recovering = false;
-    recoverError = null;
     copied = false;
-    confirmingDelete = false;
-    deleting = false;
-    deleteError = null;
   });
 
   // Pick up a freshly-decrypted title when the vault unlocks mid-drawer, unless the user is editing.
@@ -102,15 +115,26 @@
     }
   });
 
+  // The link is rebuilt in the browser from the vault. Nothing is asked of the server.
+  $effect(() => {
+    if (!open || !transfer || !userId || !unlocked || expired || !transfer.wrappedKey) return;
+    const { id, wrappedKey } = transfer;
+    let stale = false;
+    unwrapTransferKey(userId, wrappedKey)
+      .then((raw) => {
+        if (stale || !raw) return;
+        shareUrl = `${window.location.origin}/d/${id}#${transferKeyToFragment(raw)}`;
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  });
+
   const trimmedTitle = $derived(titleInput.trim());
   const titleDirty = $derived(trimmedTitle !== originalTitle.trim());
   const titleOverLimit = $derived(titleInput.length > TITLE_MAX);
-  const canSaveTitle = $derived(
-    titleDirty &&
-      !titleOverLimit &&
-      !titleSaving &&
-      vaultState?.status === "unlocked",
-  );
+  const canSaveTitle = $derived(titleDirty && !titleOverLimit && !titleSaving && unlocked);
 
   async function saveTitle() {
     if (!transfer || !userId) return;
@@ -150,26 +174,6 @@
     titleError = null;
   }
 
-  async function recoverShareLink() {
-    if (!transfer || !userId || !transfer.wrappedKey || recovering) return;
-    recovering = true;
-    recoverError = null;
-    try {
-      const raw = await unwrapTransferKey(userId, transfer.wrappedKey);
-      if (!raw) {
-        recoverError =
-          m.errors.rebuildBlind;
-        return;
-      }
-      const fragment = transferKeyToFragment(raw);
-      shareUrl = `${window.location.origin}/d/${transfer.id}#${fragment}`;
-    } catch {
-      recoverError = m.errors.rebuild;
-    } finally {
-      recovering = false;
-    }
-  }
-
   async function copyShareLink() {
     if (!shareUrl) return;
     try {
@@ -185,293 +189,313 @@
     copied = true;
     setTimeout(() => {
       copied = false;
-    }, 2000);
+    }, 1500);
   }
 
-  async function performDelete() {
-    if (!transfer || deleting) return;
-    deleting = true;
-    deleteError = null;
-    try {
-      await api.deleteMyTransfer(transfer.id);
-      onDeleted(transfer.id);
-      onClose();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : list.errors.delete;
-      if (msg === "Transfer not found.") {
-        // Treat as already-gone so the row clears.
-        onDeleted(transfer.id);
-        onClose();
-        return;
-      }
-      deleteError = msg;
-    } finally {
-      deleting = false;
-    }
-  }
-
-  const locale = $derived(appLocale());
-  const list = $derived(transfersMessages[locale]);
-  const m = $derived(list.drawer);
-
-  function statusOf(t: OwnedTransferSummary): {
-    label: string;
-    tone: "success" | "warning" | "muted";
-  } {
-    const expired = new Date(t.expiresAt) < new Date();
-    if (expired) return { label: list.status.expired, tone: "muted" };
-    if (!t.isCompleted) return { label: list.status.inProgress, tone: "warning" };
-    return { label: list.status.active, tone: "success" };
-  }
-
-  const dateFmt = $derived(
+  const dayFmt = $derived(
     new Intl.DateTimeFormat(HTML_LANG[locale], {
-      year: "numeric",
-      month: "short",
+      weekday: "short",
       day: "numeric",
+      month: "short",
       hour: "2-digit",
       minute: "2-digit",
     }),
   );
+  const when = (iso: string) => dayFmt.format(new Date(iso));
 
-  function relativeExpiry(iso: string): string {
-    const ms = new Date(iso).getTime() - Date.now();
-    if (ms <= 0) return list.expired;
-    const mins = Math.round(ms / 60000);
-    if (mins < 60) return list.inMinutes(mins);
-    const hours = Math.round(mins / 60);
-    if (hours < 24) return list.inHours(hours);
-    return list.inDays(Math.round(hours / 24));
+  // Mirrors `twoWayTransfers` in the API's tiers; the server decides.
+  const mayLetAdd = $derived(auth.user?.tier === "pro" || auth.user?.tier === "max");
+  const added = $derived(vaultState?.status === "unlocked" ? (vaultState.added ?? []) : []);
+  let can = $state<"get" | "add">("get");
+  let canBusy = $state(false);
+  let canError = $state<string | null>(null);
+  $effect(() => {
+    if (!canBusy) can = transfer?.canAdd ? "add" : "get";
+  });
+
+  async function setCan(next: "get" | "add") {
+    if (!transfer || !userId || canBusy) return;
+    canBusy = true;
+    canError = null;
+    try {
+      let token: string | null = null;
+      if (next === "add") {
+        const raw = transfer.wrappedKey ? await unwrapTransferKey(userId, transfer.wrappedKey) : null;
+        if (!raw) throw new Error("no key");
+        token = await addTokenFor(raw);
+      }
+      await api.setMyTransferAdding(transfer.id, token);
+      onAddingChanged(transfer.id, next === "add");
+    } catch {
+      can = next === "add" ? "get" : "add";
+      canError = m.canFailed;
+    } finally {
+      canBusy = false;
+    }
   }
+
+  let removing = $state<string | null>(null);
+  async function removeAdded(fileId: string) {
+    if (!transfer || removing) return;
+    removing = fileId;
+    try {
+      await api.deleteMyTransferFile(transfer.id, fileId);
+      onFileRemoved(transfer.id, fileId);
+      toast.say(m.fileRemoved);
+    } catch {
+      canError = m.canFailed;
+    } finally {
+      removing = null;
+    }
+  }
+
+  const names = $derived(vaultState?.status === "unlocked" ? vaultState.names : null);
+  const sizes = $derived(vaultState?.status === "unlocked" ? vaultState.sizes : undefined);
 </script>
 
-<Drawer {open} {onClose} title={m.title}>
+<Drawer {open} {onClose} title={name}>
+  {#snippet meta()}
+    {#if transfer}
+      {#if expired}
+        <Status kind="off">{list.status.expired}</Status>
+      {:else if !transfer.isCompleted}
+        <Status kind="warn">{list.status.inProgress}</Status>
+      {:else}
+        <Status kind="ok">{list.status.active}</Status>
+      {/if}
+    {/if}
+  {/snippet}
+
   {#if transfer}
-    {@const status = statusOf(transfer)}
-    {@const canRecover = vaultState?.status === "unlocked"}
-    {@const decryptedNames = vaultState?.status === "unlocked" ? vaultState.names : null}
-    {@const decryptedSizes = vaultState?.status === "unlocked" ? vaultState.sizes : undefined}
-
-    <div class="space-y-3">
-      <DrawerSection>
-        <label
-          for="transfer-title-input"
-          class="block text-sm font-medium text-foreground"
+    <section>
+      {#if expired}
+        <Notice title={m.ranOut(when(transfer.expiresAt))}>{m.filesGone}</Notice>
+      {:else if shareUrl}
+        <Field
+          label={m.link}
+          hideLabel
+          readonly
+          value={shareUrl}
+          hint={m.worksUntil(when(transfer.expiresAt))}
+          onclick={(e) => e.currentTarget.select()}
         >
-          {m.name}
-        </label>
-        {#if vaultState?.status === "unlocked"}
-          <TextInput
-            id="transfer-title-input"
-            bind:value={titleInput}
-            placeholder={m.namePlaceholder}
-            maxlength={TITLE_MAX + 32}
-            disabled={titleSaving}
-          />
-          <p class="text-xs text-muted-foreground">
-            {m.nameHint}
-          </p>
-          {#if titleOverLimit}
-            <p class="text-xs text-destructive-foreground">
-              {m.tooLong(titleInput.length, TITLE_MAX)}
-            </p>
-          {/if}
-          {#if titleError}
-            <Alert tone="destructive">{titleError}</Alert>
-          {/if}
-        {:else if vaultState?.status === "locked"}
-          <p class="text-sm text-muted-foreground">
-            {m.unlockToName}
-          </p>
-        {:else if vaultState?.status === "unlocking"}
-          <p class="text-sm text-muted-foreground">{m.unlocking}</p>
-        {:else if vaultState?.status === "blind-error"}
-          <p class="text-sm text-muted-foreground">
-            {m.blind}
-          </p>
-        {:else}
-          <p class="text-sm text-muted-foreground">
-            {m.noWrap}
-          </p>
-        {/if}
-      </DrawerSection>
-
-      <DrawerSection title={m.files}>
-        {#snippet aside()}
-          <span class="text-xs text-muted-foreground">
-            {list.files(transfer.fileCount)} · {formatSize(transfer.totalBytes)}
-          </span>
-        {/snippet}
-        {#if decryptedNames}
-          {#if decryptedNames.length > 0}
-            <!-- Same rows as a delivery's files; a sender has nothing to download here. -->
-            <ul class="space-y-2">
-              {#each decryptedNames as name, i (`${transfer.id}-${i}`)}
-                <li>
-                  <FileRow
-                    {name}
-                    size={decryptedSizes?.[i] !== undefined ? formatSize(decryptedSizes[i]) : undefined}
-                    kind="download"
-                    trailingHidden
-                  />
-                </li>
-              {/each}
-            </ul>
-          {:else}
-            <p class="text-sm text-muted-foreground">{m.noFilesIn}</p>
-          {/if}
-        {:else}
-          <p class="text-sm text-muted-foreground">
-            {m.namesEncrypted}
-          </p>
-        {/if}
-      </DrawerSection>
-
-      <DrawerSection title={m.details}>
-        <DetailList>
-          <DetailItem label={m.status}><Badge tone={status.tone}>{status.label}</Badge></DetailItem>
-          <DetailItem label={m.created}>{dateFmt.format(new Date(transfer.createdAt))}</DetailItem>
-          <DetailItem label={m.expires}>
-            {dateFmt.format(new Date(transfer.expiresAt))}
-            <span class="text-muted-foreground">({relativeExpiry(transfer.expiresAt)})</span>
-          </DetailItem>
-          <DetailItem label={m.downloads}>{transfer.downloadCount}</DetailItem>
-          <DetailItem label={m.password}>{transfer.hasPassword ? m.required : m.none}</DetailItem>
-        </DetailList>
-      </DrawerSection>
-
-      <DrawerSection title={m.shareLink}>
-        {#if recoverError}
-          <Alert tone="warning">{recoverError}</Alert>
-        {/if}
-        {#if shareUrl}
-          <p class="text-xs text-muted-foreground">
-            {m.anyone}
-          </p>
-          <input
-            type="text"
-            readonly
-            value={shareUrl}
-            class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            onclick={(e) => (e.currentTarget as HTMLInputElement).select()}
-          />
-          <div class="flex gap-2">
-            <Button variant="secondary" fullWidth={false} onclick={copyShareLink}>
-              {copied ? m.copied : m.copy}
+          {#snippet trail()}
+            <Button kind="soft" size="sm" onclick={copyShareLink}>
+              {#key copied}<span class="t-in">{copied ? m.copied : list.copyLink}</span>{/key}
             </Button>
-            <Button
-              variant="ghost"
-              fullWidth={false}
-              onclick={() => {
-                shareUrl = null;
-                copied = false;
-              }}
-            >
-              {m.hide}
+          {/snippet}
+        </Field>
+      {:else if vaultState?.status === "locked"}
+        <Notice title={m.lockedTitle}>
+          {m.unlockToLink}
+          {#snippet action()}
+            <Button kind="plain" size="sm" onclick={onUnlock}>{list.unlockVault}</Button>
+          {/snippet}
+        </Notice>
+      {:else if vaultState?.status === "blind-error"}
+        <Notice kind="warn" title={m.blindTitle}>{m.blind}</Notice>
+      {:else if !transfer.wrappedKey}
+        <Notice title={m.noWrapTitle}>{m.noWrapLink}</Notice>
+      {/if}
+    </section>
+
+    {#if unlocked}
+      <section>
+        <Field
+          label={m.name}
+          bind:value={titleInput}
+          placeholder={name}
+          maxlength={TITLE_MAX + 32}
+          disabled={titleSaving}
+          hint={m.nameShort}
+          error={titleOverLimit ? m.tooLong(titleInput.length, TITLE_MAX) : (titleError ?? undefined)}
+        />
+        {#if titleDirty}
+          <div class="save t-in">
+            <Button kind="strong" size="sm" onclick={saveTitle} disabled={!canSaveTitle} working={titleSaving}>
+              {m.save}
             </Button>
+            <Button kind="plain" size="sm" onclick={cancelTitleEdit} disabled={titleSaving}>{m.cancel}</Button>
           </div>
-        {:else if canRecover && transfer.wrappedKey}
-          <p class="text-xs text-muted-foreground">
-            {m.rebuildHint}
-          </p>
-          <Button
-            variant="secondary"
-            fullWidth={false}
-            onclick={recoverShareLink}
-            disabled={recovering}
-          >
-            {#if recovering}
-              <Spinner aria-hidden="true" />
-              {m.rebuilding}
-            {:else}
-              {m.getLink}
-            {/if}
-          </Button>
-        {:else if !transfer.wrappedKey}
-          <p class="text-sm text-muted-foreground">
-            {m.noWrapLink}
-          </p>
-        {:else}
-          <p class="text-sm text-muted-foreground">
-            {m.unlockToLink}
-          </p>
         {/if}
-      </DrawerSection>
+      </section>
+    {/if}
 
-      <DrawerSection
-        title={m.delete}
-        description={m.deleteHint}
-        tone="danger"
-      >
-        {#if deleteError}
-          <Alert tone="destructive">{deleteError}</Alert>
-        {/if}
-        {#if confirmingDelete}
-          <div class="flex flex-col sm:flex-row gap-2">
-            <Button
-              variant="destructive"
-              fullWidth={false}
-              onclick={performDelete}
-              disabled={deleting}
-            >
-              {#if deleting}
-                <Spinner aria-hidden="true" />
-                {m.deleting}
-              {:else}
-                {m.confirm}
-              {/if}
-            </Button>
-            <Button
-              variant="ghost"
-              fullWidth={false}
-              onclick={() => (confirmingDelete = false)}
-              disabled={deleting}
-            >
-              {m.cancel}
-            </Button>
-          </div>
+    <section>
+      <h3>{list.files(transfer.fileCount)}</h3>
+      {#if names && names.length > 0}
+        <FileGroup>
+          {#each names as fileName, i (`${transfer.id}-${i}`)}
+            <FileRow name={fileName} meta={sizes?.[i] !== undefined ? formatSize(sizes[i]) : ""} />
+          {/each}
+        </FileGroup>
+      {:else if names}
+        <p class="quiet">{m.noFilesIn}</p>
+      {:else}
+        <p class="quiet">{m.namesEncrypted}</p>
+      {/if}
+    </section>
+
+    {#if unlocked && (transfer.canAdd || added.length > 0)}
+      <section>
+        <h3>{m.added}</h3>
+        {#if added.length > 0}
+          <FileGroup>
+            {#each added as file (file.id)}
+              <FileRow name={file.name} meta={m.addedWhen(when(file.addedAt))}>
+                {#snippet action()}
+                  <button
+                    type="button"
+                    class="rm"
+                    aria-label={m.removeFile(file.name)}
+                    disabled={removing !== null}
+                    onclick={() => removeAdded(file.id)}
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+                  </button>
+                {/snippet}
+              </FileRow>
+            {/each}
+          </FileGroup>
         {:else}
-          <Button
-            variant="destructive"
-            fullWidth={false}
-            onclick={() => (confirmingDelete = true)}
-          >
-            {list.deleteTransfer}
-          </Button>
+          <p class="quiet">{m.nothingAdded}</p>
         {/if}
-      </DrawerSection>
-    </div>
+      </section>
+    {/if}
+
+    <section>
+      <h3>{m.details}</h3>
+      <dl>
+        <div><dt>{m.size}</dt><dd class="num">{formatSize(transfer.totalBytes)}</dd></div>
+        <div><dt>{m.sent}</dt><dd>{when(transfer.createdAt)}</dd></div>
+        <div><dt>{expired ? m.ranOutLabel : m.ends}</dt><dd>{when(transfer.expiresAt)}</dd></div>
+        <div><dt>{m.downloaded}</dt><dd>{m.times(transfer.downloadCount)}</dd></div>
+        <div><dt>{m.password}</dt><dd>{transfer.hasPassword ? m.on : m.off}</dd></div>
+        {#if !expired && transfer.isCompleted}
+          <div class="ctl">
+            <dt>{m.can}</dt>
+            <dd>
+              <Segmented
+                size="sm"
+                label={m.can}
+                bind:value={can}
+                onChange={setCan}
+                options={[
+                  { value: "get", label: m.canGet },
+                  { value: "add", label: m.canAdd, disabled: (!mayLetAdd || !unlocked || !transfer.wrappedKey) && can !== "add" },
+                ]}
+              />
+            </dd>
+          </div>
+        {/if}
+      </dl>
+      {#if canError}
+        <p class="quiet bad" role="alert">{canError}</p>
+      {:else if !expired && !mayLetAdd && can !== "add"}
+        <p class="quiet">{m.canNeedsPro}</p>
+      {:else if !expired && mayLetAdd && !transfer.wrappedKey}
+        <p class="quiet">{m.canNeedsVault}</p>
+      {/if}
+    </section>
   {/if}
 
-  {#snippet footer()}
-    {#if titleDirty}
-      <Button
-        type="button"
-        variant="ghost"
-        fullWidth={false}
-        onclick={cancelTitleEdit}
-        disabled={titleSaving}
-      >
-        {m.cancel}
-      </Button>
-      <Button
-        type="button"
-        variant="primary"
-        fullWidth={false}
-        onclick={saveTitle}
-        disabled={!canSaveTitle}
-      >
-        {#if titleSaving}
-          <Spinner aria-hidden="true" />
-          {m.saving}
-        {:else}
-          {m.save}
-        {/if}
-      </Button>
-    {:else}
-      <Button type="button" variant="secondary" fullWidth={false} onclick={onClose}>
-        {m.close}
+  {#snippet actions()}
+    {#if transfer}
+      {#if shareUrl && !expired}
+        <Button kind="primary" onclick={copyShareLink}>
+          {#key copied}<span class="t-in">{copied ? m.copied : list.copyLink}</span>{/key}
+        </Button>
+      {/if}
+      <Button kind="careful" onclick={() => onDelete(transfer.id)}>
+        {expired ? m.removeFromList : list.delete}
       </Button>
     {/if}
   {/snippet}
 </Drawer>
+
+<style>
+  section {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  section:empty {
+    display: none;
+  }
+  h3 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 520;
+    color: var(--t-ink-2);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .bad {
+    color: var(--t-red);
+  }
+  .ctl {
+    align-items: center;
+  }
+  .rm {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--t-ink-2);
+    cursor: pointer;
+  }
+  .rm:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  @media (hover: hover) {
+    .rm:not(:disabled):hover {
+      background: var(--t-sink);
+      color: var(--t-ink);
+    }
+  }
+  .rm:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 1px;
+  }
+  .rm svg {
+    width: 14px;
+    height: 14px;
+  }
+  .save {
+    display: flex;
+    gap: 6px;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    font-size: 13px;
+  }
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--t-hair);
+  }
+  dl div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  dt {
+    color: var(--t-ink-2);
+  }
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

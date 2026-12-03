@@ -51,6 +51,9 @@
   import V3FileGroup from "$lib/components/v3/FileGroup.svelte";
   import V3FileRow from "$lib/components/v3/FileRow.svelte";
   import V3Menu from "$lib/components/v3/Menu.svelte";
+  import V3ProBadge from "$lib/components/v3/ProBadge.svelte";
+  import V3Segmented from "$lib/components/v3/Segmented.svelte";
+  import { addTokenFor } from "$lib/transfer/adding";
   import V3Notice from "$lib/components/v3/Notice.svelte";
   import V3ProgressLine from "$lib/components/v3/ProgressLine.svelte";
   import V3Sheet from "$lib/components/v3/Sheet.svelte";
@@ -378,11 +381,15 @@
       // the server gets a derived verifier instead of the password.
       const protectedKey = password ? await protectTransferKey(key, password) : null;
 
+      const addToken =
+        linkCan === "add" && mayLetAdd ? await addTokenFor(await crypto.subtle.exportKey("raw", key)) : null;
+
       const transfer = await api.createTransfer(
         uploadStore.expiresInHours,
         protectedKey ?? undefined,
         uploadStore.maxDownloads,
         encryptedTitlePayload,
+        addToken,
       );
       createdTransferId = transfer.transferId;
 
@@ -657,6 +664,9 @@
     DOWNLOADS_OPTIONS.map((o) => ({ value: o.value === null ? "any" : String(o.value), label: o.label })),
   );
   let passwordOn = $state(uploadStore.password.length > 0);
+  // Mirrors `twoWayTransfers` in the API's tiers; the server decides.
+  const mayLetAdd = $derived(auth.user?.tier === "pro" || auth.user?.tier === "max");
+  let linkCan = $state<"get" | "add">("get");
   const sheetMood = $derived(
     isDraggingOver ? "drag" : uploadStore.status === "error" ? "trouble" : isSuccess ? "sent" : isProcessing ? "sending" : "idle",
   );
@@ -883,6 +893,21 @@
               options={sheetDownloads}
               value={uploadStore.maxDownloads === null ? "any" : String(uploadStore.maxDownloads)}
               onChange={(v) => uploadStore.setMaxDownloads(v === "any" ? null : Number(v))}
+            />
+          </div>
+          <div class="sheet-opt row">
+            <div>
+              <b>{t.sheetCan} {#if !mayLetAdd}<V3ProBadge />{/if}</b>
+              <p>{!mayLetAdd ? t.sheetCanNeedsPro : linkCan === "add" ? t.sheetCanAddHint : t.sheetCanGetHint}</p>
+            </div>
+            <V3Segmented
+              size="sm"
+              label={t.sheetCan}
+              bind:value={linkCan}
+              options={[
+                { value: "get", label: t.sheetCanGet },
+                { value: "add", label: t.sheetCanAdd, disabled: !mayLetAdd },
+              ]}
             />
           </div>
           <div class="sheet-opt row">
