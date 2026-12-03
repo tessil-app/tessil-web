@@ -44,6 +44,8 @@ describe("addresses in two languages", () => {
     const env = { VITE_PORTALS_ANNOUNCED: "true", VITE_FORMS_ANNOUNCED: "true", VITE_ACCESS_KEYS_ANNOUNCED: "true" };
     const sitemap = sitemapXml({ portals: true, forms: true, env }, () => "2026-11-23");
     for (const [canonical, paths] of Object.entries(LOCALIZED)) {
+      // Only a redirect to /forms now, so not a page to list.
+      if (canonical === "/portals") continue;
       for (const path of [canonical, paths.nl]) {
         expect(sitemap).toContain(`<loc>https://tessil.app${path}</loc>`);
       }

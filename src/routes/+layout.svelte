@@ -75,23 +75,6 @@ import { hrefFor } from "$lib/i18n/paths";
   // A vault can exist without a password. Then the dialog offers the
   // passkey and the recovery phrase, and no password field.
   let hasVaultPassword = $state(true);
-  // A free account has no portals of its own but can be given one.
-  let hasSharedPortals = $state(false);
-  let sharedCheckedFor: string | null = null;
-  $effect(() => {
-    const user = auth.user;
-    if (!user) {
-      hasSharedPortals = false;
-      sharedCheckedFor = null;
-      return;
-    }
-    if (user.tier === "pro" || user.tier === "max" || sharedCheckedFor === user.id) return;
-    sharedCheckedFor = user.id;
-    api
-      .listPortals()
-      .then((res) => (hasSharedPortals = res.portals.length > 0))
-      .catch(() => {});
-  });
 
   $effect(() => {
     if (!unlockOpen) return;
@@ -122,15 +105,12 @@ import { hrefFor } from "$lib/i18n/paths";
   });
 
   // For plans that include portals, and accounts someone shared one with.
-  const showPortals = $derived(
-    auth.user?.tier === "pro" || auth.user?.tier === "max" || hasSharedPortals,
-  );
-  const showForms = $derived(FORMS_ANNOUNCED && showPortals);
+  // Receive is there for every account; without the plan the page says what it needs.
+  const showForms = FORMS_ANNOUNCED;
 
   // Signed-out visitors get the pages that help them decide. Signed-in
   // people get their own pages instead; these stay in the footer for them.
   const publicLinks = $derived([
-    ...(PORTALS_ANNOUNCED ? [{ href: hrefFor("/portals", locale), label: c.portals }] : []),
     ...(FORMS_ANNOUNCED ? [{ href: hrefFor("/forms", locale), label: c.forms }] : []),
     ...(ACCESS_KEYS_ANNOUNCED ? [{ href: hrefFor("/cli", locale), label: c.cli }] : []),
     { href: hrefFor("/pricing", locale), label: c.pricing },

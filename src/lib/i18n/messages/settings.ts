@@ -229,7 +229,7 @@ const en = {
   planRow: {
     title: "Plan",
     given: (plan: string) => `${plan}. Given to your account. Nothing is billed.`,
-    free: "Free. A plan adds portals: links where other people send you files.",
+    free: "Free. A plan adds forms, and transfers that others can add files to.",
     pastDue: (plan: string) => `${plan}. The last payment did not go through. Update your card to keep it.`,
     ends: (plan: string, date: string) => `${plan}. Ends on ${date} and does not renew.`,
     renews: (plan: string, date: string) =>
@@ -475,7 +475,7 @@ const nl: typeof en = {
   planRow: {
     title: "Abonnement",
     given: (plan: string) => `${plan}. Aan je account gegeven. Er wordt niets gefactureerd.`,
-    free: "Gratis. Een abonnement voegt portalen toe: links waarmee anderen jou bestanden sturen.",
+    free: "Gratis. Een abonnement voegt formulieren toe, en transfers waar anderen bestanden aan kunnen toevoegen.",
     pastDue: (plan: string) => `${plan}. De laatste betaling is niet gelukt. Werk je kaart bij om het te houden.`,
     ends: (plan: string, date: string) => `${plan}. Eindigt op ${date} en wordt niet verlengd.`,
     renews: (plan: string, date: string) =>

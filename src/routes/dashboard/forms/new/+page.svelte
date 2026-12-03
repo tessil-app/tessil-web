@@ -20,6 +20,7 @@
   import Modal from "$lib/components/Modal.svelte";
   import IconPlusRegular from "phosphor-icons-svelte/IconPlusRegular.svelte";
   import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte";
+  import IconTrayArrowDownRegular from "phosphor-icons-svelte/IconTrayArrowDownRegular.svelte";
   import { DEFAULT_LOCALE, LOCALES } from "$lib/i18n/locale";
   import { createMyPortal } from "$lib/portal/client";
   import { openMemberPortal } from "$lib/portal/deposits";
@@ -97,6 +98,15 @@
     phase = "ready";
   }
 
+  // What a portal was: a form that asks for files and nothing else.
+  function startWithFiles() {
+    initial = {
+      ...initial,
+      questions: [{ id: newQuestionId(), type: "file", label: m.justFilesQuestion, required: true }],
+    };
+    phase = "ready";
+  }
+
   async function confirmRemove() {
     if (!removing || isRemoving) return;
     isRemoving = true;
@@ -105,8 +115,6 @@
       await deleteTemplate(removing.id);
       templates = templates.filter((t) => t.id !== removing?.id);
       removing = null;
-      // With the last one gone there is nothing left to choose from.
-      if (templates.length === 0) phase = "ready";
     } catch {
       templateError = m.errors.deleteTemplate;
       removing = null;
@@ -171,7 +179,7 @@
           templates = found.templates;
           unreadableTemplates = found.unreadable;
         }
-        phase = templates.length > 0 ? "choose" : "ready";
+        phase = "choose";
       }
     } catch {
       // The form still works; the server has the last word on limits.
@@ -259,6 +267,21 @@
               <span>
                 <span class="block font-medium text-foreground">{m.startEmpty}</span>
                 <span class="block text-sm text-muted-foreground">{m.startEmptyBody}</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onclick={startWithFiles}
+              class="flex h-full min-h-32 w-full flex-col items-start justify-between gap-4 rounded-lg border border-dashed border-border p-5 text-left transition-colors duration-200 ease-out hover:cursor-pointer hover:border-muted-foreground hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <IconTrayArrowDownRegular class="size-4" />
+              </span>
+              <span>
+                <span class="block font-medium text-foreground">{m.justFiles}</span>
+                <span class="block text-sm text-muted-foreground">{m.justFilesBody}</span>
               </span>
             </button>
           </li>

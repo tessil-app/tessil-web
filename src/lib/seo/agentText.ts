@@ -139,7 +139,7 @@ const ABOUT = [
   "- Built in the Netherlands. The site is in English and Dutch.",
   ...(PORTALS_ANNOUNCED
     ? [
-        "- Portals (paid plans): a lasting link where clients send you files, encrypted in their browser to a key only the portal's members hold. Optional checklist, closing date, password, logo, and files sent back. Senders need no account.",
+        "- Two-way transfers (paid plan): the sender can let people with the link add files to a transfer. Added files use the transfer's own key, so everyone with the link can open them.",
       ]
     : []),
   ...(FORMS_ANNOUNCED
@@ -158,7 +158,6 @@ const PAGES: { title: string; path: string; about: string }[] = [
   { title: "Verify it yourself", path: "/verify", about: "how to check the claims in the browser and the source" },
   { title: "What we store", path: "/what-we-store", about: "every piece of data an account or transfer leaves on the server" },
   { title: "Pricing", path: "/pricing", about: "plans, limits and cancelling" },
-  ...(PORTALS_ANNOUNCED ? [{ title: "Portals", path: "/portals", about: "receiving files from clients" }] : []),
   ...(FORMS_ANNOUNCED ? [{ title: "Forms", path: "/forms", about: "end-to-end encrypted forms" }] : []),
   { title: "Command-line tool", path: "/cli", about: "the CLI and MCP server" },
   { title: "Privacy policy", path: "/privacy", about: "" },

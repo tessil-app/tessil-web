@@ -136,8 +136,8 @@
       <article class="tile wide" style="--i:4">
         <span class="badge"><ProBadge /></span>
         <div class="viz"><div class="slot"><i>PDF</i><i>JPG</i><i>ZIP</i></div></div>
-        <b>{t.tiles.portals.title}</b>
-        <p>{t.tiles.portals.body}</p>
+        <b>{t.tiles.twoWay.title}</b>
+        <p>{t.tiles.twoWay.body}</p>
       </article>
     {/if}
     {#if FORMS_ANNOUNCED}

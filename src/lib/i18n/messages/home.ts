@@ -158,7 +158,7 @@ const en = {
       "Large files are supported through multi-part uploads, so big transfers stay reliable even on slower connections. Signed-in transfers allow larger sizes than anonymous ones.",
     freeQ: "Is Tessil free?",
     freeA: (withForms: boolean) =>
-      `Sending is free, with or without an account, and stays that way. Paid plans add ways to receive: ${withForms ? "portals for files and forms for answers" : "portals, links where people send files to you"}. No ads and no selling of data on any plan, and the code is open under the AGPL-3.0 licence.`,
+      `Sending is free, with or without an account, and stays that way. The paid plan adds ways to receive: ${withForms ? "forms for answers and files, and transfers that others can add files to" : "transfers that others can add files to"}. No ads and no selling of data on any plan, and the code is open under the AGPL-3.0 licence.`,
     freeLink: "See the plans",
     freeAFree:
       "Yes, completely free, with no ads and no selling of data. Tessil is open source under the AGPL-3.0 licence, so anyone can audit exactly how it handles encryption.",
@@ -336,7 +336,7 @@ const nl: typeof en = {
       "Grote bestanden worden in delen geüpload, zodat grote transfers ook op een tragere verbinding goed aankomen. Met een account mogen transfers groter zijn dan zonder.",
     freeQ: "Is Tessil gratis?",
     freeA: (withForms: boolean) =>
-      `Versturen is gratis, met of zonder account, en blijft dat. Betaalde abonnementen voegen manieren toe om te ontvangen: ${withForms ? "portalen voor bestanden en formulieren voor antwoorden" : "portalen, links waarmee mensen jou bestanden sturen"}. Geen advertenties en geen verkoop van gegevens, bij geen enkel abonnement, en de code is open onder de AGPL-3.0-licentie.`,
+      `Versturen is gratis, met of zonder account, en blijft dat. Het betaalde abonnement voegt manieren toe om te ontvangen: ${withForms ? "formulieren voor antwoorden en bestanden, en transfers waar anderen bestanden aan kunnen toevoegen" : "transfers waar anderen bestanden aan kunnen toevoegen"}. Geen advertenties en geen verkoop van gegevens, bij geen enkel abonnement, en de code is open onder de AGPL-3.0-licentie.`,
     freeLink: "Bekijk de abonnementen",
     freeAFree:
       "Ja, helemaal gratis, zonder advertenties en zonder verkoop van gegevens. Tessil is open source onder de AGPL-3.0-licentie, dus iedereen kan precies nagaan hoe de versleuteling werkt.",

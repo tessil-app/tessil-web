@@ -56,7 +56,7 @@ const en = {
     "The key in a link, which is what opens a transfer",
     "Your vault password or recovery phrase",
   ],
-  neverPortals: "The names of your portals and forms, their questions, and what people send or answer",
+  neverPortals: "The names of your forms, their questions, and what people send or answer",
   checkBefore: "You can check this yourself in a couple of minutes:",
   checkLink: "verify it",
 
@@ -135,7 +135,7 @@ const nl: typeof en = {
     "De sleutel in een link, waarmee een transfer opengaat",
     "Het wachtwoord of de herstelzin van je kluis",
   ],
-  neverPortals: "De namen van je portalen en formulieren, hun vragen, en wat mensen sturen of antwoorden",
+  neverPortals: "De namen van je formulieren, hun vragen, en wat mensen sturen of antwoorden",
   checkBefore: "Je kunt dit zelf in een paar minuten nagaan:",
   checkLink: "controleer het",
 
