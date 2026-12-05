@@ -172,9 +172,10 @@
     <li>Your email address, if you chose to create an account</li>
     {#if PORTALS_ANNOUNCED}
       <li>
-        For a portal: that it exists and who owns it, when deliveries arrive and how
+        For a form: that it exists and who owns it, when responses arrive and how
         large they are, the email address of someone you invite, and when you last
-        opened it
+        opened it. For a transfer that others can add to: that it takes added files,
+        how many were added, how large they are and when
       </li>
     {/if}
     <li>
@@ -185,8 +186,8 @@
   <p class={bodyClass}>
     File contents, filenames, and transfer titles are not on that list,
     and cannot be, because they arrive encrypted.{#if PORTALS_ANNOUNCED}
-      {" "}The same goes for a portal's name, what it asks for, and the notes
-      senders add.{/if} The full detail lives
+      {" "}The same goes for a form's name, its questions and the answers
+      people give.{/if} The full detail lives
     in the <a href="/security" class={linkClass}>security overview</a>
     and the <a href="/privacy" class={linkClass}>privacy policy</a>.
   </p>

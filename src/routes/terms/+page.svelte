@@ -15,14 +15,14 @@
       "description": "Tessil terms of service: usage, limits, acceptable use, legal compliance. End-to-end encrypted file transfer.",
       "title": "Terms of Service",
       "tagline": "End-to-end encrypted file transfer.",
-      "updated": "November 18, 2026"
+      "updated": "December 5, 2026"
     },
     "nl": {
       "seoTitle": "Gebruiksvoorwaarden - Tessil",
       "description": "De gebruiksvoorwaarden van Tessil: gebruik, grenzen, toegestaan gebruik, naleving van de wet. End-to-end versleuteld bestanden versturen.",
       "title": "Gebruiksvoorwaarden",
       "tagline": "End-to-end versleuteld bestanden versturen.",
-      "updated": "18 november 2026"
+      "updated": "5 december 2026"
     }
   };
   const m = $derived(meta[locale]);

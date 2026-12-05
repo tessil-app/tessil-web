@@ -9,7 +9,7 @@ const PORTAAL = {
   e2e: true,
   noAccount: "Ja, en we vragen niets over hen",
   openSource: "Ja (AGPL-3.0)",
-  price: "Vanaf €9 per maand voor 3 portalen, niet per gebruiker",
+  price: "Vanaf €9 per maand voor 3 formulieren, niet per gebruiker",
   checklist: true,
   deleted: "Na 30 dagen, of 90 bij Max",
 };
@@ -34,14 +34,14 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     shortName: "Zivver",
     metaTitle: "Zivver alternatief voor bestanden ontvangen van klanten - Tessil",
     metaDescription:
-      "Ontvang documenten van klanten via één versleutelde link, zonder prijs per gebruiker. Zo verhouden Tessil-portalen zich tot Zivver bij het verzamelen van bestanden.",
+      "Ontvang documenten van klanten via één versleutelde link, zonder prijs per gebruiker. Zo verhoudt een Tessil-formulier dat om bestanden vraagt zich tot Zivver bij het verzamelen ervan.",
     heading: "Tessil vs Zivver",
     summary:
-      "Zivver is beveiligde e-mail voor hele organisaties. Een Tessil-portaal doet één ding: een link waarmee klanten jou bestanden sturen die alleen jij kunt openen.",
+      "Zivver is beveiligde e-mail voor hele organisaties. Een Tessil-formulier dat om bestanden vraagt doet één ding: een link waarmee klanten jou bestanden sturen die alleen jij kunt openen.",
     intro: [
       "Zivver is een Nederlandse dienst voor beveiligde e-mail, veel gebruikt door zorgaanbieders, gemeenten en advocatenkantoren. Het werkt in Outlook en Gmail, versleutelt berichten en bijlagen, waarschuwt voordat gegevens bij de verkeerde persoon belanden, en laat externe partijen veilig antwoorden of bestanden sturen via een link op je website. Zivver zegt zelf geen sleutels te hebben om berichten en bestanden te lezen.",
-      "Een Tessil-portaal is smaller. Je geeft een klant één link, desgewenst met een lijstje van de documenten die je nodig hebt. Hun browser versleutelt elk bestand voordat het hun apparaat verlaat, met een sleutel die alleen jouw browser kan gebruiken. Ze hebben geen account en geen verificatiecode nodig, en krijgen een bevestiging met een referentie. Jij opent wat binnenkwam in je browser; wij kunnen dat niet.",
-      "Heb je e-mailversleuteling nodig voor een heel kantoor, dan is dat het terrein van Zivver, niet het onze. Wil je vooral dat klanten je eenvoudig documenten kunnen sturen, dan doet een portaal dat zonder abonnement per gebruiker.",
+      "Een Tessil-formulier is smaller. Je geeft een klant één link, desgewenst met een vraag voor elk document dat je nodig hebt. Hun browser versleutelt elk bestand voordat het hun apparaat verlaat, met een sleutel die alleen jouw browser kan gebruiken. Ze hebben geen account en geen verificatiecode nodig, en krijgen een bevestiging met een referentie. Jij opent wat binnenkwam in je browser; wij kunnen dat niet.",
+      "Heb je e-mailversleuteling nodig voor een heel kantoor, dan is dat het terrein van Zivver, niet het onze. Wil je vooral dat klanten je eenvoudig documenten kunnen sturen, dan doet een formulier dat zonder abonnement per gebruiker.",
     ],
     rows: [
       { label: "Versleuteld zodat de aanbieder het niet kan lezen", tessil: PORTAAL.e2e, competitor: "Ja, volgens Zivver" },
@@ -55,23 +55,23 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     ],
     verdict: [
       "Zivver is het completere gereedschap voor een organisatie die veel gevoelige e-mail verstuurt: het dekt uitgaande mail, controleert ontvangers en past in het e-mailprogramma dat mensen al gebruiken. Tessil doet daar niets van.",
-      "Voor bestanden ontvangen van klanten is een portaal eenvoudiger. Eén link, geen code die de klant moet intypen, een checklist van wat er nog ontbreekt, en een prijs per account in plaats van per collega. Veel kleine praktijken hebben precies dat nodig, en niet meer.",
+      "Voor bestanden ontvangen van klanten is een formulier eenvoudiger. Eén link, geen code die de klant moet intypen, een vraag voor elk document zodat niets wordt vergeten, en een prijs per account in plaats van per collega. Veel kleine praktijken hebben precies dat nodig, en niet meer.",
     ],
     faq: [
       {
-        q: "Vervangt een Tessil-portaal Zivver?",
-        a: "Alleen voor het ontvangen van bestanden. Tessil versleutelt geen e-mail. Gebruik je Zivver voor uitgaande mail, dan kan een portaal ernaast staan om documenten van klanten te verzamelen.",
+        q: "Vervangt een Tessil-formulier Zivver?",
+        a: "Alleen voor het ontvangen van bestanden. Tessil versleutelt geen e-mail. Gebruik je Zivver voor uitgaande mail, dan kan een formulier ernaast staan om documenten van klanten te verzamelen.",
       },
       {
         q: "Hebben mijn klanten een account of code nodig?",
-        a: "Nee. Ze openen de link, voegen hun bestanden toe en versturen. De link bevat zelf wat hun browser nodig heeft om voor jou te versleutelen. Bij het Max-abonnement kun je een wachtwoord op een portaal zetten.",
+        a: "Nee. Ze openen de link, voegen hun bestanden toe en versturen. De link bevat zelf wat hun browser nodig heeft om voor jou te versleutelen. Bij het Max-abonnement kun je een wachtwoord op een formulier zetten.",
       },
       {
         q: "Kan Tessil lezen wat mijn klanten sturen?",
         a: "Nee. Bestanden, hun namen en de notities van klanten worden in de browser van de klant versleuteld met een sleutel die alleen jouw browser heeft, bewaard in je kluis. Wij bewaren alleen wat we niet kunnen openen.",
       },
     ],
-    cta: { label: "Bekijk hoe portalen werken", href: "/portals" },
+    cta: { label: "Bekijk hoe formulieren werken", href: "/forms" },
   },
   {
     slug: "dropbox-bestandsverzoek-alternatief",
@@ -81,14 +81,14 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     shortName: "Dropbox",
     metaTitle: "Versleuteld alternatief voor Dropbox-bestandsverzoeken - Tessil",
     metaDescription:
-      "Verzamel bestanden van iedereen via een link, versleuteld in hun browser zodat de dienst ze niet kan lezen. Zo verhouden Tessil-portalen zich tot Dropbox-bestandsverzoeken.",
+      "Verzamel bestanden van iedereen via een link, versleuteld in hun browser zodat de dienst ze niet kan lezen. Zo verhoudt een Tessil-formulier dat om bestanden vraagt zich tot Dropbox-bestandsverzoeken.",
     heading: "Tessil vs Dropbox-bestandsverzoeken",
     summary:
       "Allebei geven ze je een link waarmee iedereen jou bestanden kan sturen. Bij Tessil worden de bestanden versleuteld voordat ze het apparaat van de afzender verlaten.",
     intro: [
       "Met een Dropbox-bestandsverzoek stuur je iemand een link om bestanden rechtstreeks in een map in je Dropbox te uploaden, zonder eigen Dropbox-account. Handig, en geschikt voor heel grote bestanden. Wie uploadt, geeft een naam en e-mailadres op, en de bestanden komen in je Dropbox-opslag, die Dropbox versleutelt met sleutels die het zelf beheert.",
-      "Een Tessil-portaal is ook een link waarmee iedereen je bestanden kan sturen. Het verschil zit in waar de versleuteling gebeurt: in de browser van de afzender, met een sleutel die alleen jouw browser kan gebruiken. Wij hebben nooit een leesbare kopie, en wie ons zou kunnen dwingen ook niet. We vragen afzenders niet wie ze zijn; je kunt een eigen veld toevoegen als je een naam of klantnummer nodig hebt.",
-      "Bestanden in een portaal zijn niet bedoeld om te blijven. Ze worden na 30 dagen verwijderd, of na 90 bij Max, dus je downloadt wat je wilt bewaren.",
+      "Een Tessil-formulier dat om bestanden vraagt is ook een link waarmee iedereen je bestanden kan sturen. Het verschil zit in waar de versleuteling gebeurt: in de browser van de afzender, met een sleutel die alleen jouw browser kan gebruiken. Wij hebben nooit een leesbare kopie, en wie ons zou kunnen dwingen ook niet. We vragen afzenders niet wie ze zijn; je kunt een eigen vraag toevoegen als je een naam of klantnummer nodig hebt.",
+      "Bestanden die via een formulier binnenkomen zijn niet bedoeld om te blijven. Ze worden na 30 dagen verwijderd, of na 90 bij Max, dus je downloadt wat je wilt bewaren.",
     ],
     rows: [
       { label: "Versleuteld zodat de aanbieder het niet kan lezen", tessil: PORTAAL.e2e, competitor: "Niet standaard" },
@@ -103,7 +103,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     ],
     verdict: [
       "Betaal je al voor Dropbox en zijn de bestanden niet gevoelig, dan zijn bestandsverzoeken lastig te verslaan: ze zijn er al en kunnen heel grote bestanden aan.",
-      "Gaat het om aangiftes, ID-bewijzen, medische brieven of contracten, dan is de vraag wie ze nog meer kan lezen als ze binnen zijn. Bij een portaal is het antwoord: niemand behalve jij, en ze stapelen zich niet jarenlang op in je opslag.",
+      "Gaat het om aangiftes, ID-bewijzen, medische brieven of contracten, dan is de vraag wie ze nog meer kan lezen als ze binnen zijn. Bij een formulier is het antwoord: niemand behalve jij, en ze stapelen zich niet jarenlang op in je opslag.",
     ],
     faq: [
       {
@@ -116,10 +116,10 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Waar komen de bestanden terecht?",
-        a: "In je portaal, versleuteld. Je opent en downloadt ze in je browser, waar je kluis de sleutel bewaart. Ze worden automatisch verwijderd na 30 dagen, of na 90 bij Max.",
+        a: "Bij de reacties op je formulier, versleuteld. Je opent en downloadt ze in je browser, waar je kluis de sleutel bewaart. Ze worden automatisch verwijderd na 30 dagen, of na 90 bij Max.",
       },
     ],
-    cta: { label: "Bekijk hoe portalen werken", href: "/portals" },
+    cta: { label: "Bekijk hoe formulieren werken", href: "/forms" },
   },
   {
     slug: "google-forms-alternatief",
@@ -303,13 +303,13 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     shortName: "Tresorit",
     metaTitle: "Alternatief voor Tresorit-bestandsverzoeken, open source - Tessil",
     metaDescription:
-      "Ontvang bestanden van klanten via een end-to-end versleutelde link, zonder naar hun e-mailadres te vragen. Zo verhouden Tessil-portalen zich tot bestandsverzoeken van Tresorit.",
+      "Ontvang bestanden van klanten via een end-to-end versleutelde link, zonder naar hun e-mailadres te vragen. Zo verhoudt een Tessil-formulier dat om bestanden vraagt zich tot bestandsverzoeken van Tresorit.",
     heading: "Tessil vs Tresorit-bestandsverzoeken",
     summary:
       "Beide verzamelen bestanden via een end-to-end versleutelde link. Tessil vraagt afzenders niets, is open source en kost een bedrag per account.",
     intro: [
       "Tresorit, een Zwitsers bedrijf voor versleutelde opslag, biedt bestandsverzoeken op de abonnementen Solo, Business en Enterprise: een link waarmee iedereen bestanden kan uploaden in een map in je Tresorit, end-to-end versleuteld. Wie uploadt heeft geen Tresorit-account nodig maar geeft een e-mailadres op, een uploadsessie bevat tot 5 GB, en een map heeft één verzoeklink tegelijk. Een serieus, goed aangeschreven product, en de versleuteling is echt.",
-      "Een Tessil-portaal doet hetzelfde kernwerk in een andere vorm. Afzenders geven niets over zichzelf op tenzij je daar een veld voor toevoegt, je kunt de documenten opsommen die je nodig hebt zodat je ziet wat ontbreekt, en elke afzender krijgt een bevestiging met een kenmerk. De code is open source, dus de versleuteling is te controleren in plaats van op vertrouwen aan te nemen.",
+      "Een Tessil-formulier doet hetzelfde kernwerk in een andere vorm. Afzenders geven niets over zichzelf op tenzij je ernaar vraagt, je kunt elk document dat je nodig hebt een eigen vraag geven zodat niets wordt vergeten, en elke afzender krijgt een bevestiging met een kenmerk. De code is open source, dus de versleuteling is te controleren in plaats van op vertrouwen aan te nemen.",
     ],
     rows: [
       { label: "Versleuteld zodat de aanbieder het niet kan lezen", tessil: PORTAAL.e2e, competitor: true },
@@ -322,7 +322,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     ],
     verdict: [
       "Bewaart je team zijn bestanden al in Tresorit, dan zijn de bestandsverzoeken de logische keuze: wat klanten sturen komt naast al het andere terecht, end-to-end versleuteld.",
-      "Heb je alleen nodig dat klanten je documenten sturen, dan is een portaal lichter: geen e-mailadres gevraagd, een checklist van wat nog ontbreekt, open-source code, en een prijs die niet van een opslagabonnement afhangt.",
+      "Heb je alleen nodig dat klanten je documenten sturen, dan is een formulier lichter: geen e-mailadres gevraagd, een vraag voor elk document dat je nodig hebt, open-source code, en een prijs die niet van een opslagabonnement afhangt.",
     ],
     faq: [
       {
@@ -331,14 +331,14 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Moeten afzenders hun e-mailadres opgeven?",
-        a: "Bij Tresorit-bestandsverzoeken wel. Bij een Tessil-portaal niet: we vragen afzenders niets, en je kunt zelf één veld toevoegen, zoals een naam of klantnummer, dat net als de bestanden wordt versleuteld.",
+        a: "Bij Tresorit-bestandsverzoeken wel. Bij een Tessil-formulier niet: we vragen afzenders niets, en wat je zelf vraagt, zoals een naam of klantnummer, wordt net als de bestanden versleuteld.",
       },
       {
-        q: "Vervangt een portaal Tresorit?",
+        q: "Vervangt een formulier Tresorit?",
         a: "Alleen voor ontvangen. Tessil is geen opslag: bestanden blijven 30 dagen bewaard, of 90 bij Max, en worden daarna verwijderd. Download wat je wilt houden.",
       },
     ],
-    cta: { label: "Bekijk hoe portalen werken", href: "/portals" },
+    cta: { label: "Bekijk hoe formulieren werken", href: "/forms" },
   },
   {
     slug: "cryptpad-form-alternatief",
@@ -380,7 +380,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Waarom betalen voor Tessil als CryptPad gratis is?",
-        a: "Misschien hoeft dat niet. Doen de formulieren van CryptPad wat je nodig hebt, gebruik ze dan. De betaalde abonnementen van Tessil voegen vragen voor bestanden toe, portalen om documenten te ontvangen, en opslag die voor je wordt beheerd.",
+        a: "Misschien hoeft dat niet. Doen de formulieren van CryptPad wat je nodig hebt, gebruik ze dan. De betaalde abonnementen van Tessil voegen vragen voor bestanden toe om documenten te ontvangen, en opslag die voor je wordt beheerd.",
       },
     ],
     cta: { label: "Probeer de formuliereditor", href: "/forms/try" },

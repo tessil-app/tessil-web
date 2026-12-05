@@ -113,7 +113,7 @@ const en = {
   askAwayBody:
     "Build one now, without an account. Publishing it needs a paid plan: 3 forms of up to 15 questions on Pro, 10 forms of up to 50 on Max.",
   onlyFiles: "Only need files from people?",
-  seePortals: "Have a look at portals",
+  justFiles: "Start a form with \"Just files\": one question, nothing else.",
 };
 
 const nl: typeof en = {
@@ -226,7 +226,7 @@ const nl: typeof en = {
   askAwayBody:
     "Bouw er nu een, zonder account. Publiceren vraagt een betaald abonnement: 3 formulieren van maximaal 15 vragen bij Pro, 10 formulieren van maximaal 50 bij Max.",
   onlyFiles: "Heb je alleen bestanden van mensen nodig?",
-  seePortals: "Bekijk portalen",
+  justFiles: "Begin een formulier met \"Alleen bestanden\": één vraag, verder niets.",
 };
 
 export const formsMessages: Record<Locale, typeof en> = { en, nl };

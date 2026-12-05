@@ -1,4 +1,4 @@
-// Comparisons for receiving: portals against file-request tools, forms
+// Comparisons for receiving: forms that ask for files against file-request tools, forms
 // against form builders. Same rules as comparisons.ts: competitor claims are
 // what their own pages state, dated, and fair. Sources: docs/audit/38.
 
@@ -7,12 +7,13 @@ import type { Comparison } from "./comparisons";
 export const RECEIVING_VERIFIED = "November 2026";
 export const RECEIVING_VERIFIED_ISO = "2026-11-22";
 
+// A form that asks for files.
 const PORTAL = {
   e2e: true,
   noAccount: "Yes, and we ask nothing about them",
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
-  price: "From €9 a month for 3 portals, not per user",
+  price: "From €9 a month for 3 forms, not per user",
   checklist: true,
   deleted: "After 30 days, or 90 on Max",
 };
@@ -34,14 +35,14 @@ export const receivingComparisons: Comparison[] = [
     shortName: "Zivver",
     metaTitle: "Zivver alternative for receiving client files - Tessil",
     metaDescription:
-      "Receive documents from clients through one encrypted link, without per-user pricing. How Tessil portals compare to Zivver for collecting files.",
+      "Receive documents from clients through one encrypted link, without per-user pricing. How a Tessil form that asks for files compares to Zivver for collecting them.",
     heading: "Tessil vs Zivver",
     summary:
-      "Zivver is secure email for whole organisations. A Tessil portal does one thing: a link where clients send you files only you can open.",
+      "Zivver is secure email for whole organisations. A Tessil form that asks for files does one thing: a link where clients send you files only you can open.",
     intro: [
       "Zivver is a Dutch secure email service used widely by care providers, municipalities and law firms. It sits inside Outlook and Gmail, encrypts messages and attachments, warns before data goes to the wrong person, and lets outside parties reply securely or send files through a link on your website. Zivver states it holds no keys to read messages and files.",
-      "A Tessil portal is narrower. You hand a client one link, with a list of the documents you need if you like. Their browser encrypts each file before it leaves their device, with a key that only your browser can use. They need no account and no verification code, and get a confirmation with a reference. You open what arrived in your browser; we cannot.",
-      "If you need email encryption for a whole office, that is Zivver's field, not ours. If what you need is a simple way for clients to send you documents, a portal does that without a per-user subscription.",
+      "A Tessil form is narrower. You hand a client one link, with a question for each document you need if you like. Their browser encrypts each file before it leaves their device, with a key that only your browser can use. They need no account and no verification code, and get a confirmation with a reference. You open what arrived in your browser; we cannot.",
+      "If you need email encryption for a whole office, that is Zivver's field, not ours. If what you need is a simple way for clients to send you documents, a form does that without a per-user subscription.",
     ],
     rows: [
       { label: "Encrypted so the provider cannot read it", tessil: PORTAL.e2e, competitor: "Yes, per Zivver" },
@@ -55,23 +56,23 @@ export const receivingComparisons: Comparison[] = [
     ],
     verdict: [
       "Zivver is the more complete tool for an organisation that sends a lot of sensitive email: it covers outgoing mail, checks recipients and fits the email client people already use. Tessil does none of that.",
-      "For receiving files from clients, a portal is simpler. One link, no code for the client to type, a checklist of what is missing, and a price per account rather than per colleague. Many small practices need exactly that and nothing more.",
+      "For receiving files from clients, a form is simpler. One link, no code for the client to type, a question for each document so nothing is forgotten, and a price per account rather than per colleague. Many small practices need exactly that and nothing more.",
     ],
     faq: [
       {
-        q: "Is a Tessil portal a replacement for Zivver?",
-        a: "Only for receiving files. Tessil does not encrypt email. If you use Zivver for outgoing mail, a portal can sit next to it for collecting documents from clients.",
+        q: "Is a Tessil form a replacement for Zivver?",
+        a: "Only for receiving files. Tessil does not encrypt email. If you use Zivver for outgoing mail, a form can sit next to it for collecting documents from clients.",
       },
       {
         q: "Do my clients need an account or a code?",
-        a: "No. They open the link, add their files and send. The link itself carries what their browser needs to encrypt for you. You can add a password to a portal on the Max plan.",
+        a: "No. They open the link, add their files and send. The link itself carries what their browser needs to encrypt for you. You can add a password to a form on the Max plan.",
       },
       {
         q: "Can Tessil read what my clients send?",
         a: "No. Files, their names and the notes clients add are encrypted in the client's browser with a key that only your browser has, kept in your vault. We store only what we cannot open.",
       },
     ],
-    cta: { label: "See how portals work", href: "/portals" },
+    cta: { label: "See how forms work", href: "/forms" },
   },
   {
     slug: "dropbox-file-request-alternative",
@@ -80,14 +81,14 @@ export const receivingComparisons: Comparison[] = [
     shortName: "Dropbox",
     metaTitle: "Encrypted alternative to Dropbox file requests - Tessil",
     metaDescription:
-      "Collect files from anyone through a link, encrypted in their browser so the service cannot read them. How Tessil portals compare to Dropbox file requests.",
+      "Collect files from anyone through a link, encrypted in their browser so the service cannot read them. How a Tessil form that asks for files compares to Dropbox file requests.",
     heading: "Tessil vs Dropbox file requests",
     summary:
       "Both give you a link where anyone can upload files to you. With Tessil, the files are encrypted before they leave the sender's device.",
     intro: [
       "Dropbox file requests let you send someone a link to upload files straight into a folder in your Dropbox, without a Dropbox account of their own. It is convenient and handles very large files. Uploaders give their name and email address, and the files land in your Dropbox storage, which Dropbox encrypts with keys it manages.",
-      "A Tessil portal is also a link anyone can send files through. The difference is where the encryption happens: in the sender's browser, with a key that only your browser can use. We never have a readable copy, and neither does anyone who could compel us. We do not ask senders who they are; you can add a field of your own if you need a name or a client number.",
-      "Files sent to a portal are not meant to stay. They are deleted after 30 days, or 90 on Max, so you download what you need to keep.",
+      "A Tessil form that asks for files is also a link anyone can send files through. The difference is where the encryption happens: in the sender's browser, with a key that only your browser can use. We never have a readable copy, and neither does anyone who could compel us. We do not ask senders who they are; you can add a question of your own if you need a name or a client number.",
+      "Files sent through a form are not meant to stay. They are deleted after 30 days, or 90 on Max, so you download what you need to keep.",
     ],
     rows: [
       { label: "Encrypted so the provider cannot read it", tessil: PORTAL.e2e, competitor: "Not by default" },
@@ -102,7 +103,7 @@ export const receivingComparisons: Comparison[] = [
     ],
     verdict: [
       "If you already pay for Dropbox and the files are not sensitive, file requests are hard to beat: they are already there and take very large files.",
-      "If the files are tax returns, IDs, medical letters or contracts, the question is who else can read them once they arrive. With a portal the answer is nobody but you, and they do not pile up in storage for years.",
+      "If the files are tax returns, IDs, medical letters or contracts, the question is who else can read them once they arrive. With a form the answer is nobody but you, and they do not pile up in storage for years.",
     ],
     faq: [
       {
@@ -115,10 +116,10 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Where do the files go?",
-        a: "Into your portal, encrypted. You open and download them in your browser, where your vault holds the key. They are deleted automatically after 30 days, or 90 on Max.",
+        a: "Into your form's responses, encrypted. You open and download them in your browser, where your vault holds the key. They are deleted automatically after 30 days, or 90 on Max.",
       },
     ],
-    cta: { label: "See how portals work", href: "/portals" },
+    cta: { label: "See how forms work", href: "/forms" },
   },
   {
     slug: "google-forms-alternative",
@@ -297,13 +298,13 @@ export const receivingComparisons: Comparison[] = [
     shortName: "Tresorit",
     metaTitle: "Tresorit file request alternative, open source - Tessil",
     metaDescription:
-      "Collect files from clients through an end-to-end encrypted link, without asking for their email address. How Tessil portals compare to Tresorit file requests.",
+      "Collect files from clients through an end-to-end encrypted link, without asking for their email address. How a Tessil form that asks for files compares to Tresorit file requests.",
     heading: "Tessil vs Tresorit file requests",
     summary:
       "Both collect files through an end-to-end encrypted link. Tessil asks senders nothing, is open source, and is priced per account.",
     intro: [
       "Tresorit, a Swiss encrypted storage company, offers file requests on its Solo, Business and Enterprise plans: a link through which anyone can upload files into a folder in your Tresorit, end-to-end encrypted. Uploaders need no Tresorit account but give an email address, an upload session holds up to 5 GB, and a folder has one request link at a time. It is a serious, well-regarded product, and the encryption is real.",
-      "A Tessil portal does the same core job with a different shape. Senders give nothing about themselves unless you add a field for it, you can list the documents you need so you see what is missing, and every sender gets a confirmation with a reference. The code is open source, so the encryption can be checked rather than taken on trust.",
+      "A Tessil form does the same core job with a different shape. Senders give nothing about themselves unless you ask, you can give each document you need its own question so nothing is forgotten, and every sender gets a confirmation with a reference. The code is open source, so the encryption can be checked rather than taken on trust.",
     ],
     rows: [
       { label: "Encrypted so the provider cannot read it", tessil: PORTAL.e2e, competitor: true },
@@ -316,7 +317,7 @@ export const receivingComparisons: Comparison[] = [
     ],
     verdict: [
       "If your team already keeps its files in Tresorit, its file requests are the natural choice: what clients send lands next to everything else, end-to-end encrypted.",
-      "If you only need clients to send you documents, a portal is lighter: no email address asked of them, a checklist of what is still missing, open-source code, and a price that does not depend on storage plans.",
+      "If you only need clients to send you documents, a form is lighter: no email address asked of them, a question for each document you need, open-source code, and a price that does not depend on storage plans.",
     ],
     faq: [
       {
@@ -325,14 +326,14 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Do senders have to give their email address?",
-        a: "On Tresorit file requests, yes. On a Tessil portal, no: we ask senders nothing, and you can add one field of your own, such as a name or client number, which is encrypted like the files.",
+        a: "On Tresorit file requests, yes. On a Tessil form, no: we ask senders nothing, and what you ask yourself, such as a name or client number, is encrypted like the files.",
       },
       {
-        q: "Is a portal a replacement for Tresorit?",
+        q: "Is a form a replacement for Tresorit?",
         a: "Only for receiving. Tessil is not storage: files are kept for 30 days, or 90 on Max, and then deleted. Download what you need to keep.",
       },
     ],
-    cta: { label: "See how portals work", href: "/portals" },
+    cta: { label: "See how forms work", href: "/forms" },
   },
   {
     slug: "cryptpad-form-alternative",
@@ -373,7 +374,7 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Why pay for Tessil when CryptPad is free?",
-        a: "You may not need to. If CryptPad's forms do what you need, use them. Tessil's paid plans add file questions, portals for receiving documents, and storage that is run and kept for you.",
+        a: "You may not need to. If CryptPad's forms do what you need, use them. Tessil's paid plans add file questions for receiving documents, and storage that is run and kept for you.",
       },
     ],
     cta: { label: "Try the form editor", href: "/forms/try" },

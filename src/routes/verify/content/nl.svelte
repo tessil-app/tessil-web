@@ -149,9 +149,10 @@
     <li>Je e-mailadres, als je een account hebt aangemaakt</li>
     {#if PORTALS_ANNOUNCED}
       <li>
-        Bij een portaal: dat het bestaat en van wie het is, wanneer er leveringen binnenkomen en hoe
+        Bij een formulier: dat het bestaat en van wie het is, wanneer er reacties binnenkomen en hoe
         groot die zijn, het e-mailadres van iemand die je uitnodigt, en wanneer je het voor het
-        laatst opende
+        laatst opende. Bij een transfer waar anderen aan kunnen toevoegen: dat hij toegevoegde
+        bestanden aanneemt, hoeveel er zijn toegevoegd, hoe groot ze zijn en wanneer
       </li>
     {/if}
     <li>
@@ -162,8 +163,8 @@
   <p class={bodyClass}>
     De inhoud van bestanden, bestandsnamen en titels van transfers staan niet op die lijst, en dat
     kan ook niet, want ze komen versleuteld binnen.{#if PORTALS_ANNOUNCED}
-      {" "}Hetzelfde geldt voor de naam van een portaal, wat het vraagt, en de notities die
-      afzenders toevoegen.{/if} Alle details staan in het
+      {" "}Hetzelfde geldt voor de naam van een formulier, de vragen en de antwoorden die
+      mensen geven.{/if} Alle details staan in het
     <a href={hrefFor("/security", "nl")} class={linkClass}>beveiligingsoverzicht</a>
     en het <a href={hrefFor("/privacy", "nl")} class={linkClass}>privacybeleid</a>.
   </p>

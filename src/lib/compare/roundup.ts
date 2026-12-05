@@ -36,8 +36,8 @@ export const ROUNDUP_SERVICES: RoundupService[] = [
     account: { en: "No", nl: "Nee" },
     openSource: { en: "Yes (AGPL-3.0)", nl: "Ja (AGPL-3.0)" },
     note: {
-      en: "This site. The key stays in the link's fragment and never reaches the server. Also receives files (portals) and answers (forms), encrypted the same way.",
-      nl: "Deze site. De sleutel blijft in het fragment van de link en bereikt de server nooit. Ontvangt ook bestanden (portalen) en antwoorden (formulieren), op dezelfde manier versleuteld.",
+      en: "This site. The key stays in the link's fragment and never reaches the server. Also receives files and answers through forms, encrypted so only the owner can read them.",
+      nl: "Deze site. De sleutel blijft in het fragment van de link en bereikt de server nooit. Ontvangt ook bestanden en antwoorden via formulieren, zo versleuteld dat alleen de eigenaar ze kan lezen.",
     },
   },
   {

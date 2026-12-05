@@ -89,47 +89,33 @@
   {/if}
 
   {#if PORTALS_ANNOUNCED}
-    <h3 class="text-lg font-medium text-foreground">Portals</h3>
+    <h3 class="text-lg font-medium text-foreground">Transfers that others can add to</h3>
     <p class="text-muted-foreground">
-      A portal is a link through which other people send files to an account holder.
+      On the paid plan a sender can let people with a transfer's link add files to it.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li>
-        <strong>If you own a portal.</strong> We store that it exists and belongs to your
-        account, whether it is switched on, and when you last opened it. If you use
-        them, we also store its closing date, whether you want an email when files
-        arrive and when we last sent one, and a scrambled value that lets us check a
-        visitor knows the portal's password without our knowing the password. Its name,
-        its language, your texts, your logo, the list of documents you ask for and which
-        files you sent back through it are stored only in encrypted form that we cannot
-        read.
+        <strong>If you own such a transfer.</strong> We store that it takes added files,
+        a scrambled value that lets us check a visitor holds the link without our
+        knowing its key, whether you want an email when files are added and when we
+        last sent one.
       </li>
       <li>
-        <strong>If you send files back through a portal.</strong> They are stored as a
-        transfer on your account, like any other you send.
+        <strong>If you switch on that email.</strong> We email you when files are
+        added, at most once every ten minutes per transfer. The email does not name the
+        transfer or the files.
       </li>
       <li>
-        <strong>If you switch on arrival emails.</strong> We email you, and anyone you
-        share the portal with, when files arrive. The email does not name the portal or
-        the files.
-      </li>
-      <li>
-        <strong>If you send files through a portal.</strong> You need no account and we do
-        not ask who you are. We store the encrypted files, their encrypted names, your
-        encrypted note and anything else the page asked you to fill in, also encrypted,
-        their sizes and when they arrived. Only the
-        portal's owner, and one person they may share it with, can decrypt them.
-      </li>
-      <li>
-        <strong>If you are invited to a portal.</strong> The owner gives us your email
-        address so we can send you the invitation and match it to your account. We keep
-        it with the invitation until it is accepted, declined or withdrawn.
+        <strong>If you add files to a transfer.</strong> You need no account and we do
+        not ask who you are. We store the encrypted files, their encrypted names, their
+        sizes and when they arrived. Everyone who has the transfer's link can decrypt
+        them; we cannot.
       </li>
     </ul>
     <p class="text-muted-foreground">
-      What people send through a portal may contain personal data about them or others.
-      We cannot see it. The portal's owner decides what to ask for and what to do with
-      it, and is responsible for that under data protection law; we store it on their
+      What people add may contain personal data about them or others. We cannot see it.
+      The transfer's owner decides who gets the link and what to do with what is added,
+      and is responsible for that under data protection law; we store it on their
       behalf.
     </p>
   {/if}
@@ -137,20 +123,34 @@
   {#if FORMS_ANNOUNCED}
     <h3 class="text-lg font-medium text-foreground">Forms</h3>
     <p class="text-muted-foreground">
-      A form is a link through which other people answer an account holder's questions.
-      It is stored and handled like a portal.
+      A form is a link through which other people answer an account holder's questions
+      and send them files.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li>
-        <strong>If you own a form.</strong> We store what we store for a portal, and
-        that it is a form. Its name, your questions and their options, your texts and
-        your logo are stored only in encrypted form that we cannot read.
+        <strong>If you own a form.</strong> We store that it exists and belongs to your
+        account, whether it is switched on, and when you last opened it. If you use
+        them, we also store its closing date, whether you want an email when responses
+        arrive and when we last sent one, and a scrambled value that lets us check a
+        visitor knows the form's password without our knowing the password. Its name,
+        its language, your questions and their options and your texts are stored only
+        in encrypted form that we cannot read.
+      </li>
+      <li>
+        <strong>If you switch on arrival emails.</strong> We email you, and anyone you
+        share the form with, when responses arrive. The email does not name the form
+        or what was answered.
       </li>
       <li>
         <strong>If you fill in a form.</strong> You need no account and we do not ask
         who you are. We store your encrypted answers, any files you add with their
         encrypted names, their sizes and when they arrived. Only the form's owner, and
         one person they may share it with, can decrypt them.
+      </li>
+      <li>
+        <strong>If you are invited to a form.</strong> The owner gives us your email
+        address so we can send you the invitation and match it to your account. We keep
+        it with the invitation until it is accepted, declined or withdrawn.
       </li>
     </ul>
     <p class="text-muted-foreground">
@@ -229,12 +229,12 @@
     <li><strong>Uploaded files:</strong> Automatically deleted when the link expires, at the time you choose when sending: up to 3 days without an account, 7 days with a free account, and up to 30 or 90 days on the paid plans</li>
     {#if PORTALS_ANNOUNCED}
       <li>
-        <strong>Files sent through a portal:</strong> Automatically deleted 30 days after they
-        arrive, or 90 days on the larger plan. The portal's owner can delete them sooner.
-        Deleting a portal or its owner's account deletes them as well.
+        <strong>Files added to a transfer:</strong> Deleted when the transfer is: when its
+        link expires, or sooner if its owner deletes it or removes the file. Deleting the
+        owner's account deletes them as well.
       </li>
       <li>
-        <strong>Portal invitations:</strong> Deleted when accepted, declined or withdrawn.
+        <strong>Form invitations:</strong> Deleted when accepted, declined or withdrawn.
       </li>
     {/if}
     {#if FORMS_ANNOUNCED}
@@ -324,7 +324,7 @@
     <li>
       <strong>Scaleway Transactional Email (France):</strong> Sends one-time sign-in
       links and account notifications{#if PORTALS_ANNOUNCED}, including invitations to
-        a portal{/if}. Receives your email address and the message
+        a form{/if}. Receives your email address and the message
       contents. Transactional mail only, never marketing.
     </li>
     {#if PORTALS_ANNOUNCED}

@@ -333,7 +333,7 @@
       </div>
       <p class="text-sm text-muted-foreground">
         {t.onlyFiles}
-        <TextLink href={href("/portals")}>{t.seePortals}</TextLink>
+        {t.justFiles}
       </p>
     </div>
   </section>

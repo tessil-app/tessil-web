@@ -151,7 +151,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "What does Boomerang cost compared to Tessil?",
-        a: "Boomerang has a free tier and a paid plan around EUR 6.99/month for more storage and larger files. Sending with Tessil is free, with or without an account; paid plans add portals and forms for receiving. Check Boomerang's site for up-to-date pricing.",
+        a: "Boomerang has a free tier and a paid plan around EUR 6.99/month for more storage and larger files. Sending with Tessil is free, with or without an account; the paid plan adds forms for receiving, and transfers others can add files to. Check Boomerang's site for up-to-date pricing.",
       },
       {
         q: "Is Tessil also made in the Netherlands?",
@@ -243,7 +243,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Is Tessil really free?",
-        a: "Sending is free and stays free, with or without an account. Paid plans add portals and forms for receiving. There are no ads and no third-party trackers.",
+        a: "Sending is free and stays free, with or without an account. The paid plan adds forms for receiving, and transfers others can add files to. There are no ads and no third-party trackers.",
       },
       {
         q: "Can I verify Tessil's encryption?",
