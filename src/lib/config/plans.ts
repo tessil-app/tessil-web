@@ -1,69 +1,113 @@
-// What each plan includes, for the pricing page and the homepage. The
-// limits mirror the API's defaults (tessil-api/src/config/tiers.ts and its
-// PLAN_* settings); change both together. Prices are charged by Polar,
-// so these numbers must match the products there.
+// What each way of using Tessil includes, for the pricing page and the
+// homepage. The limits mirror the API's defaults (tessil-api/src/config/tiers.ts
+// and its PLAN_* settings); change both together. The price is charged by
+// Polar, so it must match the product there.
 
 import type { Locale } from "$lib/i18n/locale";
-import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED } from "./launch";
+import { ACCESS_KEYS_ANNOUNCED } from "./launch";
 
-export type PlanId = "free" | "pro" | "max";
+/** The three columns: no account, a free account, the paid plan. */
+export type PlanId = "none" | "free" | "pro";
 export type Cycle = "monthly" | "annual";
+
+export const PLAN_IDS: PlanId[] = ["none", "free", "pro"];
+
+/** Euros. */
+export const PRO_PRICE: Record<Cycle, number> = { monthly: 9, annual: 90 };
+
+/** The column an account's tier belongs to. "max" was a second paid plan until 2026-12. */
+export function planOf(tier: string | null | undefined): PlanId {
+  if (!tier) return "none";
+  return tier === "pro" || tier === "max" ? "pro" : "free";
+}
+
+export function isPaid(tier: string | null | undefined): boolean {
+  return planOf(tier) === "pro";
+}
 
 export interface Plan {
   id: PlanId;
   name: string;
-  /** One line under the name. */
+  /** One line under the price. */
   pitch: string;
-  /** Euros. Null for the free plan. */
+  /** Under the price figure. */
+  priceNote: string;
   price: Record<Cycle, number> | null;
-  /** Shown above the list, e.g. "Everything in Free, and:". */
-  lead: string | null;
   features: string[];
 }
 
 export const PLANS: Plan[] = [
   {
-    id: "free",
-    name: "Free",
-    pitch: "For sending.",
+    id: "none",
+    name: "No account",
+    pitch: "Drop files, get a link, done.",
+    priceNote: "Nothing to sign up for",
     price: null,
-    lead: null,
+    features: ["500 MB in one transfer", "Links last up to 3 days", "5 transfers a day", "A password on the link"],
+  },
+  {
+    id: "free",
+    name: "Free account",
+    pitch: "More room, and a list of what you sent.",
+    priceNote: "Only your email, no card",
+    price: null,
     features: [
-      "Send up to 1 GB per transfer",
-      "2 GB a month, 20 transfers a day",
-      "Links that last up to 7 days",
-      "A list of what you sent",
-      "Can be invited to someone's portal",
+      "1 GB in one transfer",
+      "Links last up to 7 days",
+      "20 transfers a day, 2 GB a month",
+      "See, copy and delete what you sent",
     ],
   },
   {
     id: "pro",
     name: "Pro",
-    pitch: "For receiving too.",
-    price: { monthly: 9, annual: 90 },
-    lead: "Everything in Free, and:",
+    pitch: "Everything above, far more room, and people can send to you.",
+    priceNote: "",
+    price: PRO_PRICE,
     features: [
-      "3 portals, each with its own checklist and texts",
-      ...(FORMS_ANNOUNCED ? ["3 forms of up to 15 questions"] : []),
-      "20 GB of storage",
-      "Transfers and portal files kept up to 30 days",
-      "Send up to 5 GB per file",
-      "Share a portal with one person",
+      "10 GB in one transfer, files up to 5 GB",
+      "Links last up to 90 days",
+      "Forms: ask questions and collect files",
+      "Two-way transfers: let people add files",
+      "100 GB of storage",
     ],
   },
+];
+
+/** A limit drawn as three bars, each its share of the Pro value. */
+export interface Meter {
+  title: string;
+  note: string;
+  rows: Record<PlanId, { value: string; share: number }>;
+}
+
+export const METERS: Meter[] = [
   {
-    id: "max",
-    name: "Max",
-    pitch: "More room, and a page that looks like yours.",
-    price: { monthly: 19, annual: 190 },
-    lead: "Everything in Pro, and:",
-    features: [
-      "10 portals",
-      ...(FORMS_ANNOUNCED ? ["10 forms of up to 50 questions"] : []),
-      "100 GB of storage",
-      "Transfers and portal files kept up to 90 days",
-      "Your logo, a password and files going back",
-    ],
+    title: "In one transfer",
+    note: "How much you can send at once",
+    rows: {
+      none: { value: "500 MB", share: 0.5 / 10 },
+      free: { value: "1 GB", share: 1 / 10 },
+      pro: { value: "10 GB", share: 1 },
+    },
+  },
+  {
+    title: "A link lasts",
+    note: "The longest you can pick",
+    rows: {
+      none: { value: "3 days", share: 3 / 90 },
+      free: { value: "7 days", share: 7 / 90 },
+      pro: { value: "90 days", share: 1 },
+    },
+  },
+  {
+    title: "In a month",
+    note: "Everything you send, added up",
+    rows: {
+      none: { value: "500 MB", share: 0.5 / 500 },
+      free: { value: "2 GB", share: 2 / 500 },
+      pro: { value: "500 GB", share: 1 },
+    },
   },
 ];
 
@@ -82,259 +126,154 @@ export interface ComparisonGroup {
   rows: ComparisonRow[];
 }
 
-const all = (value: PlanValue): Record<PlanId, PlanValue> => ({ free: value, pro: value, max: value });
-const paid = { free: false, pro: true, max: true } as const;
-const maxOnly = { free: false, pro: false, max: true } as const;
+const all = (value: PlanValue): Record<PlanId, PlanValue> => ({ none: value, free: value, pro: value });
+const account = { none: false, free: true, pro: true } as const;
+const pro = { none: false, free: false, pro: true } as const;
+const onPro = (value: string): Record<PlanId, PlanValue> => ({ none: false, free: false, pro: value });
 
-// Every limit per plan. Same source as the lists above: the API's tiers.
+// Every limit. Same source as the lists above: the API's tiers.
 /** The table for a set of launched products. */
-export function comparisonGroups(shown: { forms: boolean; accessKeys: boolean }): ComparisonGroup[] {
+export function comparisonGroups(shown: { accessKeys: boolean }): ComparisonGroup[] {
   return [
-  {
-    title: "Sending",
-    rows: [
-      { label: "Size of one transfer", values: { free: "1 GB", pro: "10 GB", max: "10 GB" } },
-      { label: "Size of one file", values: { free: "1 GB", pro: "5 GB", max: "5 GB" } },
-      {
-        label: "How long a link can last",
-        note: "You pick per transfer, from one hour up to this.",
-        values: { free: "7 days", pro: "30 days", max: "90 days" },
-      },
-      {
-        label: "Sent per month",
-        note: "On the paid plans a fair-use ceiling; storage is the limit that counts.",
-        values: { free: "2 GB", pro: "100 GB", max: "500 GB" },
-      },
-      { label: "Transfers per day", values: { free: "20", pro: "100", max: "100" } },
-      { label: "Password and download limit on a link", values: all(true) },
-      { label: "List of what you sent", values: all(true) },
-    ],
-  },
-  {
-    title: "Receiving through portals",
-    rows: [
-      { label: "Portals", values: { free: false, pro: "3", max: "10" } },
-      {
-        label: "Storage",
-        note: "Everything you hold at one time: files in your portals and your own transfers.",
-        values: { free: false, pro: "20 GB", max: "100 GB" },
-      },
-      { label: "How long files in a portal are kept", values: { free: false, pro: "30 days", max: "90 days" } },
-      { label: "What one person can send to a portal at once", values: { free: false, pro: "10 GB", max: "10 GB" } },
-      { label: "Checklist of what you ask for", values: paid },
-      { label: "Confirmation for the sender, record for you", values: paid },
-      { label: "Share a portal with one person", values: paid },
-      {
-        label: "Be invited to someone else's portal",
-        values: all(true),
-      },
-    ],
-  },
-  {
-    title: "Options per portal",
-    rows: [
-      { label: "Welcome message and thank-you note", values: paid },
-      { label: "A field of your own", note: "A name, client number or reference.", values: paid },
-      { label: "Closing date", values: paid },
-      { label: "Email when files arrive", values: paid },
-      { label: "Duplicate a portal", values: paid },
-      { label: "Your logo on the page", values: maxOnly },
-      {
-        label: "Send files back",
-        note: "Kept as long as your links can last.",
-        values: maxOnly,
-      },
-      { label: "Password on a portal", values: maxOnly },
-    ],
-  },
-  // Shown once forms are announced. Counts mirror PLAN_*_MAX_FORMS in the API
-  // and questionLimit in $lib/form/questions.
-  ...(shown.forms
-    ? [
+    {
+      title: "Sending",
+      rows: [
+        { label: "Size of one transfer", values: { none: "500 MB", free: "1 GB", pro: "10 GB" } },
+        { label: "Size of one file", values: { none: "500 MB", free: "1 GB", pro: "5 GB" } },
         {
-          title: "Asking through forms",
-          rows: [
-            { label: "Forms", values: { free: false, pro: "3", max: "10" } },
-            { label: "Questions per form", values: { free: false, pro: "15", max: "50" } },
-            {
-              label: "Kinds of question",
-              note: "Short and long text, one choice, several choices, yes or no, date, file.",
-              values: paid,
-            },
-            {
-              label: "How long responses are kept",
-              note: "Files in responses count towards your storage.",
-              values: { free: false, pro: "30 days", max: "90 days" },
-            },
-            { label: "Summary per question and export to CSV", values: paid },
-            { label: "Confirmation for the sender, record for you", values: paid },
-            { label: "Welcome message, thank-you note and closing date", values: paid },
-            { label: "Email when someone answers", values: paid },
-            { label: "Share a form with one person", values: paid },
-            { label: "Your logo on the form", values: maxOnly },
-            { label: "Password on a form", values: maxOnly },
-          ],
-        } satisfies ComparisonGroup,
-      ]
-    : []),
-  // Shown once the command-line tool is released.
-  ...(shown.accessKeys
-    ? [
+          label: "How long a link can last",
+          note: "You pick per transfer, from one hour up to this.",
+          values: { none: "3 days", free: "7 days", pro: "90 days" },
+        },
         {
-          title: "From a terminal or an AI assistant",
-          rows: [
-            {
-              label: "Access keys",
-              note: "One per computer or assistant that uses the tessil tool.",
-              values: { free: "1", pro: "3", max: "10" },
-            },
-            { label: "Send, fetch and list transfers", values: all(true) },
-            { label: "Read portals you hand to a key", note: "List and download what arrived.", values: paid },
-            { label: "Use it from an assistant (MCP)", note: "It never receives a link or a key.", values: all(true) },
-          ],
-        } satisfies ComparisonGroup,
-      ]
-    : []),
-  {
-    title: "On every plan",
-    rows: [
-      { label: "End-to-end encryption", note: "Files, names, titles and notes.", values: all(true) },
-      { label: "No tracking, no ads, no data selling", values: all(true) },
-      { label: "Vault with passkeys and a recovery phrase", values: all(true) },
-    ],
-  },
-];
+          label: "Sent per month",
+          note: "On Pro a fair-use ceiling; storage is the limit that counts.",
+          values: { none: "500 MB", free: "2 GB", pro: "500 GB" },
+        },
+        { label: "Transfers per day", values: { none: "5", free: "20", pro: "100" } },
+        { label: "Password on a transfer", values: all(true) },
+        { label: "A list of what you sent", values: account },
+        { label: "Two-way transfers", note: "People with the link can add files too.", values: pro },
+        { label: "Email when files are added", values: pro },
+      ],
+    },
+    {
+      title: "Receiving",
+      rows: [
+        { label: "Forms", note: "A link you keep, with questions and file uploads.", values: onPro("10") },
+        { label: "Questions in one form", values: onPro("50") },
+        {
+          label: "Kinds of question",
+          note: "Short and long text, one choice, several choices, yes or no, date, file.",
+          values: pro,
+        },
+        {
+          label: "Storage",
+          note: "Everything you hold at one time: your transfers and the files in responses.",
+          values: onPro("100 GB"),
+        },
+        { label: "How long responses are kept", values: onPro("90 days") },
+        { label: "What one person can send at once", values: onPro("10 GB") },
+        { label: "Summary per question and export to CSV", values: pro },
+        { label: "A password and a closing date on a form", values: pro },
+        { label: "Email when someone answers", values: pro },
+        { label: "Share a form with one person", values: pro },
+      ],
+    },
+    // Shown once the command-line tool is released.
+    ...(shown.accessKeys
+      ? [
+          {
+            title: "From a terminal or an AI assistant",
+            rows: [
+              {
+                label: "Access keys",
+                note: "One per computer or assistant that uses the tessil tool.",
+                values: { none: false, free: "1", pro: "10" },
+              },
+              { label: "Send, fetch and list transfers", values: account },
+              { label: "Use it from an assistant (MCP)", note: "It never receives a link or a key.", values: account },
+            ],
+          } satisfies ComparisonGroup,
+        ]
+      : []),
+  ];
 }
 
-export const COMPARISON: ComparisonGroup[] = comparisonGroups({
-  forms: FORMS_ANNOUNCED,
-  accessKeys: ACCESS_KEYS_ANNOUNCED,
-});
+export const COMPARISON: ComparisonGroup[] = comparisonGroups({ accessKeys: ACCESS_KEYS_ANNOUNCED });
 
-// The same plans in Dutch. Numbers and order as above; only the words differ.
-const PLAN_TEXT_NL: Record<PlanId, Pick<Plan, "name" | "pitch" | "lead" | "features">> = {
-  free: {
-    name: "Gratis",
-    pitch: "Om te versturen.",
-    lead: null,
-    features: [
-      "Verstuur tot 1 GB per transfer",
-      "2 GB per maand, 20 transfers per dag",
-      "Links die tot 7 dagen geldig blijven",
-      "Een lijst met wat je verstuurde",
-      "Kan uitgenodigd worden voor iemands portaal",
-    ],
-  },
-  pro: {
-    name: "Pro",
-    pitch: "Ook om te ontvangen.",
-    lead: "Alles van Gratis, plus:",
-    features: [
-      "3 portalen, elk met een eigen checklist en teksten",
-      ...(FORMS_ANNOUNCED ? ["3 formulieren met tot 15 vragen"] : []),
-      "20 GB opslag",
-      "Transfers en portaalbestanden tot 30 dagen bewaard",
-      "Verstuur tot 5 GB per bestand",
-      "Deel een portaal met één persoon",
-    ],
-  },
-  max: {
-    name: "Max",
-    pitch: "Meer ruimte, en een pagina die eruitziet als de jouwe.",
-    lead: "Alles van Pro, plus:",
-    features: [
-      "10 portalen",
-      ...(FORMS_ANNOUNCED ? ["10 formulieren met tot 50 vragen"] : []),
-      "100 GB opslag",
-      "Transfers en portaalbestanden tot 90 dagen bewaard",
-      "Je logo, een wachtwoord en bestanden terugsturen",
-    ],
-  },
-};
+// The same in Dutch, by the English wording. Numbers stay as they are.
+// plans.test.ts checks that every string has its Dutch.
+const NL: Record<string, string> = {
+  "No account": "Geen account",
+  "Free account": "Gratis account",
+  Pro: "Pro",
+  "Drop files, get a link, done.": "Sleep bestanden, krijg een link, klaar.",
+  "Nothing to sign up for": "Aanmelden hoeft niet",
+  "More room, and a list of what you sent.": "Meer ruimte, en een lijst met wat je verstuurde.",
+  "Only your email, no card": "Alleen je e-mailadres, geen kaart",
+  "Everything above, far more room, and people can send to you.":
+    "Alles hierboven, veel meer ruimte, en mensen kunnen naar jou sturen.",
+  "500 MB in one transfer": "500 MB in één transfer",
+  "Links last up to 3 days": "Links blijven tot 3 dagen geldig",
+  "5 transfers a day": "5 transfers per dag",
+  "A password on the link": "Een wachtwoord op de link",
+  "1 GB in one transfer": "1 GB in één transfer",
+  "Links last up to 7 days": "Links blijven tot 7 dagen geldig",
+  "20 transfers a day, 2 GB a month": "20 transfers per dag, 2 GB per maand",
+  "See, copy and delete what you sent": "Bekijk, kopieer en verwijder wat je verstuurde",
+  "10 GB in one transfer, files up to 5 GB": "10 GB in één transfer, bestanden tot 5 GB",
+  "Links last up to 90 days": "Links blijven tot 90 dagen geldig",
+  "Forms: ask questions and collect files": "Formulieren: stel vragen en verzamel bestanden",
+  "Two-way transfers: let people add files": "Transfers in twee richtingen: laat mensen bestanden toevoegen",
+  "100 GB of storage": "100 GB opslag",
 
-/** The plans with their words in a language. */
-export function plansFor(locale: Locale): Plan[] {
-  return locale === "nl" ? PLANS.map((p) => ({ ...p, ...PLAN_TEXT_NL[p.id] })) : PLANS;
-}
+  "In one transfer": "In één transfer",
+  "How much you can send at once": "Hoeveel je in één keer kunt versturen",
+  "A link lasts": "Een link blijft geldig",
+  "The longest you can pick": "Het langste dat je kunt kiezen",
+  "In a month": "In een maand",
+  "Everything you send, added up": "Alles wat je verstuurt, opgeteld",
 
-export function priceLabel(plan: Plan, cycle: Cycle): string {
-  if (!plan.price) return "€0";
-  return `€${plan.price[cycle]}`;
-}
-
-export function priceUnit(plan: Plan, cycle: Cycle, locale: Locale = "en"): string {
-  if (locale === "nl") {
-    if (!plan.price) return "altijd";
-    return cycle === "annual" ? "per jaar" : "per maand";
-  }
-  if (!plan.price) return "always";
-  return cycle === "annual" ? "a year" : "a month";
-}
-
-// The comparison's words in Dutch, by their English wording. Numbers stay as
-// they are. plans.test.ts checks that every row has its Dutch.
-const COMPARISON_NL: Record<string, string> = {
   Sending: "Versturen",
   "Size of one transfer": "Grootte van één transfer",
   "Size of one file": "Grootte van één bestand",
   "How long a link can last": "Hoe lang een link geldig kan blijven",
   "You pick per transfer, from one hour up to this.": "Je kiest per transfer, van een uur tot dit maximum.",
   "Sent per month": "Verstuurd per maand",
-  "On the paid plans a fair-use ceiling; storage is the limit that counts.":
-    "Bij de betaalde abonnementen een redelijk-gebruikgrens; opslag is de grens die telt.",
+  "On Pro a fair-use ceiling; storage is the limit that counts.":
+    "Bij Pro een redelijk-gebruikgrens; opslag is de grens die telt.",
   "Transfers per day": "Transfers per dag",
-  "Password and download limit on a link": "Wachtwoord en downloadlimiet op een link",
-  "List of what you sent": "Lijst met wat je verstuurde",
-  "Receiving through portals": "Ontvangen via portalen",
-  Portals: "Portalen",
-  Storage: "Opslag",
-  "Everything you hold at one time: files in your portals and your own transfers.":
-    "Alles wat je tegelijk bewaart: bestanden in je portalen en je eigen transfers.",
-  "How long files in a portal are kept": "Hoe lang bestanden in een portaal bewaard blijven",
-  "What one person can send to a portal at once": "Wat één persoon in één keer naar een portaal kan sturen",
-  "Checklist of what you ask for": "Checklist van wat je vraagt",
-  "Confirmation for the sender, record for you": "Bevestiging voor de afzender, overzicht voor jou",
-  "Share a portal with one person": "Deel een portaal met één persoon",
-  "Be invited to someone else's portal": "Uitgenodigd worden voor het portaal van een ander",
-  "Options per portal": "Opties per portaal",
-  "Welcome message and thank-you note": "Welkomstbericht en bedankje",
-  "A field of your own": "Een eigen veld",
-  "A name, client number or reference.": "Een naam, klantnummer of referentie.",
-  "Closing date": "Sluitingsdatum",
-  "Email when files arrive": "E-mail als er bestanden binnenkomen",
-  "Duplicate a portal": "Een portaal dupliceren",
-  "Your logo on the page": "Je logo op de pagina",
-  "Send files back": "Bestanden terugsturen",
-  "Kept as long as your links can last.": "Bewaard zo lang als je links geldig kunnen blijven.",
-  "Password on a portal": "Wachtwoord op een portaal",
-  "Asking through forms": "Vragen via formulieren",
+  "Password on a transfer": "Wachtwoord op een transfer",
+  "A list of what you sent": "Een lijst met wat je verstuurde",
+  "Two-way transfers": "Transfers in twee richtingen",
+  "People with the link can add files too.": "Mensen met de link kunnen ook bestanden toevoegen.",
+  "Email when files are added": "E-mail als er bestanden zijn toegevoegd",
+  Receiving: "Ontvangen",
   Forms: "Formulieren",
-  "Questions per form": "Vragen per formulier",
+  "A link you keep, with questions and file uploads.": "Een link die je houdt, met vragen en bestanden uploaden.",
+  "Questions in one form": "Vragen in één formulier",
   "Kinds of question": "Soorten vragen",
   "Short and long text, one choice, several choices, yes or no, date, file.":
     "Korte en lange tekst, één keuze, meerdere keuzes, ja of nee, datum, bestand.",
+  Storage: "Opslag",
+  "Everything you hold at one time: your transfers and the files in responses.":
+    "Alles wat je tegelijk bewaart: je transfers en de bestanden in reacties.",
   "How long responses are kept": "Hoe lang reacties bewaard blijven",
-  "Files in responses count towards your storage.": "Bestanden in reacties tellen mee voor je opslag.",
+  "What one person can send at once": "Wat één persoon in één keer kan sturen",
   "Summary per question and export to CSV": "Samenvatting per vraag en export naar CSV",
-  "Welcome message, thank-you note and closing date": "Welkomstbericht, bedankje en sluitingsdatum",
+  "A password and a closing date on a form": "Een wachtwoord en een sluitingsdatum op een formulier",
   "Email when someone answers": "E-mail als iemand antwoordt",
   "Share a form with one person": "Deel een formulier met één persoon",
-  "Your logo on the form": "Je logo op het formulier",
-  "Password on a form": "Wachtwoord op een formulier",
   "From a terminal or an AI assistant": "Vanuit een terminal of een AI-assistent",
   "Access keys": "Toegangssleutels",
   "One per computer or assistant that uses the tessil tool.": "Eén per computer of assistent die de tessil-tool gebruikt.",
   "Send, fetch and list transfers": "Transfers versturen, ophalen en opsommen",
-  "Read portals you hand to a key": "Portalen lezen die je aan een sleutel geeft",
-  "List and download what arrived.": "Bekijk en download wat er binnenkwam.",
   "Use it from an assistant (MCP)": "Gebruik vanuit een assistent (MCP)",
   "It never receives a link or a key.": "Die krijgt nooit een link of een sleutel.",
-  "On every plan": "Bij elk abonnement",
-  "End-to-end encryption": "End-to-end versleuteling",
-  "Files, names, titles and notes.": "Bestanden, namen, titels en notities.",
-  "No tracking, no ads, no data selling": "Geen tracking, geen advertenties, geen verkoop van gegevens",
-  "Vault with passkeys and a recovery phrase": "Kluis met passkeys en een herstelzin",
 };
+
+const word = (locale: Locale) => (text: string) => (locale === "nl" ? (NL[text] ?? text) : text);
 
 /** A value such as "30 days" in Dutch; sizes and counts need nothing. */
 export function valueNl(value: PlanValue): PlanValue {
@@ -342,24 +281,57 @@ export function valueNl(value: PlanValue): PlanValue {
   return value.replace(/^(\d+) days?$/, (_, n) => `${n} ${n === "1" ? "dag" : "dagen"}`);
 }
 
-/** The comparison with its words in a language. Unknown words stay English. */
+const valuesFor = (locale: Locale, values: Record<PlanId, PlanValue>): Record<PlanId, PlanValue> =>
+  locale === "nl" ? { none: valueNl(values.none), free: valueNl(values.free), pro: valueNl(values.pro) } : values;
+
+/** The plans with their words in a language. */
+export function plansFor(locale: Locale): Plan[] {
+  const w = word(locale);
+  return PLANS.map((p) => ({ ...p, name: w(p.name), pitch: w(p.pitch), priceNote: w(p.priceNote), features: p.features.map(w) }));
+}
+
+/** The name of the column an account's tier belongs to. */
+export function planName(tier: string | null | undefined, locale: Locale): string {
+  const id = planOf(tier);
+  return word(locale)(PLANS.find((p) => p.id === id)!.name);
+}
+
+export function metersFor(locale: Locale): Meter[] {
+  const w = word(locale);
+  const v = (value: string) => (locale === "nl" ? (valueNl(value) as string) : value);
+  return METERS.map((m) => ({
+    title: w(m.title),
+    note: w(m.note),
+    rows: {
+      none: { ...m.rows.none, value: v(m.rows.none.value) },
+      free: { ...m.rows.free, value: v(m.rows.free.value) },
+      pro: { ...m.rows.pro, value: v(m.rows.pro.value) },
+    },
+  }));
+}
+
+/** The comparison with its words in a language. */
 export function comparisonFor(locale: Locale): ComparisonGroup[] {
-  if (locale === "en") return COMPARISON;
-  const w = (text: string) => COMPARISON_NL[text] ?? text;
+  const w = word(locale);
   return COMPARISON.map((group) => ({
     title: w(group.title),
     rows: group.rows.map((row) => ({
       label: w(row.label),
       note: row.note === undefined ? undefined : w(row.note),
-      values: { free: valueNl(row.values.free), pro: valueNl(row.values.pro), max: valueNl(row.values.max) },
+      values: valuesFor(locale, row.values),
     })),
   }));
 }
 
-/** English words in the comparison with no Dutch yet. For the test. */
-export function untranslatedComparison(): string[] {
-  return comparisonGroups({ forms: true, accessKeys: true }).flatMap((g) => [g.title, ...g.rows.flatMap((r) => [r.label, ...(r.note ? [r.note] : [])])]).filter(
-    (text) => !(text in COMPARISON_NL),
-  );
+/** English words with no Dutch yet. For the test. */
+export function untranslated(): string[] {
+  const texts = [
+    ...PLANS.flatMap((p) => [p.name, p.pitch, p.priceNote, ...p.features]),
+    ...METERS.flatMap((m) => [m.title, m.note]),
+    ...comparisonGroups({ accessKeys: true }).flatMap((g) => [
+      g.title,
+      ...g.rows.flatMap((r) => [r.label, ...(r.note ? [r.note] : [])]),
+    ]),
+  ];
+  return texts.filter((text) => text !== "" && !(text in NL));
 }
-

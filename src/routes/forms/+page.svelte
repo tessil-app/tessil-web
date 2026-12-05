@@ -305,9 +305,6 @@
           <li class="space-y-2 bg-card p-6">
             <p class="flex items-center gap-2 font-medium text-foreground">
               {option.name}
-              {#if option.max}
-                <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Max</span>
-              {/if}
             </p>
             <p class="text-sm leading-relaxed text-muted-foreground">{option.about}</p>
           </li>

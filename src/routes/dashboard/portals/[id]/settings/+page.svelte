@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   // Change what a portal is called, asks for and shows. Owner only. The
   // link stays the same: only the encrypted bundle behind it is replaced.
 
@@ -47,7 +48,7 @@
       .getMyUsage()
       .then((u) => {
         maxTotalSize = u.caps.maxTransferSize;
-        canBrand = u.tier === "max";
+        canBrand = isPaid(u.tier);
       })
       .catch(() => {});
     try {

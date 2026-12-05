@@ -13,9 +13,9 @@ const PORTAL = {
   noAccount: "Yes, and we ask nothing about them",
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
-  price: "From €9 a month for 3 forms, not per user",
+  price: "€9 a month for 10 forms, not per user",
   checklist: true,
-  deleted: "After 30 days, or 90 on Max",
+  deleted: "After 90 days",
 };
 
 const FORM = {
@@ -23,8 +23,8 @@ const FORM = {
   noAccount: true,
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
-  price: "From €9 a month for 3 forms",
-  deleted: "After 30 days, or 90 on Max",
+  price: "€9 a month for 10 forms",
+  deleted: "After 90 days",
 };
 
 export const receivingComparisons: Comparison[] = [
@@ -65,7 +65,7 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Do my clients need an account or a code?",
-        a: "No. They open the link, add their files and send. The link itself carries what their browser needs to encrypt for you. You can add a password to a form on the Max plan.",
+        a: "No. They open the link, add their files and send. The link itself carries what their browser needs to encrypt for you. You can add a password to a form.",
       },
       {
         q: "Can Tessil read what my clients send?",
@@ -88,7 +88,7 @@ export const receivingComparisons: Comparison[] = [
     intro: [
       "Dropbox file requests let you send someone a link to upload files straight into a folder in your Dropbox, without a Dropbox account of their own. It is convenient and handles very large files. Uploaders give their name and email address, and the files land in your Dropbox storage, which Dropbox encrypts with keys it manages.",
       "A Tessil form that asks for files is also a link anyone can send files through. The difference is where the encryption happens: in the sender's browser, with a key that only your browser can use. We never have a readable copy, and neither does anyone who could compel us. We do not ask senders who they are; you can add a question of your own if you need a name or a client number.",
-      "Files sent through a form are not meant to stay. They are deleted after 30 days, or 90 on Max, so you download what you need to keep.",
+      "Files sent through a form are not meant to stay. They are deleted after 90 days, so you download what you need to keep.",
     ],
     rows: [
       { label: "Encrypted so the provider cannot read it", tessil: PORTAL.e2e, competitor: "Not by default" },
@@ -116,7 +116,7 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Where do the files go?",
-        a: "Into your form's responses, encrypted. You open and download them in your browser, where your vault holds the key. They are deleted automatically after 30 days, or 90 on Max.",
+        a: "Into your form's responses, encrypted. You open and download them in your browser, where your vault holds the key. They are deleted automatically after 90 days.",
       },
     ],
     cta: { label: "See how forms work", href: "/forms" },
@@ -330,7 +330,7 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Is a form a replacement for Tresorit?",
-        a: "Only for receiving. Tessil is not storage: files are kept for 30 days, or 90 on Max, and then deleted. Download what you need to keep.",
+        a: "Only for receiving. Tessil is not storage: files are kept for 90 days and then deleted. Download what you need to keep.",
       },
     ],
     cta: { label: "See how forms work", href: "/forms" },
@@ -374,7 +374,7 @@ export const receivingComparisons: Comparison[] = [
       },
       {
         q: "Why pay for Tessil when CryptPad is free?",
-        a: "You may not need to. If CryptPad's forms do what you need, use them. Tessil's paid plans add file questions for receiving documents, and storage that is run and kept for you.",
+        a: "You may not need to. If CryptPad's forms do what you need, use them. Tessil's paid plan adds file questions for receiving documents, and storage that is run and kept for you.",
       },
     ],
     cta: { label: "Try the form editor", href: "/forms/try" },

@@ -77,7 +77,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik met Tessil grote bestanden versturen zoals met WeTransfer?",
-        a: "Tot 1 GB per transfer gratis en 5 GB per bestand op betaalde abonnementen. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
+        a: "Tot 1 GB per transfer gratis en 5 GB per bestand bij Pro. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
       },
       {
         q: "Heb ik een account nodig om Tessil te gebruiken?",
@@ -308,7 +308,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik 50 GB versturen met Tessil?",
-        a: "Nee. Gratis transfers bij Tessil gaan tot 1 GB, betaalde abonnementen tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
+        a: "Nee. Gratis transfers bij Tessil gaan tot 1 GB, Pro tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
       },
       {
         q: "Is Zwitserland of de EU beter voor privacy?",
@@ -352,7 +352,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Heeft Tessil een limiet op de bestandsgrootte?",
-        a: "Ja: 1 GB per transfer op het gratis abonnement en 5 GB per bestand op betaalde abonnementen. Dat is de eerlijke prijs van alles in de browser versleutelen.",
+        a: "Ja: 1 GB per transfer op het gratis abonnement en 5 GB per bestand bij Pro. Dat is de eerlijke prijs van alles in de browser versleutelen.",
       },
       {
         q: "Waar worden bestanden bewaard?",

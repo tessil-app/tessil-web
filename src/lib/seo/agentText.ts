@@ -144,12 +144,12 @@ const ABOUT = [
     : []),
   ...(FORMS_ANNOUNCED
     ? [
-        "- Forms (paid plans): questions people answer through a link; questions and answers are encrypted end to end, including file answers. Summary and CSV export are made in the owner's browser.",
+        "- Forms (Pro): questions people answer through a link; questions and answers are encrypted end to end, including file answers. Summary and CSV export are made in the owner's browser.",
       ]
     : []),
   "- A command-line tool and MCP server (`npx tessil`) send and fetch files without a browser; it never gives an AI assistant the link.",
   "",
-  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on paid plans; uploads must finish within 4 hours.",
+  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on Pro; uploads must finish within 4 hours.",
 ];
 
 const PAGES: { title: string; path: string; about: string }[] = [

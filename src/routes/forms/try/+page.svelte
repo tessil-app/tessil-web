@@ -6,7 +6,7 @@
   import { goto } from "$app/navigation";
   import FormEditor from "$lib/components/form/FormEditor.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import { FORM_QUESTIONS_PRO } from "$lib/form/questions";
+  import { FORM_QUESTIONS_MAX } from "$lib/form/questions";
   import { keepTryout, readTryout } from "$lib/form/tryout";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { DEFAULT_LOCALE } from "$lib/i18n/locale";
@@ -65,6 +65,6 @@
   mode="create"
   onSave={create}
   cancelHref={hrefFor("/forms", locale)}
-  questionLimit={FORM_QUESTIONS_PRO}
+  questionLimit={FORM_QUESTIONS_MAX}
   uiLocale={locale}
 />

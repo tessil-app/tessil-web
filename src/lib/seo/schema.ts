@@ -33,7 +33,7 @@ export function applicationNode(features: string[], description?: string) {
     license: "https://www.gnu.org/licenses/agpl-3.0.html",
     publisher: { "@id": ORG_ID },
     featureList: features,
-    offers: PLANS.map((plan) => ({
+    offers: PLANS.filter((plan) => plan.id !== "none").map((plan) => ({
       "@type": "Offer",
       name: plan.name,
       price: String(plan.price?.monthly ?? 0),

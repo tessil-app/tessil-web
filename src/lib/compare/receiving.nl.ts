@@ -9,9 +9,9 @@ const PORTAAL = {
   e2e: true,
   noAccount: "Ja, en we vragen niets over hen",
   openSource: "Ja (AGPL-3.0)",
-  price: "Vanaf €9 per maand voor 3 formulieren, niet per gebruiker",
+  price: "€9 per maand voor 10 formulieren, niet per gebruiker",
   checklist: true,
-  deleted: "Na 30 dagen, of 90 bij Max",
+  deleted: "Na 90 dagen",
 };
 
 const FORMULIER = {
@@ -19,8 +19,8 @@ const FORMULIER = {
   noAccount: true,
   openSource: "Ja (AGPL-3.0)",
   hosting: "EU (Duitsland + Nederland)",
-  price: "Vanaf €9 per maand voor 3 formulieren",
-  deleted: "Na 30 dagen, of 90 bij Max",
+  price: "€9 per maand voor 10 formulieren",
+  deleted: "Na 90 dagen",
 };
 
 const MADE = "Gemaakt in Nederland, gehost in de EU";
@@ -64,7 +64,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Hebben mijn klanten een account of code nodig?",
-        a: "Nee. Ze openen de link, voegen hun bestanden toe en versturen. De link bevat zelf wat hun browser nodig heeft om voor jou te versleutelen. Bij het Max-abonnement kun je een wachtwoord op een formulier zetten.",
+        a: "Nee. Ze openen de link, voegen hun bestanden toe en versturen. De link bevat zelf wat hun browser nodig heeft om voor jou te versleutelen. Je kunt een wachtwoord op een formulier zetten.",
       },
       {
         q: "Kan Tessil lezen wat mijn klanten sturen?",
@@ -88,7 +88,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     intro: [
       "Met een Dropbox-bestandsverzoek stuur je iemand een link om bestanden rechtstreeks in een map in je Dropbox te uploaden, zonder eigen Dropbox-account. Handig, en geschikt voor heel grote bestanden. Wie uploadt, geeft een naam en e-mailadres op, en de bestanden komen in je Dropbox-opslag, die Dropbox versleutelt met sleutels die het zelf beheert.",
       "Een Tessil-formulier dat om bestanden vraagt is ook een link waarmee iedereen je bestanden kan sturen. Het verschil zit in waar de versleuteling gebeurt: in de browser van de afzender, met een sleutel die alleen jouw browser kan gebruiken. Wij hebben nooit een leesbare kopie, en wie ons zou kunnen dwingen ook niet. We vragen afzenders niet wie ze zijn; je kunt een eigen vraag toevoegen als je een naam of klantnummer nodig hebt.",
-      "Bestanden die via een formulier binnenkomen zijn niet bedoeld om te blijven. Ze worden na 30 dagen verwijderd, of na 90 bij Max, dus je downloadt wat je wilt bewaren.",
+      "Bestanden die via een formulier binnenkomen zijn niet bedoeld om te blijven. Ze worden na 90 dagen verwijderd, dus je downloadt wat je wilt bewaren.",
     ],
     rows: [
       { label: "Versleuteld zodat de aanbieder het niet kan lezen", tessil: PORTAAL.e2e, competitor: "Niet standaard" },
@@ -116,7 +116,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Waar komen de bestanden terecht?",
-        a: "Bij de reacties op je formulier, versleuteld. Je opent en downloadt ze in je browser, waar je kluis de sleutel bewaart. Ze worden automatisch verwijderd na 30 dagen, of na 90 bij Max.",
+        a: "Bij de reacties op je formulier, versleuteld. Je opent en downloadt ze in je browser, waar je kluis de sleutel bewaart. Ze worden automatisch verwijderd na 90 dagen.",
       },
     ],
     cta: { label: "Bekijk hoe formulieren werken", href: "/forms" },
@@ -335,7 +335,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Vervangt een formulier Tresorit?",
-        a: "Alleen voor ontvangen. Tessil is geen opslag: bestanden blijven 30 dagen bewaard, of 90 bij Max, en worden daarna verwijderd. Download wat je wilt houden.",
+        a: "Alleen voor ontvangen. Tessil is geen opslag: bestanden blijven 90 dagen bewaard en worden daarna verwijderd. Download wat je wilt houden.",
       },
     ],
     cta: { label: "Bekijk hoe formulieren werken", href: "/forms" },
@@ -380,7 +380,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Waarom betalen voor Tessil als CryptPad gratis is?",
-        a: "Misschien hoeft dat niet. Doen de formulieren van CryptPad wat je nodig hebt, gebruik ze dan. De betaalde abonnementen van Tessil voegen vragen voor bestanden toe om documenten te ontvangen, en opslag die voor je wordt beheerd.",
+        a: "Misschien hoeft dat niet. Doen de formulieren van CryptPad wat je nodig hebt, gebruik ze dan. Het betaalde abonnement van Tessil voegt vragen voor bestanden toe om documenten te ontvangen, en opslag die voor je wordt beheerd.",
       },
     ],
     cta: { label: "Probeer de formuliereditor", href: "/forms/try" },

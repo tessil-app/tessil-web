@@ -12,7 +12,7 @@
   import TextLink from "$lib/components/TextLink.svelte";
   import { api, type BillingStatusResponse } from "$lib/api/client";
   import { PORTALS_ANNOUNCED } from "$lib/config/launch";
-  import { plansFor } from "$lib/config/plans";
+  import { planName as nameOf } from "$lib/config/plans";
   import { SUPPORT_EMAIL } from "$lib/config/support";
   import { auth } from "$lib/stores/auth.svelte";
 
@@ -37,14 +37,7 @@
   const sub = $derived(status?.subscription ?? null);
   const onPaidPlan = $derived(status !== null && status.tier !== "free");
   const paid = $derived(onPaidPlan && sub !== null && sub.canceledAt === null);
-  const planName = $derived(plansFor(locale).find((p) => p.id === (status?.tier ?? "free"))?.name ?? "Free");
-  // The other paid plan, when this one is running and can be changed.
-  const other = $derived.by<{ name: string; up: boolean } | null>(() => {
-    if (!paid || !sub || sub.status === "past_due" || sub.cancelAtPeriodEnd) return null;
-    if (status?.tier === "pro") return { name: "Max", up: true };
-    if (status?.tier === "max") return { name: "Pro", up: false };
-    return null;
-  });
+  const planName = $derived(nameOf(status?.tier ?? "free", locale));
   const visible = $derived(onPaidPlan || PORTALS_ANNOUNCED || arrival !== null);
 
   const body = $derived.by(() => {
@@ -101,12 +94,6 @@
   <DividerRow title={t.title} {body}>
     {#snippet actions()}
       {#if paid}
-        <!-- Both lead to the payment provider's page, where the change is made and priced. -->
-        {#if other}
-          <Button variant={other.up ? "primary" : "secondary"} fullWidth={false} onclick={manage} disabled={opening}>
-            {other.up ? t.upgradeTo(other.name) : t.downgradeTo(other.name)}
-          </Button>
-        {/if}
         <Button variant="secondary" fullWidth={false} onclick={manage} disabled={opening}>
           {#if opening}
             <Spinner aria-hidden="true" />
@@ -132,7 +119,7 @@
       {:else if arrival === "active"}
         <Alert tone="success" onClose={() => (arrival = null)}>
           {t.active(planName)}
-          <TextLink href="/dashboard/portals">{t.createPortal}</TextLink>
+          <TextLink href="/dashboard/forms/new">{t.createPortal}</TextLink>
         </Alert>
       {:else if arrival === "slow"}
         <Alert tone="warning">

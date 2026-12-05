@@ -1106,7 +1106,7 @@ export class ApiClient {
 
   async createBillingCheckout(
     cycle: "monthly" | "annual",
-    plan: "pro" | "max" = "pro",
+    plan: "pro" = "pro",
   ): Promise<{ url: string }> {
     return this.request("/api/billing/checkout", {
       method: "POST",

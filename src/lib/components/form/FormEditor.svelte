@@ -604,9 +604,11 @@
               {/if}
               <Unfold open={active === "start"}>
                 <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 pb-1 text-sm">
-                  <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
-                    {d.logo ? ui.changeLogo : ui.addLogo}{d.brandLocked ? ui.max : ""}
-                  </button>
+                  {#if d.logo}
+                    <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
+                      {ui.changeLogo}
+                    </button>
+                  {/if}
                   <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
                     {ui.languageIs(dep.languageName)}
                   </button>
@@ -885,6 +887,8 @@
       </div>
     </DrawerSection>
 
+    <!-- Logos are no longer offered; a form that has one can still change or drop it. -->
+    {#if d.logo}
     <DrawerSection>
       {@render switchRow("s-logo", ui.logo, ui.logoAbout, d.logoOn, (v) => (d.logoOn = v), d.brandLocked)}
       <Reveal open={d.logoOn}>
@@ -908,6 +912,7 @@
         {#if d.logoError}<p role="alert" class="mt-1 text-xs text-destructive-foreground">{d.logoError}</p>{/if}
       </Reveal>
     </DrawerSection>
+    {/if}
 
     <DrawerSection>
       {@render switchRow(

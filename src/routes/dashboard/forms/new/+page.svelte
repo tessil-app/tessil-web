@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   // Create a form: name, questions and switches, with a preview of the page
   // people fill in. Its keys go into the vault.
 
@@ -46,7 +47,7 @@
   let phase = $state<Phase>("loading");
   let maxForms = $state(0);
   // From the account as loaded; the editor reads this once, when it opens.
-  let canBrand = $state(auth.user?.tier === "max");
+  let canBrand = $state(isPaid(auth.user?.tier));
   let limit = $state(questionLimit(auth.user?.tier));
   let hasLoaded = $state(false);
 
@@ -154,12 +155,12 @@
 
   async function load() {
     if (!auth.user) return;
-    canBrand = auth.user.tier === "max";
+    canBrand = isPaid(auth.user.tier);
     limit = questionLimit(auth.user.tier);
     void api
       .getMyUsage()
       .then((u) => {
-        canBrand = u.tier === "max";
+        canBrand = isPaid(u.tier);
         limit = questionLimit(u.tier);
       })
       .catch(() => {});

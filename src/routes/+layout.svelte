@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   import { afterNavigate, goto } from "$app/navigation";
   import { page } from "$app/stores";
   import { ModeWatcher, setMode } from "mode-watcher";
@@ -270,7 +271,7 @@ import { hrefFor } from "$lib/i18n/paths";
   }
 
   const planName = $derived(
-    auth.user?.tier === "pro" ? "Pro" : auth.user?.tier === "max" ? "Max" : c.planFree,
+    isPaid(auth.user?.tier) ? "Pro" : c.planFree,
   );
   const signedIn = $derived(auth.loaded && auth.isAuthenticated && !!auth.user);
 </script>
@@ -363,7 +364,7 @@ import { hrefFor } from "$lib/i18n/paths";
                   <span
                     class={cn(
                       "shrink-0 rounded-[5px] px-1.5 py-px text-[11px] font-semibold",
-                      auth.user?.tier === "pro" || auth.user?.tier === "max"
+                      isPaid(auth.user?.tier)
                         ? "bg-primary text-white"
                         : "bg-secondary text-muted-foreground",
                     )}

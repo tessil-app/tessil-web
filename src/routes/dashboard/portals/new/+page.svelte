@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   // Create a portal: name, what to ask for, and the switches, with a
   // preview of the page visitors get. Its keys go into the vault.
 
@@ -91,7 +92,7 @@
       .getMyUsage()
       .then((u) => {
         maxTotalSize = u.caps.maxTransferSize;
-        canBrand = u.tier === "max";
+        canBrand = isPaid(u.tier);
       })
       .catch(() => {});
     try {

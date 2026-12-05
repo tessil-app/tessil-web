@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   // The panel that sends files: pick or drop them, set how long the link
   // lasts, and get the link. Files are encrypted here before upload. Used
   // on the homepage and on the signed-in page for a new transfer; what is
@@ -93,14 +94,14 @@
     ];
     if (!auth.user) return base;
     const free = [...base, { value: 168, label: t.days(7) }];
-    if (auth.user.tier !== "pro" && auth.user.tier !== "max") return free;
-    const pro = [
+    if (!isPaid(auth.user.tier)) return free;
+    return [
       ...free,
       { value: 336, label: t.days(14) },
       { value: 720, label: t.days(30) },
+      { value: 1440, label: t.days(60) },
+      { value: 2160, label: t.days(90) },
     ];
-    // Mirrors MAX_EXPIRY_HOURS in the API's tiers.
-    return auth.user.tier === "max" ? [...pro, { value: 1440, label: t.days(60) }, { value: 2160, label: t.days(90) }] : pro;
   });
 
   $effect(() => {
@@ -651,7 +652,7 @@
     const allowed = new Set(EXPIRES_OPTIONS.map((o) => o.value));
     const all: [number, string][] = [
       [1, ""], [6, ""], [12, ""], [24, ""], [72, ""],
-      [168, t.needAccount], [336, t.needPro], [720, t.needPro], [1440, t.needMax], [2160, t.needMax],
+      [168, t.needAccount], [336, t.needPro], [720, t.needPro], [1440, t.needPro], [2160, t.needPro],
     ];
     return all.map(([hours, need]) => ({
       value: String(hours),
@@ -665,7 +666,7 @@
   );
   let passwordOn = $state(uploadStore.password.length > 0);
   // Mirrors `twoWayTransfers` in the API's tiers; the server decides.
-  const mayLetAdd = $derived(auth.user?.tier === "pro" || auth.user?.tier === "max");
+  const mayLetAdd = $derived(isPaid(auth.user?.tier));
   let linkCan = $state<"get" | "add">("get");
   const sheetMood = $derived(
     isDraggingOver ? "drag" : uploadStore.status === "error" ? "trouble" : isSuccess ? "sent" : isProcessing ? "sending" : "idle",

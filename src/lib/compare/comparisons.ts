@@ -106,7 +106,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can Tessil send large files like WeTransfer?",
-        a: "Up to 1 GB per transfer for free and 5 GB per file on paid plans. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
+        a: "Up to 1 GB per transfer for free and 5 GB per file on Pro. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
       },
       {
         q: "Do I need an account to use Tessil?",
@@ -332,7 +332,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can I send 50 GB with Tessil?",
-        a: "No. Free transfers on Tessil go up to 1 GB, and paid plans to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
+        a: "No. Free transfers on Tessil go up to 1 GB, and Pro to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
       },
       {
         q: "Is Switzerland or the EU better for privacy?",
@@ -376,7 +376,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Does Tessil have a file size limit?",
-        a: "Yes: 1 GB per transfer on the free plan and 5 GB per file on paid plans. That is the honest cost of encrypting everything in the browser.",
+        a: "Yes: 1 GB per transfer on the free plan and 5 GB per file on Pro. That is the honest cost of encrypting everything in the browser.",
       },
       {
         q: "Where are files stored?",

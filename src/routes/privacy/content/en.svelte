@@ -239,8 +239,8 @@
     {/if}
     {#if FORMS_ANNOUNCED}
       <li>
-        <strong>Responses to a form:</strong> Automatically deleted 30 days after they
-        arrive, or 90 days on the larger plan. The form's owner can delete them sooner.
+        <strong>Responses to a form:</strong> Automatically deleted 90 days after they
+        arrive. The form's owner can delete them sooner.
         Deleting a form or its owner's account deletes them as well.
       </li>
     {/if}

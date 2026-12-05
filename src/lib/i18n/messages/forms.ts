@@ -96,22 +96,16 @@ const en = {
       about: "Pick the language of the page. Visitors can switch to the other one themselves.",
     },
     {
-      name: "Your logo",
-      about: "Above the name, so the page looks like yours and not like ours.",
-      max: true,
-    },
-    {
       name: "A password",
       about: "The page shows nothing until it is entered. Change it whenever you like; the link stays.",
-      max: true,
     },
-  ] as { name: string; about: string; max?: boolean }[],
+  ] as { name: string; about: string }[],
   optionsNote:
-    "People who answer need no account. Responses are deleted after 30 days, or 90 on Max, so export what you want to keep.",
+    "People who answer need no account. Responses are deleted after 90 days, so export what you want to keep.",
 
   askAway: "Ask away.",
   askAwayBody:
-    "Build one now, without an account. Publishing it needs a paid plan: 3 forms of up to 15 questions on Pro, 10 forms of up to 50 on Max.",
+    "Build one now, without an account. Publishing it needs Pro: 10 forms of up to 50 questions each.",
   onlyFiles: "Only need files from people?",
   justFiles: "Start a form with \"Just files\": one question, nothing else.",
 };
@@ -209,22 +203,16 @@ const nl: typeof en = {
       about: "Kies de taal van de pagina. Bezoekers kunnen zelf naar de andere overschakelen.",
     },
     {
-      name: "Je logo",
-      about: "Boven de naam, zodat de pagina eruitziet als die van jou en niet als die van ons.",
-      max: true,
-    },
-    {
       name: "Een wachtwoord",
       about: "De pagina toont niets tot het is ingevuld. Wijzig het wanneer je wilt; de link blijft.",
-      max: true,
     },
   ],
   optionsNote:
-    "Wie antwoordt heeft geen account nodig. Reacties worden verwijderd na 30 dagen, of 90 bij Max, dus exporteer wat je wilt bewaren.",
+    "Wie antwoordt heeft geen account nodig. Reacties worden verwijderd na 90 dagen, dus exporteer wat je wilt bewaren.",
 
   askAway: "Vraag maar raak.",
   askAwayBody:
-    "Bouw er nu een, zonder account. Publiceren vraagt een betaald abonnement: 3 formulieren van maximaal 15 vragen bij Pro, 10 formulieren van maximaal 50 bij Max.",
+    "Bouw er nu een, zonder account. Publiceren vraagt Pro: 10 formulieren van elk maximaal 50 vragen.",
   onlyFiles: "Heb je alleen bestanden van mensen nodig?",
   justFiles: "Begin een formulier met \"Alleen bestanden\": één vraag, verder niets.",
 };

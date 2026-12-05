@@ -297,7 +297,7 @@ const en = {
     leave: "Leave without saving your changes?",
     saveFailed: "Couldn't save. Try again.",
     previewName: "Your portal's name",
-    maxPlan: "Max plan",
+    maxPlan: "Pro",
     name: "Name",
     namePlaceholder: "For example: Documents for Jansen Administratie",
     nameNote:
@@ -656,7 +656,7 @@ const nl: typeof en = {
     leave: "Weggaan zonder je wijzigingen op te slaan?",
     saveFailed: "Opslaan is niet gelukt. Probeer het opnieuw.",
     previewName: "De naam van je portaal",
-    maxPlan: "Max-abonnement",
+    maxPlan: "Pro",
     name: "Naam",
     namePlaceholder: "Bijvoorbeeld: Documenten voor Jansen Administratie",
     nameNote:

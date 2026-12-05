@@ -246,8 +246,8 @@
     {/if}
     {#if FORMS_ANNOUNCED}
       <li>
-        <strong>Reacties op een formulier:</strong> Automatisch verwijderd 30 dagen na binnenkomst,
-        of 90 dagen bij het grotere abonnement. De eigenaar van het formulier kan ze eerder
+        <strong>Reacties op een formulier:</strong> Automatisch verwijderd 90 dagen na
+        binnenkomst. De eigenaar van het formulier kan ze eerder
         verwijderen. Een formulier of het account van de eigenaar verwijderen, verwijdert ze ook.
       </li>
     {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   import { api, type OwnedTransferSummary } from "$lib/api/client";
   import Button from "$lib/components/v3/Button.svelte";
   import Drawer from "$lib/components/v3/Drawer.svelte";
@@ -206,7 +207,7 @@
   const when = (iso: string) => dayFmt.format(new Date(iso));
 
   // Mirrors `twoWayTransfers` in the API's tiers; the server decides.
-  const mayLetAdd = $derived(auth.user?.tier === "pro" || auth.user?.tier === "max");
+  const mayLetAdd = $derived(isPaid(auth.user?.tier));
   const added = $derived(vaultState?.status === "unlocked" ? (vaultState.added ?? []) : []);
   let can = $state<"get" | "add">("get");
   let canBusy = $state(false);
