@@ -376,7 +376,15 @@
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">9. Contact</h2>
+  <h2 class="text-xl font-semibold text-foreground">9. Wie Tessil maakt, en contact</h2>
+  <p class="text-muted-foreground">
+    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland. Het is een
+    nevenproject, geen geregistreerd bedrijf, en het krijgt volle aandacht en zorg: het doel is een
+    dienst die zo veilig is als hij te maken valt, en die duidelijk zegt waar zijn grenzen liggen.
+    Jimmy Verburgt is de verwerkingsverantwoordelijke voor de persoonsgegevens die in dit beleid
+    worden beschreven. Komt er een bedrijf voor Tessil, dan komen de naam en het
+    registratienummer hier te staan.
+  </p>
   <p class="text-muted-foreground">
     Vragen over dit beleid of over hoe we met gegevens omgaan:
   </p>

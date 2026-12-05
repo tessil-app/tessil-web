@@ -365,7 +365,15 @@
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">9. Contact</h2>
+  <h2 class="text-xl font-semibold text-foreground">9. Who runs Tessil, and contact</h2>
+  <p class="text-muted-foreground">
+    Tessil is built and run by one person, Jimmy Verburgt, in the Netherlands. It is a
+    side project, not a registered company, and it gets full attention and care: the aim
+    is a service that is as secure as it can be made, and that says plainly where its
+    limits are. Jimmy Verburgt is the controller for the personal data described in this
+    policy. If a company is set up for Tessil, its name and registration number will be
+    added here.
+  </p>
   <p class="text-muted-foreground">
     Questions about this policy or our data practices:
   </p>

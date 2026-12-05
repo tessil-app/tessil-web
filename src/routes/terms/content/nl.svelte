@@ -11,6 +11,11 @@
     Door Tessil ("de Dienst") te gebruiken, ga je akkoord met deze voorwaarden. Ga je niet akkoord,
     gebruik de Dienst dan niet.
   </p>
+  <p class="text-muted-foreground">
+    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland, als
+    nevenproject en niet als geregistreerd bedrijf. Deze voorwaarden zijn een overeenkomst met hem.
+    Komt er een bedrijf voor Tessil, dan komen de naam en het registratienummer hier te staan.
+  </p>
 </section>
 
 <section class="space-y-3">

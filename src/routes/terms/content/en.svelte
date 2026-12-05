@@ -10,6 +10,12 @@
     By using Tessil ("the Service"), you agree to these terms. If you
     don't agree, don't use the Service.
   </p>
+  <p class="text-muted-foreground">
+    Tessil is built and run by one person, Jimmy Verburgt, in the
+    Netherlands, as a side project and not as a registered company.
+    These terms are an agreement with him. If a company is set up for
+    Tessil, its name and registration number will be added here.
+  </p>
 </section>
 
 <section class="space-y-3">
