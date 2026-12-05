@@ -162,11 +162,12 @@
   <p class={bodyClass}>
     The checks above are worth little without this part. We do not need
     to be trusted about your file contents, because the maths handles
-    that. We do need to be trusted about the following list, so here it
-    is in full:
+    that, as long as your browser runs the code we publish. We do need
+    to be trusted about the following list, so here it is in full:
   </p>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>The size of each file and when it was uploaded</li>
+    <li>The type your browser reports for each file, such as PDF or JPEG</li>
     <li>How many times a transfer has been downloaded</li>
     <li>When a transfer expires, and when it was deleted</li>
     <li>Your email address, if you chose to create an account</li>
@@ -190,6 +191,15 @@
       people give.{/if} The full detail lives
     in the <a href="/security" class={linkClass}>security overview</a>
     and the <a href="/privacy" class={linkClass}>privacy policy</a>.
+  </p>
+  <p class={bodyClass}>
+    One thing these checks cannot settle for you: they show what the
+    page does when you look. Whoever serves the page, we or Cloudflare
+    in front of us, could serve a changed version to someone who is not
+    looking. Open source, these checks and the command-line tool make
+    that detectable and avoidable, not impossible. The
+    <a href="/security#trust" class={linkClass}>security overview</a>
+    says what you still have to trust.
   </p>
 </section>
 

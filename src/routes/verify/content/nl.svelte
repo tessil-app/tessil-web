@@ -139,11 +139,12 @@
   <h2 class={headingClass}>Wat wij kunnen zien</h2>
   <p class={bodyClass}>
     De controles hierboven zijn weinig waard zonder dit deel. Over de inhoud van je bestanden hoef je
-    ons niet te vertrouwen, dat regelt de wiskunde. Over de volgende lijst wel, dus hier is hij
-    volledig:
+    ons niet te vertrouwen, dat regelt de wiskunde, zolang je browser de code draait die wij
+    publiceren. Over de volgende lijst wel, dus hier is hij volledig:
   </p>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>De grootte van elk bestand en wanneer het werd geüpload</li>
+    <li>Het type dat je browser voor elk bestand opgeeft, zoals PDF of JPEG</li>
     <li>Hoe vaak een transfer is gedownload</li>
     <li>Wanneer een transfer verloopt, en wanneer hij werd verwijderd</li>
     <li>Je e-mailadres, als je een account hebt aangemaakt</li>
@@ -167,6 +168,14 @@
       mensen geven.{/if} Alle details staan in het
     <a href={hrefFor("/security", "nl")} class={linkClass}>beveiligingsoverzicht</a>
     en het <a href={hrefFor("/privacy", "nl")} class={linkClass}>privacybeleid</a>.
+  </p>
+  <p class={bodyClass}>
+    Eén ding kunnen deze controles niet voor je beslechten: ze laten zien wat de pagina doet terwijl
+    jij kijkt. Wie de pagina aflevert, wij of Cloudflare dat voor ons staat, zou een gewijzigde
+    versie kunnen afleveren aan iemand die niet kijkt. Open source, deze controles en het programma
+    voor de opdrachtregel maken dat te ontdekken en te vermijden, niet onmogelijk. In het
+    <a href={hrefFor("/security", "nl") + "#trust"} class={linkClass}>beveiligingsoverzicht</a>
+    staat waar je nog op moet vertrouwen.
   </p>
 </section>
 

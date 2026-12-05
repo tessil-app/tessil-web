@@ -58,7 +58,7 @@
   <h2 class="text-lg font-semibold text-foreground">What we can see</h2>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>Encrypted file blobs, encrypted filenames, and the encrypted transfer title (when set)</li>
-    <li>Transfer metadata: size, expiry, timestamps</li>
+    <li>Transfer metadata: how many files, the size of each and the type your browser reports for it (such as PDF or JPEG), expiry, timestamps and download counts</li>
     <li>Operational metadata needed for abuse handling and rate limiting</li>
   </ul>
 </section>
@@ -70,6 +70,21 @@
     <li>Original filenames</li>
     <li>The plaintext transfer title</li>
     <li>Your decryption key</li>
+  </ul>
+</section>
+
+<section class="space-y-3" id="trust">
+  <h2 class="text-lg font-semibold text-foreground">What you still have to trust</h2>
+  <p class="text-muted-foreground">
+    Encryption in the browser removes the need to trust us with your
+    files. It does not remove every need for trust, and this is where it
+    remains.
+  </p>
+  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+    <li><strong>The page itself.</strong> The encryption runs in code that our site sends to your browser each time you visit. Whoever serves that page, we or Cloudflare, which sits in front of the site, could serve a changed version that sends your key away. Nothing in the design makes that impossible</li>
+    <li><strong>What limits it.</strong> The code is open source, the checks on the <a href="/verify" class="text-primary underline underline-offset-2">verify page</a> can be run by anyone at any moment, and the command-line tool runs code you installed once instead of code served per visit. These make tampering detectable and avoidable. They do not prove that the page one visitor received was the published one</li>
+    <li><strong>The link.</strong> The link is the key. Anyone who gets it can open the files</li>
+    <li><strong>No independent audit yet.</strong> Nobody outside the project has reviewed the cryptography</li>
   </ul>
 </section>
 

@@ -338,8 +338,12 @@
       <strong>Cloudflare:</strong> Encrypted file storage (R2, restricted to the EU
       jurisdiction so objects stay in EU data centres), plus CDN and DDoS protection in
       front of the site. R2 only ever holds ciphertext. Because Cloudflare terminates
-      TLS at its edge, it can see request metadata and your session cookie, but never
-      your decryption key, which stays in the link fragment and is never transmitted.
+      TLS at its edge, it can see request metadata and your session cookie. Your
+      decryption key stays in the link fragment and is not transmitted, so Cloudflare
+      does not receive it. Like us, it serves the pages your browser runs, and whoever
+      serves a page could change it; the
+      <a href="/security#trust" class="text-primary underline underline-offset-2">security overview</a>
+      says what limits that.
     </li>
   </ul>
   <p class="text-muted-foreground">

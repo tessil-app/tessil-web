@@ -53,7 +53,7 @@
   <h2 class="text-lg font-semibold text-foreground">Wat wij kunnen zien</h2>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>Versleutelde bestanden, versleutelde bestandsnamen en de versleutelde titel van een transfer (als die er is)</li>
-    <li>Gegevens over een transfer: grootte, verloopdatum, tijdstippen</li>
+    <li>Gegevens over een transfer: hoeveel bestanden, de grootte van elk en het type dat je browser ervoor opgeeft (zoals PDF of JPEG), verloopdatum, tijdstippen en het aantal downloads</li>
     <li>Gegevens die nodig zijn om misbruik te behandelen en verkeer te begrenzen</li>
   </ul>
 </section>
@@ -65,6 +65,20 @@
     <li>De oorspronkelijke bestandsnamen</li>
     <li>De leesbare titel van een transfer</li>
     <li>Je sleutel</li>
+  </ul>
+</section>
+
+<section class="space-y-3" id="trust">
+  <h2 class="text-lg font-semibold text-foreground">Waar je nog op moet vertrouwen</h2>
+  <p class="text-muted-foreground">
+    Versleuteling in de browser maakt dat je ons niet hoeft te vertrouwen met je bestanden. Ze neemt
+    niet elke vorm van vertrouwen weg, en hier blijft die over.
+  </p>
+  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+    <li><strong>De pagina zelf.</strong> De versleuteling draait in code die onze site bij elk bezoek naar je browser stuurt. Wie die pagina aflevert, wij of Cloudflare, dat voor de site staat, zou een gewijzigde versie kunnen afleveren die je sleutel wegstuurt. Niets in het ontwerp maakt dat onmogelijk</li>
+    <li><strong>Wat het beperkt.</strong> De code is open source, de controles op de <a href={hrefFor("/verify", "nl")} class="text-primary underline underline-offset-2">controlepagina</a> kan iedereen op elk moment uitvoeren, en het programma voor de opdrachtregel draait code die je één keer installeerde in plaats van code die per bezoek wordt afgeleverd. Daardoor is knoeien te ontdekken en te vermijden. Het bewijst niet dat de pagina die één bezoeker kreeg de gepubliceerde was</li>
+    <li><strong>De link.</strong> De link is de sleutel. Wie hem in handen krijgt, kan de bestanden openen</li>
+    <li><strong>Nog geen onafhankelijke audit.</strong> Niemand buiten het project heeft de cryptografie beoordeeld</li>
   </ul>
 </section>
 

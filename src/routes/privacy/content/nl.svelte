@@ -2,6 +2,7 @@
   // Het privacybeleid in het Nederlands. Zelfde secties en betekenis als en.svelte.
 
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
+  import { hrefFor } from "$lib/i18n/paths";
 </script>
 
 <section class="space-y-3">
@@ -348,7 +349,11 @@
       jurisdictie, zodat objecten in Europese datacenters blijven), plus CDN en bescherming tegen
       DDoS-aanvallen voor de site. R2 bevat alleen versleutelde gegevens. Omdat Cloudflare de
       TLS-verbinding aan zijn rand afhandelt, kan het gegevens over aanvragen en je sessiecookie
-      zien, maar nooit je sleutel, die in het fragment van de link blijft en nooit wordt verstuurd.
+      zien. Je sleutel blijft in het fragment van de link en wordt niet verstuurd, dus Cloudflare
+      ontvangt hem niet. Net als wij levert het de pagina's af die je browser uitvoert, en wie een
+      pagina aflevert, kan hem wijzigen; in het
+      <a href={hrefFor("/security", "nl") + "#trust"} class="text-primary underline underline-offset-2">beveiligingsoverzicht</a>
+      staat wat dat beperkt.
     </li>
   </ul>
   <p class="text-muted-foreground">
