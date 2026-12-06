@@ -342,14 +342,6 @@ import { hrefFor } from "$lib/i18n/paths";
         {#if auth.loaded}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
-            {#if !isActive("/dashboard/new") && !isActive("/setup")}
-              <a
-                href="/dashboard/new"
-                class="hidden sm:inline-flex items-center h-8 px-3 rounded-[9px] bg-primary text-white text-[13.5px] font-semibold transition-opacity duration-150 ease-out hover:opacity-90 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {c.newTransfer}
-              </a>
-            {/if}
             <DropdownMenu
               align="end"
               label={c.accountMenu}

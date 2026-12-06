@@ -527,7 +527,7 @@
               {/snippet}
             </Field>
           </div>
-          <span class="sm:hidden"><VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton></span>
+          <VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton>
         </div>
       {/if}
     </header>
