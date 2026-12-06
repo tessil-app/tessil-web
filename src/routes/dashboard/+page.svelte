@@ -5,7 +5,6 @@
   import Button from "$lib/components/Button.svelte";
   import Modal from "$lib/components/Modal.svelte";
   import Notice from "$lib/components/Notice.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import PasskeyUnlockButton from "$lib/components/PasskeyUnlockButton.svelte";
   import PasswordInput from "$lib/components/PasswordInput.svelte";
@@ -22,13 +21,10 @@
   import Status from "$lib/components/v3/Status.svelte";
   import { toast } from "$lib/components/v3/toast.svelte";
   import Textarea from "$lib/components/Textarea.svelte";
-  import TransferDetailDrawer, {
-    type VaultRowState,
-  } from "$lib/components/TransferDetailDrawer.svelte";
+  import { takeDeleteRequest } from "$lib/transfer/handoff";
   import { api, type OwnedTransferSummary, type UsageResponse } from "$lib/api/client";
   import { base64UrlToBytes } from "$lib/crypto/base64url";
   import { decryptFilename, decryptString } from "$lib/crypto/decrypt";
-  import { plaintextSize } from "$lib/crypto/streaming";
   import { isHandedCopy } from "$lib/portal/keys";
   import { auth } from "$lib/stores/auth.svelte";
   import { formatSize } from "$lib/utils";
@@ -50,6 +46,12 @@
   import { chromeMessages } from "$lib/i18n/messages/chrome";
   import { transfersMessages } from "$lib/i18n/messages/transfers";
 
+  type VaultRowState =
+    | { status: "locked" }
+    | { status: "unlocking" }
+    | { status: "unlocked"; names: string[]; title: string | null }
+    | { status: "blind-error" };
+
   const locale = $derived(appLocale());
   const t = $derived(transfersMessages[locale]);
   const c = $derived(chromeMessages[locale]);
@@ -67,8 +69,6 @@
   let copyingId = $state<string | null>(null);
   let copiedId = $state<string | null>(null);
   let vaultStates = $state<Record<string, VaultRowState>>({});
-
-  let openTransferId = $state<string | null>(null);
 
   let vaultUnlocked = $state(false);
   let promptOpen = $state(false);
@@ -184,6 +184,13 @@
       transfers = res.transfers;
       nextCursor = res.nextCursor;
       await seedVaultStates(res.transfers);
+      // A transfer's own page asked for it to be deleted here, with Undo.
+      const asked = takeDeleteRequest();
+      if (asked && transfers.some((tr) => tr.id === asked)) remove([asked]);
+      else if (asked) {
+        await api.deleteMyTransfers([asked]);
+        toast.say(t.deleted(1));
+      }
     } catch (err) {
       errorMessage =
         err instanceof Error ? err.message : t.errors.load;
@@ -234,21 +241,11 @@
     try {
       const transferKey = await importTransferKey(raw);
       const { files } = await api.getMyTransferFiles(tr.id);
-      // What others added is listed apart from what the owner sent.
-      const others = files.filter((f) => f.addedAt);
-      const own = files.filter((f) => !f.addedAt);
+      // The row is named after what the owner put in, not what others added.
       const names = await Promise.all(
-        own.map((f) =>
-          decryptFilename(f.encryptedName, f.encryptedNameIv, transferKey),
-        ),
-      );
-      const added = await Promise.all(
-        others.map(async (f) => ({
-          id: f.id,
-          name: await decryptFilename(f.encryptedName, f.encryptedNameIv, transferKey).catch(() => "?"),
-          size: plaintextSize(f.size),
-          addedAt: f.addedAt!,
-        })),
+        files
+          .filter((f) => !f.addedAt)
+          .map((f) => decryptFilename(f.encryptedName, f.encryptedNameIv, transferKey)),
       );
       let title: string | null = null;
       if (tr.encryptedTitle && tr.encryptedTitleIv) {
@@ -259,8 +256,7 @@
           title = null;
         }
       }
-      const sizes = own.map((f) => plaintextSize(f.size));
-      vaultStates[tr.id] = { status: "unlocked", names, sizes, title, added };
+      vaultStates[tr.id] = { status: "unlocked", names, title };
     } catch {
       vaultStates[tr.id] = { status: "blind-error" };
     }
@@ -381,7 +377,6 @@
     if (rows.length === 0) return;
     transfers = transfers.filter((tr) => !ids.includes(tr.id));
     picked = picked.filter((id) => !ids.includes(id));
-    if (openTransferId && ids.includes(openTransferId)) openTransferId = null;
     const mine = { rows, timer: setTimeout(() => void commitDelete(), 4200) };
     pending = mine;
     toast.say(t.deleted(rows.length), () => {
@@ -496,30 +491,6 @@
     !isUnlocking &&
       (unlockMode === "password" ? unlockPassword.length > 0 : unlockPhrase.trim().length > 0),
   );
-
-  function handleTitleSaved(
-    id: string,
-    decryptedTitle: string | null,
-    encryptedTitle: string | null,
-    encryptedTitleIv: string | null,
-  ) {
-    transfers = transfers.map((tr) =>
-      tr.id === id
-        ? { ...tr, encryptedTitle, encryptedTitleIv }
-        : tr,
-    );
-    const vs = vaultStates[id];
-    if (vs?.status === "unlocked") {
-      vaultStates[id] = { ...vs, title: decryptedTitle };
-    }
-  }
-
-  const openTransfer = $derived(
-    openTransferId ? transfers.find((tr) => tr.id === openTransferId) ?? null : null,
-  );
-  const openVaultState = $derived(
-    openTransferId ? vaultStates[openTransferId] : undefined,
-  );
 </script>
 
 <Seo title={t.seoTitle} robots="noindex" />
@@ -535,7 +506,31 @@
       <p class="text-muted-foreground">{t.loading}</p>
     </div>
   {:else if auth.user}
-    <PageHeader title={t.title} tagline={t.tagline} align="left" />
+    <header class="top">
+      <h1>{t.title}</h1>
+      {#if transfers.length > 0}
+        <div class="tools">
+          <Segmented
+            size="sm"
+            label={t.show}
+            bind:value={filter}
+            options={[
+              { value: "all", label: t.filter.all },
+              { value: "live", label: t.filter.live },
+              { value: "off", label: t.filter.off },
+            ]}
+          />
+          <div class="search">
+            <Field label={t.search} hideLabel type="search" placeholder={t.search} bind:value={query}>
+              {#snippet lead()}
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+              {/snippet}
+            </Field>
+          </div>
+          <VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton>
+        </div>
+      {/if}
+    </header>
 
     <UsageBanner {usage} />
 
@@ -584,28 +579,6 @@
         </div>
       {:else}
         <div>
-          <div class="bar">
-            <div class="search">
-              <Field label={t.search} hideLabel type="search" placeholder={t.search} bind:value={query}>
-                {#snippet lead()}
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
-                {/snippet}
-              </Field>
-            </div>
-            <Segmented
-              size="sm"
-              label={t.show}
-              bind:value={filter}
-              options={[
-                { value: "all", label: t.filter.all },
-                { value: "live", label: t.filter.live },
-                { value: "off", label: t.filter.off },
-              ]}
-            />
-            <span class="grow"></span>
-            <VButton kind="primary" href="/dashboard/new">{t.newTransfer}</VButton>
-          </div>
-
           <List cols="minmax(0, 1fr) 4.5rem 8rem 6.5rem" actions="6.5rem" picking={picked.length > 0}>
             {#snippet head()}
               <ListSort active={sortKey === "name"} desc={!sortAsc} onclick={() => sortBy("name")}>{t.cols.name}</ListSort>
@@ -620,11 +593,10 @@
               <ListRow
                 name={rowDisplayName(tr)}
                 gone={status.kind === "off"}
-                current={openTransferId === tr.id}
                 picked={picked.includes(tr.id)}
                 selectLabel={t.select(rowDisplayName(tr))}
                 onPick={(on) => pick(tr.id, on)}
-                onOpen={() => (openTransferId = tr.id)}
+                onOpen={() => goto(`/dashboard/t/${tr.id}`)}
                 sub={rowSub(tr)}
                 mark={tr.addedCount ? t.addedByOthers(tr.addedCount) : undefined}
               >
@@ -671,34 +643,6 @@
   <button type="button" onclick={() => (picked = [])}>{t.clear}</button>
 </BulkBar>
 
-<TransferDetailDrawer
-  open={openTransferId !== null}
-  userId={auth.user?.id ?? null}
-  transfer={openTransfer}
-  name={openTransfer ? rowDisplayName(openTransfer) : ""}
-  vaultState={openVaultState}
-  onClose={() => (openTransferId = null)}
-  onDelete={(id) => remove([id])}
-  onUnlock={() => {
-    openTransferId = null;
-    openUnlockPrompt();
-  }}
-  onAddingChanged={(id, canAdd, notifyOnAdd) => {
-    transfers = transfers.map((tr) =>
-      tr.id === id ? { ...tr, canAdd, notifyOnAdd: notifyOnAdd ?? tr.notifyOnAdd } : tr,
-    );
-  }}
-  onFileRemoved={(id, fileId) => {
-    transfers = transfers.map((tr) =>
-      tr.id === id ? { ...tr, addedCount: Math.max(0, (tr.addedCount ?? 1) - 1) } : tr,
-    );
-    const vs = vaultStates[id];
-    if (vs?.status === "unlocked") {
-      vaultStates[id] = { ...vs, added: (vs.added ?? []).filter((f) => f.id !== fileId) };
-    }
-  }}
-  onTitleSaved={handleTitleSaved}
-/>
 
 <Modal
   open={promptOpen}
@@ -788,12 +732,28 @@
     font-size: 13px;
     color: var(--t-ink-2);
   }
-  .bar {
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    min-height: 34px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+    color: var(--t-ink);
+  }
+  .tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-bottom: 10px;
   }
   .search {
     width: 15rem;
@@ -804,9 +764,6 @@
     height: 14px;
     color: var(--t-ink-3);
     flex: none;
-  }
-  .grow {
-    flex: 1;
   }
   .foot {
     display: flex;

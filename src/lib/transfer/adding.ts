@@ -45,7 +45,7 @@ export class AddRefused extends Error {
 }
 
 /**
- * Adds files to a transfer the caller holds the link of. They are
+ * Adds files to a transfer the caller holds the link of, or owns. They are
  * encrypted with the transfer's own key, so everyone with the link can
  * open them. Nothing is kept when any file fails.
  */
@@ -55,6 +55,8 @@ export async function sendAddition(opts: {
   files: File[];
   /** From the password check, on a protected transfer. */
   accessToken?: string;
+  /** The caller owns the transfer and is signed in. */
+  own?: boolean;
   signal?: AbortSignal;
   onProgress?: (index: number, percent: number) => void;
 }): Promise<AddedUpload[]> {
@@ -74,7 +76,9 @@ export async function sendAddition(opts: {
     "encrypt",
     "decrypt",
   ]);
-  const started = await api.startAddition(opts.transferId, await addTokenFor(opts.rawKey), opts.accessToken);
+  const started = opts.own
+    ? await api.startOwnAddition(opts.transferId)
+    : await api.startAddition(opts.transferId, await addTokenFor(opts.rawKey), opts.accessToken);
   const tooLarge = opts.files.find((f) => f.size > started.maxFileSize);
   if (tooLarge) {
     api.abortTransfer(started.transferId).catch(() => {});

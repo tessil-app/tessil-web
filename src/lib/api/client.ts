@@ -568,6 +568,21 @@ export class ApiClient {
     });
   }
 
+  /** Starts adding files to a transfer of one's own. Any account may. */
+  async startOwnAddition(
+    transferId: string,
+  ): Promise<{ transferId: string; expiresAt: string; maxFileSize: number; maxTotalSize: number }> {
+    return this.request(`/api/me/transfers/${encodeURIComponent(transferId)}/additions`, { method: "POST" });
+  }
+
+  /** One transfer of one's own, as the list gives it. */
+  async getMyTransfer(id: string): Promise<OwnedTransferSummary> {
+    const res = await this.request<{ transfer: OwnedTransferSummary }>(
+      `/api/me/transfers/${encodeURIComponent(id)}`,
+    );
+    return res.transfer.deviceId ? { ...res.transfer, wrappedKey: null } : res.transfer;
+  }
+
   // The answer is empty, which `request` does not accept.
   private async putAdding(id: string, body: { addToken?: string | null; notify?: boolean }): Promise<void> {
     const response = await fetch(`${this.baseUrl}/api/me/transfers/${encodeURIComponent(id)}/adding`, {
