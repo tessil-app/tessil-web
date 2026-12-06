@@ -207,7 +207,7 @@
       </p>
       <p class="text-sm text-muted-foreground">
         {t.portalsPaid}
-        <TextLink href={href("/portals")}>{t.whatPortal}</TextLink>
+        <TextLink href={href("/forms")}>{t.whatPortal}</TextLink>
       </p>
     </div>
   </section>

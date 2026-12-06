@@ -9,7 +9,7 @@ const en = {
   title: "Transfers",
   tagline: "What you sent while signed in.",
   newTransfer: "New transfer",
-  sharedWithYou: (who: string) => `${who} shared a portal with you.`,
+  sharedWithYou: (who: string) => `${who} shared a form with you.`,
   someone: "Someone",
   view: "View",
   noVault:
@@ -208,7 +208,7 @@ const nl: typeof en = {
   title: "Transfers",
   tagline: "Wat je verstuurde terwijl je was ingelogd.",
   newTransfer: "Nieuwe transfer",
-  sharedWithYou: (who: string) => `${who} heeft een portaal met je gedeeld.`,
+  sharedWithYou: (who: string) => `${who} heeft een formulier met je gedeeld.`,
   someone: "Iemand",
   view: "Bekijken",
   noVault:

@@ -118,7 +118,7 @@
     }
   });
 
-  // Someone handed this account a portal it has not accepted yet.
+  // Someone handed this account a form it has not accepted yet.
   let pendingShare = $state<string | null>(null);
   onMount(() => {
     if (!auth.user) return;
@@ -126,7 +126,7 @@
       .listPortals()
       .then((res) => {
         const row = res.portals.find(
-          (p) => p.role === "member" && isHandedCopy(base64UrlToBytes(p.sealedKeys)),
+          (p) => p.kind === "form" && p.role === "member" && isHandedCopy(base64UrlToBytes(p.sealedKeys)),
         );
         pendingShare = row ? (row.owner?.email ?? t.someone) : null;
       })
@@ -538,7 +538,7 @@
       <Notice class="mb-6">
         {t.sharedWithYou(pendingShare)}
         {#snippet action()}
-          <Button variant="secondary" fullWidth={false} href="/dashboard/portals">{t.view}</Button>
+          <Button variant="secondary" fullWidth={false} href="/dashboard/forms">{t.view}</Button>
         {/snippet}
       </Notice>
     {/if}
