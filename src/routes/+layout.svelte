@@ -295,22 +295,20 @@ import { hrefFor } from "$lib/i18n/paths";
   <header
     bind:this={headerEl}
     bind:offsetHeight={headerHeight}
-    class={cn(
-      "sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200 ease-out",
-      // On a dark page the bar is invisible until something scrolls under
-      // it. A blur at the very top would pull in the light page edge and
-      // show as a pale strip.
-      isDarkTop
-        ? atTop
-          ? "dark border-transparent bg-transparent"
-          : "dark border-white/10 bg-[#07080d]/55 backdrop-blur-2xl backdrop-saturate-150"
-        : "border-border/40 bg-background/40 supports-[backdrop-filter]:bg-background/30 backdrop-blur-2xl backdrop-saturate-150",
-    )}
+    class="sticky top-0 z-40 pointer-events-none"
   >
+    <!-- A floating bar: the same panel, hairline and radius as the lists,
+         lined up with the page's content. Flat until something scrolls under it. -->
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-2.5">
     <div
       class={cn(
-        "mx-auto py-3 flex items-center justify-between gap-4",
-        "max-w-6xl px-4 sm:px-6",
+        "pointer-events-auto flex items-center justify-between gap-4 rounded-[14px] border py-1.5 pl-4 pr-2",
+        "backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-200 ease-out",
+        isDarkTop
+          ? "dark border-white/10 bg-[#0d0e10]/60 text-foreground"
+          : "border-border/60 bg-card/70",
+        !atTop && "shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
+        !atTop && !isDarkTop && "border-border",
       )}
     >
       <a
@@ -344,6 +342,14 @@ import { hrefFor } from "$lib/i18n/paths";
         {#if auth.loaded}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
+            {#if !isActive("/dashboard/new") && !isActive("/setup")}
+              <a
+                href="/dashboard/new"
+                class="hidden sm:inline-flex items-center h-8 px-3 rounded-[9px] bg-primary text-white text-[13.5px] font-semibold transition-opacity duration-150 ease-out hover:opacity-90 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                {c.newTransfer}
+              </a>
+            {/if}
             <DropdownMenu
               align="end"
               label={c.accountMenu}
@@ -482,6 +488,7 @@ import { hrefFor } from "$lib/i18n/paths";
           {/if}
         {/if}
       </nav>
+    </div>
     </div>
   </header>
   <LanguageSuggestion />
