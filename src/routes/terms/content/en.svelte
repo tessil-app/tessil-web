@@ -31,8 +31,7 @@
     </p>
     <p class="text-muted-foreground">
       The paid plan adds forms, through which other people send you
-      answers and files, and transfers that people with the link can add
-      files to. What the plan includes and costs is on the
+      answers and files, and more room. What the plan includes and costs is on the
       <a href="/pricing" class="text-primary underline underline-offset-2">pricing page</a>.
     </p>
   {:else}

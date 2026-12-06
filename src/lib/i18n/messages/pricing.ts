@@ -6,7 +6,7 @@ import type { Locale } from "../locale";
 const en = {
   title: "Pricing: free encrypted sending, Pro for €9 - Tessil",
   description:
-    "Sending files is free and encrypted, with or without an account. Pro adds forms, transfers others can add files to, and far more room. You never pay for privacy.",
+    "Sending files is free and encrypted, with or without an account. Pro adds forms for receiving and far more room. You never pay for privacy.",
   heading: "Free to send.",
   headingRest: "Pro to receive.",
   intro: "Start without an account. Make one for more room. Go Pro when people need to send things to you.",
@@ -98,7 +98,7 @@ const en = {
 const nl: typeof en = {
   title: "Prijzen: gratis versleuteld versturen, Pro voor €9 - Tessil",
   description:
-    "Bestanden versturen is gratis en versleuteld, met of zonder account. Pro voegt formulieren toe, transfers waar anderen bestanden aan kunnen toevoegen, en veel meer ruimte. Voor privacy betaal je nooit.",
+    "Bestanden versturen is gratis en versleuteld, met of zonder account. Pro voegt formulieren toe om te ontvangen en veel meer ruimte. Voor privacy betaal je nooit.",
   heading: "Gratis versturen.",
   headingRest: "Pro om te ontvangen.",
   intro: "Begin zonder account. Maak er een voor meer ruimte. Kies Pro als mensen jou dingen moeten sturen.",

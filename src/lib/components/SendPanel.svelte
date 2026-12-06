@@ -666,7 +666,7 @@
   );
   let passwordOn = $state(uploadStore.password.length > 0);
   // Mirrors `twoWayTransfers` in the API's tiers; the server decides.
-  const mayLetAdd = $derived(isPaid(auth.user?.tier));
+  const mayLetAdd = $derived(!!auth.user);
   let linkCan = $state<"get" | "add">("get");
   const sheetMood = $derived(
     isDraggingOver ? "drag" : uploadStore.status === "error" ? "trouble" : isSuccess ? "sent" : isProcessing ? "sending" : "idle",
@@ -898,8 +898,8 @@
           </div>
           <div class="sheet-opt row">
             <div>
-              <b>{t.sheetCan} {#if !mayLetAdd}<V3ProBadge />{/if}</b>
-              <p>{!mayLetAdd ? t.sheetCanNeedsPro : linkCan === "add" ? t.sheetCanAddHint : t.sheetCanGetHint}</p>
+              <b>{t.sheetCan}</b>
+              <p>{!mayLetAdd ? t.sheetCanNeedsAccount : linkCan === "add" ? t.sheetCanAddHint : t.sheetCanGetHint}</p>
             </div>
             <V3Segmented
               size="sm"

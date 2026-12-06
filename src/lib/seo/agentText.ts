@@ -139,7 +139,7 @@ const ABOUT = [
   "- Built in the Netherlands. The site is in English and Dutch.",
   ...(PORTALS_ANNOUNCED
     ? [
-        "- Two-way transfers (paid plan): the sender can let people with the link add files to a transfer. Added files use the transfer's own key, so everyone with the link can open them.",
+        "- Two-way transfers (any account): the sender can let people with the link add files to a transfer. Added files use the transfer's own key, so everyone with the link can open them.",
       ]
     : []),
   ...(FORMS_ANNOUNCED

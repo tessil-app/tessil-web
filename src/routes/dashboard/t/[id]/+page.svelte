@@ -18,7 +18,6 @@
   import { unfold } from "$lib/components/v3/motion";
   import { toast } from "$lib/components/v3/toast.svelte";
   import { api, ApiError, type OwnedTransferSummary } from "$lib/api/client";
-  import { isPaid } from "$lib/config/plans";
   import { decryptFilename, decryptString } from "$lib/crypto/decrypt";
   import { encryptString } from "$lib/crypto/encrypt";
   import { plaintextSize } from "$lib/crypto/streaming";
@@ -292,8 +291,7 @@
     }
   }
 
-  // Who can add. Mirrors `twoWayTransfers` in the API's tiers; the server decides.
-  const mayLetAdd = $derived(isPaid(auth.user?.tier));
+  // Who can add
   let can = $state<"get" | "add">("get");
   let canBusy = $state(false);
   let canError = $state<string | null>(null);
@@ -535,7 +533,7 @@
               onChange={setCan}
               options={[
                 { value: "get", label: m.canGet },
-                { value: "add", label: m.canAdd, disabled: (!mayLetAdd || !rawKey) && can !== "add" },
+                { value: "add", label: m.canAdd, disabled: !rawKey && can !== "add" },
               ]}
             />
             {#if can === "add"}
@@ -546,9 +544,7 @@
             {/if}
             {#if canError}
               <p class="quiet small bad" role="alert">{canError}</p>
-            {:else if !mayLetAdd && can !== "add"}
-              <p class="quiet small">{m.canNeedsPro}</p>
-            {:else if mayLetAdd && !transfer.wrappedKey}
+            {:else if !transfer.wrappedKey}
               <p class="quiet small">{m.canNeedsVault}</p>
             {/if}
           </div>

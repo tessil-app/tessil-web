@@ -123,7 +123,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Wat kost Boomerang in vergelijking met Tessil?",
-        a: "Boomerang heeft een gratis versie en een betaald abonnement van ongeveer € 6,99 per maand voor meer opslag en grotere bestanden. Versturen met Tessil is gratis, met of zonder account; het betaalde abonnement voegt formulieren toe om te ontvangen, en transfers waar anderen bestanden aan kunnen toevoegen. Kijk op de site van Boomerang voor de actuele prijzen.",
+        a: "Boomerang heeft een gratis versie en een betaald abonnement van ongeveer € 6,99 per maand voor meer opslag en grotere bestanden. Versturen met Tessil is gratis, met of zonder account; het betaalde abonnement voegt formulieren toe om te ontvangen en veel meer ruimte. Kijk op de site van Boomerang voor de actuele prijzen.",
       },
       {
         q: "Is Tessil ook in Nederland gemaakt?",
@@ -217,7 +217,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Is Tessil echt gratis?",
-        a: "Versturen is gratis en blijft dat, met of zonder account. Het betaalde abonnement voegt formulieren toe om te ontvangen, en transfers waar anderen bestanden aan kunnen toevoegen. Er zijn geen advertenties en geen trackers van derden.",
+        a: "Versturen is gratis en blijft dat, met of zonder account. Het betaalde abonnement voegt formulieren toe om te ontvangen en veel meer ruimte. Er zijn geen advertenties en geen trackers van derden.",
       },
       {
         q: "Kan ik de versleuteling van Tessil controleren?",

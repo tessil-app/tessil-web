@@ -30,8 +30,7 @@
     </p>
     <p class="text-muted-foreground">
       Het betaalde abonnement voegt formulieren toe, waarmee anderen jou antwoorden en bestanden
-      sturen, en transfers waar mensen met de link bestanden aan kunnen toevoegen. Wat het
-      abonnement bevat en kost, staat op de
+      sturen, en meer ruimte. Wat het abonnement bevat en kost, staat op de
       <a href={hrefFor("/pricing", "nl")} class="text-primary underline underline-offset-2">prijspagina</a>.
     </p>
   {:else}
