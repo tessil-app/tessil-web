@@ -245,6 +245,8 @@ export interface OwnedTransferFileMetadata {
   encryptedNameIv: string;
   size: number;
   mimeType: string | null;
+  /** Absent from an older server. */
+  fileIv?: string;
   /** Set on a file someone with the link added: when it arrived. */
   addedAt?: string;
 }
@@ -573,6 +575,16 @@ export class ApiClient {
     transferId: string,
   ): Promise<{ transferId: string; expiresAt: string; maxFileSize: number; maxTotalSize: number }> {
     return this.request(`/api/me/transfers/${encodeURIComponent(transferId)}/additions`, { method: "POST" });
+  }
+
+  /** A download link for the owner. Spends none of the transfer's downloads. */
+  async getMyTransferFileUrl(
+    transferId: string,
+    fileId: string,
+  ): Promise<{ downloadUrl: string; expiresAt: string; size: number }> {
+    return this.request(
+      `/api/me/transfers/${encodeURIComponent(transferId)}/files/${encodeURIComponent(fileId)}/url`,
+    );
   }
 
   /** One transfer of one's own, as the list gives it. */

@@ -27,6 +27,7 @@
   import { auth } from "$lib/stores/auth.svelte";
   import { AddRefused, addTokenFor, sendAddition } from "$lib/transfer/adding";
   import { askListToDelete } from "$lib/transfer/handoff";
+  import { saveDecrypted } from "$lib/download/saveDecrypted";
   import { formatSize } from "$lib/utils";
   import {
     importTransferKey,
@@ -41,6 +42,10 @@
     id: string;
     name: string;
     size: number;
+    /** As stored, which is what a download needs. */
+    stored: number;
+    mimeType: string | null;
+    fileIv: string;
     /** Set when someone with the link added it. */
     addedAt?: string;
   }
@@ -124,6 +129,9 @@
         id: f.id,
         name: await decryptFilename(f.encryptedName, f.encryptedNameIv, useKey).catch(() => "?"),
         size: plaintextSize(f.size),
+        stored: f.size,
+        mimeType: f.mimeType,
+        fileIv: f.fileIv ?? "",
         addedAt: f.addedAt,
       })),
     );
@@ -226,6 +234,40 @@
                 : p.addFailed;
     } finally {
       adding = [];
+    }
+  }
+
+  // Downloading: the owner's links spend none of the transfer's downloads.
+  let getting = $state<Record<string, number>>({});
+  let gettingAll = $state(false);
+  let got = $state<string[]>([]);
+
+  async function downloadAll() {
+    if (!transfer || !rawKey || gettingAll) return;
+    gettingAll = true;
+    addError = null;
+    const key = await importTransferKey(rawKey);
+    try {
+      for (const file of shown) {
+        getting[file.id] = 0;
+        const { downloadUrl } = await api.getMyTransferFileUrl(transfer.id, file.id);
+        await saveDecrypted({
+          downloadUrl,
+          key,
+          size: file.stored,
+          name: file.name,
+          mimeType: file.mimeType,
+          fileIv: file.fileIv,
+          onProgress: (f) => (getting[file.id] = f),
+        });
+        delete getting[file.id];
+        got = [...got, file.id];
+      }
+    } catch {
+      getting = {};
+      addError = p.downloadFailed;
+    } finally {
+      gettingAll = false;
     }
   }
 
@@ -433,6 +475,11 @@
               <ListSort active={sortKey === "size"} desc={!sortAsc} onclick={() => sortBy("size")}>{list.cols.size}</ListSort>
             </span>
             <span class="grow"></span>
+            {#if !expired && shown.length > 0}
+              <Button kind="secondary" onclick={downloadAll} working={gettingAll}>
+                {query.trim() ? p.downloadShown(shown.length) : p.downloadAll}
+              </Button>
+            {/if}
             {#if canAddHere}
               <Button kind="strong" onclick={() => picker?.click()} disabled={adding.length > 0}>{p.addFiles}</Button>
               <input
@@ -451,7 +498,7 @@
           </div>
 
           {#if addError}
-            <div class="gap" transition:unfold><Notice kind="bad" title={p.addFailedTitle}>{addError}</Notice></div>
+            <div class="gap" transition:unfold><Notice kind="bad" title={addError === p.downloadFailed ? p.downloadFailedTitle : p.addFailedTitle}>{addError}</Notice></div>
           {/if}
 
           {#if adding.length > 0}
@@ -468,7 +515,13 @@
           {#if shown.length > 0}
             <FileGroup>
               {#each shown as file (file.id)}
-                <FileRow name={file.name} meta={file.addedAt ? `${formatSize(file.size)}, ${p.byOther(when(file.addedAt))}` : formatSize(file.size)}>
+                <FileRow
+                  name={file.name}
+                  meta={file.addedAt ? `${formatSize(file.size)}, ${p.byOther(when(file.addedAt))}` : formatSize(file.size)}
+                  state={file.id in getting ? "sending" : "ready"}
+                  progress={getting[file.id] ?? 0}
+                  mark={file.id in getting ? `${Math.floor((getting[file.id] ?? 0) * 100)}%` : got.includes(file.id) ? p.saved : undefined}
+                >
                   {#snippet action()}
                     {#if rows && rows.length > 1}
                       <button
