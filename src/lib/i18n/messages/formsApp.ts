@@ -213,6 +213,16 @@ const en = {
 
   editor: {
     leave: "Leave without saving your changes?",
+    seen: "What people see",
+    kind: "Kind of answer",
+    choices: "Choices",
+    nChoices: (n: number) => (n === 1 ? "1 choice" : `${n} choices`),
+    optionalMark: "Optional",
+    optionalSmall: "optional",
+    removeQuestion: "Remove",
+    removed: "Question removed",
+    noQuestions: "No questions yet. Add the first one below.",
+    explanationField: "Explanation",
     start: "Start",
     questions: "Questions",
     find: "Find a question",
@@ -529,6 +539,16 @@ const nl: typeof en = {
 
   editor: {
     leave: "Weggaan zonder je wijzigingen op te slaan?",
+    seen: "Wat mensen zien",
+    kind: "Soort antwoord",
+    choices: "Keuzes",
+    nChoices: (n: number) => (n === 1 ? "1 keuze" : `${n} keuzes`),
+    optionalMark: "Optioneel",
+    optionalSmall: "optioneel",
+    removeQuestion: "Verwijderen",
+    removed: "Vraag verwijderd",
+    noQuestions: "Nog geen vragen. Voeg hieronder de eerste toe.",
+    explanationField: "Toelichting",
     start: "Begin",
     questions: "Vragen",
     find: "Vraag zoeken",

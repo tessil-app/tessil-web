@@ -22,6 +22,8 @@
     /** For a form people fill in: larger type and a taller field. */
     roomy?: boolean;
     hideLabel?: boolean;
+    /** The word after the label, in the page's language. */
+    optionalWord?: string;
   }
   let {
     label,
@@ -35,6 +37,7 @@
     trail,
     roomy = false,
     hideLabel = false,
+    optionalWord = "optional",
     disabled,
     id,
     ...rest
@@ -47,7 +50,7 @@
 
 <div class="field" class:roomy>
   {#if !hideLabel}
-    <label for={fid}>{label}{#if optional}<small>optional</small>{/if}</label>
+    <label for={fid}>{label}{#if optional}<small>{optionalWord}</small>{/if}</label>
   {/if}
   <div class="box" class:area class:bad={!!error} class:off={disabled}>
     {#if lead}{@render lead()}{/if}

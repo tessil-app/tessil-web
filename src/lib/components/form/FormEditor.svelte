@@ -1,27 +1,19 @@
 <script lang="ts">
-  // Build or change a form, full screen. The rail lists the questions; the
-  // canvas is the form itself, typed into where it shows. A question looks
-  // the same at rest and while edited: editing only adds controls around
-  // it, so nothing jumps. Two pages, as the visitor sees them: the
-  // questions, and what shows after sending. "Try it" makes either usable.
+  // Build or change a form, full screen. Questions on the left in one
+  // bordered group, one open at a time; on the right the form as people
+  // will see it, at its real size. "Try it" makes that form usable.
 
   import { beforeNavigate } from "$app/navigation";
-  import Alert from "$lib/components/Alert.svelte";
-  import Badge from "$lib/components/Badge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import Drawer from "$lib/components/Drawer.svelte";
-  import DrawerSection from "$lib/components/DrawerSection.svelte";
-  import DropdownMenu from "$lib/components/DropdownMenu.svelte";
-  import DropdownMenuItem from "$lib/components/DropdownMenuItem.svelte";
-  import IconButton from "$lib/components/IconButton.svelte";
-  import PasswordInput from "$lib/components/PasswordInput.svelte";
-  import Reveal from "$lib/components/Reveal.svelte";
-  import SearchField from "$lib/components/SearchField.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import Switch from "$lib/components/Switch.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Menu from "$lib/components/v3/Menu.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import ProBadge from "$lib/components/v3/ProBadge.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
+  import Switch from "$lib/components/v3/Switch.svelte";
+  import { toast } from "$lib/components/v3/toast.svelte";
   import FormView from "$lib/components/form/FormView.svelte";
-  import * as Frame from "$lib/components/frame";
   import {
     FORM_QUESTIONS_MAX,
     QUESTION_HINT_MAX,
@@ -32,7 +24,9 @@
     type QuestionType,
   } from "$lib/form/questions";
   import { LOCALES } from "$lib/i18n/locale";
-  import { depositStrings, formStrings } from "$lib/i18n/messages";
+  import { depositStrings } from "$lib/i18n/messages";
+  import { formsAppMessages } from "$lib/i18n/messages/formsApp";
+  import { formsMessages } from "$lib/i18n/messages/forms";
   import {
     PORTAL_MESSAGE_MAX,
     PORTAL_PASSWORD_MAX,
@@ -41,63 +35,26 @@
     PORTAL_TITLE_MAX,
     logoSrc,
   } from "$lib/portal/keys";
-  import { cn } from "$lib/utils";
-  import IconArrowDownRegular from "phosphor-icons-svelte/IconArrowDownRegular.svelte";
-  import IconArrowLeftRegular from "phosphor-icons-svelte/IconArrowLeftRegular.svelte";
-  import IconArrowUpRegular from "phosphor-icons-svelte/IconArrowUpRegular.svelte";
-  import IconCaretDownRegular from "phosphor-icons-svelte/IconCaretDownRegular.svelte";
-  import IconCheckCircleRegular from "phosphor-icons-svelte/IconCheckCircleRegular.svelte";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconCopyRegular from "phosphor-icons-svelte/IconCopyRegular.svelte";
-  import IconDotsSixVerticalRegular from "phosphor-icons-svelte/IconDotsSixVerticalRegular.svelte";
-  import IconEyeRegular from "phosphor-icons-svelte/IconEyeRegular.svelte";
-  import IconGearRegular from "phosphor-icons-svelte/IconGearRegular.svelte";
-  import IconHandWavingRegular from "phosphor-icons-svelte/IconHandWavingRegular.svelte";
-  import IconListBulletsRegular from "phosphor-icons-svelte/IconListBulletsRegular.svelte";
-  import IconPaperclipRegular from "phosphor-icons-svelte/IconPaperclipRegular.svelte";
-  import IconPencilSimpleRegular from "phosphor-icons-svelte/IconPencilSimpleRegular.svelte";
-  import IconPlusRegular from "phosphor-icons-svelte/IconPlusRegular.svelte";
-  import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte";
-  import IconWarningRegular from "phosphor-icons-svelte/IconWarningRegular.svelte";
-  import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte";
   import { onMount, tick, untrack } from "svelte";
-  import { fade, fly } from "svelte/transition";
-  import { cubicOut } from "svelte/easing";
-  import { autosize, fieldSizing } from "$lib/actions/autosize";
-  import Tabs from "$lib/components/Tabs.svelte";
   import { FormDraft, type EditorProps } from "./formDraft.svelte";
-  import { QUESTION_TYPES_SHOWN, TYPE_ICON } from "./questionTypes";
-  import Unfold from "./Unfold.svelte";
-  import { formsAppMessages } from "$lib/i18n/messages/formsApp";
-  import { formsMessages } from "$lib/i18n/messages/forms";
+  import { QUESTION_TYPES_SHOWN } from "./questionTypes";
 
   let props: EditorProps = $props();
   const d = new FormDraft(untrack(() => props));
-  const t = $derived(formStrings[d.lang]);
-  const dep = $derived(depositStrings[d.lang]);
   // The editor speaks the account's language; the form keeps its own.
   const ui = $derived(formsAppMessages[props.uiLocale ?? "en"].editor);
   const types = $derived(formsMessages[props.uiLocale ?? "en"].types);
+  const typeOptions = $derived(QUESTION_TYPES_SHOWN.map((x) => ({ value: x.value, label: types[x.value] })));
 
-  type Page = "form" | "after";
-  let page = $state<Page>("form");
-  let mode = $state<"edit" | "preview">("edit");
-  // "start" is the block with the name and welcome message.
-  let active = $state<string | null>(null);
-  let inView = $state<string>("start");
-  let settingsOpen = $state(false);
-  let sheetOpen = $state(false);
-  let query = $state("");
-  let scroller = $state<HTMLElement | null>(null);
-  let railEl = $state<HTMLElement | null>(null);
+  type Tab = "qs" | "after" | "set";
+  let tab = $state<Tab>("qs");
+  let mode = $state<"edit" | "try">("edit");
+  let open = $state<string | null>(null);
+  let adding = $state(false);
+  let addWrap = $state<HTMLElement | null>(null);
+  let nameEl = $state<HTMLInputElement | null>(null);
+  let seen = $state<HTMLElement | null>(null);
   let logoInput = $state<HTMLInputElement | null>(null);
-
-  const current = $derived(page === "after" ? "after" : (active ?? inView));
-  const matches = $derived.by(() => {
-    const words = query.trim().toLowerCase();
-    if (!words) return null;
-    return new Set(d.questions.filter((q) => q.label.toLowerCase().includes(words)).map((q) => q.id));
-  });
 
   beforeNavigate(({ cancel }) => {
     if (d.leaving || !d.dirty) return;
@@ -114,99 +71,46 @@
     };
   });
 
-  const blockOf = (id: string) => document.getElementById(`sb-${id}`);
+  // The form on the right follows the question that is open.
+  $effect(() => {
+    const id = open;
+    if (!id || mode !== "edit" || tab !== "qs") return;
+    void tick().then(() => seen?.querySelector(`#qb-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" }));
+  });
 
-  /** Moves editing to `id`, keeping that block where it is on screen. */
-  async function activate(id: string | null) {
-    if (active === id) return;
-    const el = id ? blockOf(id) : null;
-    const before = el?.getBoundingClientRect().top;
-    active = id;
-    await tick();
-    if (el && before !== undefined) {
-      const shift = el.getBoundingClientRect().top - before;
-      if (Math.abs(shift) > 0.5) scroller?.scrollBy(0, shift);
-    }
-  }
+  const focusQuestion = (id: string) => document.getElementById(`sf-${id}`)?.focus({ preventScroll: true });
 
-  /** From the rail: show it, and edit it unless previewing. */
-  async function goTo(id: string, focus = true) {
-    sheetOpen = false;
-    if (id === "after") {
-      page = "after";
-      active = null;
-      scroller?.scrollTo({ top: 0 });
-      return;
-    }
-    const switching = page !== "form";
-    page = "form";
-    if (mode === "preview") {
-      await tick();
-      const target = id === "start" ? scroller?.querySelector("header") : document.getElementById(`q-${id}-label`);
-      target?.scrollIntoView({ block: "center", behavior: switching ? "auto" : "smooth" });
-      return;
-    }
-    active = id;
-    await tick();
-    blockOf(id)?.scrollIntoView({ block: "center", behavior: switching ? "auto" : "smooth" });
-    if (focus) document.getElementById(`sf-${id}`)?.focus({ preventScroll: true });
-  }
-
-  function onBlockPointer(e: PointerEvent, id: string) {
-    const target = e.target as HTMLElement;
-    if (target.closest("input, textarea, button, select, label, a, [role=menu]")) return;
-    // A click on the field mock or the empty space edits the question text.
-    e.preventDefault();
-    void activate(id).then(() => {
-      const field = document.getElementById(`sf-${id}`) as HTMLTextAreaElement | null;
-      field?.focus({ preventScroll: true });
-      field?.setSelectionRange(field.value.length, field.value.length);
-    });
-  }
-
-  function onDocPointer(e: PointerEvent) {
-    const target = e.target as HTMLElement;
-    if (target.closest("[data-block], [data-keep-active], [role=dialog], dialog")) return;
-    void activate(null);
-  }
-
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== "Escape" || e.defaultPrevented || settingsOpen) return;
-    if (sheetOpen) {
-      sheetOpen = false;
-    } else if (active) {
-      (document.activeElement as HTMLElement | null)?.blur();
-      void activate(null);
-    }
-  }
-
-  async function add(type: QuestionType, after: string | null = active) {
-    sheetOpen = false;
-    page = "form";
-    mode = "edit";
-    const i = d.questions.findIndex((q) => q.id === after);
-    const at = i >= 0 ? i + 1 : after === "start" ? 0 : d.questions.length;
-    const id = d.addQuestion(type, at);
+  async function add(type: QuestionType) {
+    adding = false;
+    const id = d.addQuestion(type);
     if (!id) return;
-    active = id;
+    open = id;
     await tick();
-    blockOf(id)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    document.getElementById(`sf-${id}`)?.focus({ preventScroll: true });
+    document.getElementById(`sq-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    focusQuestion(id);
   }
 
-  async function move(i: number, by: number) {
-    const focused = document.activeElement as HTMLElement | null;
+  function move(i: number, by: number) {
     d.moveTo(i, i + by);
-    await tick();
-    focused?.focus({ preventScroll: true });
-    blockOf(d.questions[i + by]?.id ?? "")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   function remove(i: number) {
-    const next = d.questions[i + 1] ?? d.questions[i - 1];
+    const q = d.questions[i];
     d.remove(i);
-    active = null;
-    if (next) void goTo(next.id, false);
+    open = null;
+    toast.say(ui.removed, () => {
+      const next = [...d.questions];
+      next.splice(Math.min(i, next.length), 0, q);
+      d.questions = next;
+    });
+  }
+
+  async function duplicate(i: number) {
+    const id = d.duplicate(i);
+    if (!id) return;
+    open = id;
+    await tick();
+    focusQuestion(id);
   }
 
   async function addOption(i: number) {
@@ -219,751 +123,832 @@
   function questionKeys(e: KeyboardEvent, i: number) {
     if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
       e.preventDefault();
-      void move(i, e.key === "ArrowUp" ? -1 : 1);
-    } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-      e.preventDefault();
-      void add(d.questions[i].type, d.questions[i].id);
+      move(i, e.key === "ArrowUp" ? -1 : 1);
     }
   }
 
-  async function save(e?: Event) {
-    e?.preventDefault();
+  async function save() {
     const result = await d.save();
-    if (result?.firstProblem) {
-      mode = "edit";
-      await goTo(result.firstProblem);
+    if (!result) return;
+    mode = "edit";
+    tab = "qs";
+    if (result.firstProblem === "start") {
+      nameEl?.focus();
+    } else if (result.firstProblem) {
+      open = result.firstProblem;
+      await tick();
+      focusQuestion(result.firstProblem);
+    } else if (d.questions.length === 0) {
+      toast.say(ui.noQuestions);
     }
   }
 
-  // The rail follows what is on screen while nothing is being edited.
-  onMount(() => {
-    const seen = new Map<string, boolean>();
-    let io: IntersectionObserver | null = null;
-    const watch = () => {
-      io?.disconnect();
-      if (!scroller) return;
-      io = new IntersectionObserver(
-        (entries) => {
-          for (const en of entries) seen.set((en.target as HTMLElement).dataset.block!, en.isIntersecting);
-          const order = [...(scroller?.querySelectorAll<HTMLElement>("[data-block]") ?? [])].map((el) => el.dataset.block!);
-          const first = order.find((id) => seen.get(id));
-          if (first) inView = first;
-        },
-        { root: scroller, rootMargin: "-30% 0px -60% 0px" },
-      );
-      scroller.querySelectorAll("[data-block]").forEach((el) => io!.observe(el));
-    };
-    watch();
-    const mo = new MutationObserver(watch);
-    if (scroller) mo.observe(scroller, { childList: true, subtree: true });
-    return () => {
-      io?.disconnect();
-      mo.disconnect();
-    };
-  });
+  function onKey(e: KeyboardEvent) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    if (adding) adding = false;
+  }
 
-  // Keep the rail's highlighted entry in sight.
-  $effect(() => {
-    const id = current;
-    railEl?.querySelector(`[data-rail="${id}"]`)?.scrollIntoView({ block: "nearest" });
-  });
-
-  // Drag to reorder in the rail.
+  // Drag a row by its grip to reorder.
   let dragFrom = $state<number | null>(null);
   let dropAt = $state<number | null>(null);
 
-  // Text typed where it shows. Plain text until focused; the ring is drawn
-  // inside so no clipped parent can hide it.
-  const bare =
-    "block w-full resize-none rounded-md bg-transparent px-1.5 -mx-1.5 py-0.5 text-foreground [field-sizing:content] placeholder:text-muted-foreground/60 transition-[background-color,box-shadow] duration-150 ease-out hover:bg-secondary/60 focus:bg-background focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring/70";
-  const blockClass = (on: boolean, bad = false) =>
-    cn(
-      "relative rounded-xl border px-4 py-4 sm:px-6 transition-[background-color,border-color,box-shadow] duration-150 ease-out",
-      on ? "border-border bg-card shadow-sm" : "border-transparent hover:bg-card/50 cursor-text",
-      bad && !on && "border-destructive/50",
-    );
+  const saving = $derived(
+    d.isSaving
+      ? { kind: "plain" as const, text: ui.saving }
+      : d.saved && !d.dirty
+        ? { kind: "ok" as const, text: ui.saved }
+        : props.mode === "create"
+          ? { kind: "plain" as const, text: ui.notCreated }
+          : d.dirty
+            ? { kind: "warn" as const, text: ui.unsaved }
+            : { kind: "ok" as const, text: ui.allSaved },
+  );
 </script>
 
-<svelte:window onkeydown={onKey} />
-<svelte:document onpointerdown={onDocPointer} />
+<svelte:window
+  onkeydown={onKey}
+  onclick={(e) => {
+    if (adding && !addWrap?.contains(e.target as Node)) adding = false;
+  }}
+/>
 
-{#snippet typePicker(after: string | null, label: string, cls = "", iconOnly = false, side: "top" | "bottom" = "bottom")}
-  <DropdownMenu {label} align="start" {side} class={cls} triggerClass={cn("rounded-md", cls)}>
-    {#snippet trigger()}
-      <span
-        class={cn(
-          "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-secondary",
-          iconOnly && "w-full justify-center lg:justify-start",
-        )}
-        title={label}
-      >
-        <IconPlusRegular class="size-4 shrink-0" /><span class={iconOnly ? "hidden lg:inline" : ""}>{label}</span>
-      </span>
-    {/snippet}
-    {#snippet children(close)}
-      {#each QUESTION_TYPES_SHOWN as type (type.value)}
-        {@const Icon = TYPE_ICON[type.value]}
-        <DropdownMenuItem
-          onSelect={() => {
-            close();
-            void add(type.value, after);
-          }}
-        >
-          <span class="flex items-center gap-2.5"><Icon class="size-4 text-muted-foreground" />{types[type.value]}</span>
-        </DropdownMenuItem>
-      {/each}
-    {/snippet}
-  </DropdownMenu>
-{/snippet}
-
-<!-- The outline. `compact` narrows it to numbers and icons between md and lg. -->
-{#snippet rail(compact: boolean)}
-  {@const wide = compact ? "hidden lg:inline" : ""}
-  {@const item = (on: boolean) =>
-    cn(
-      "group/item flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-      compact && "justify-center lg:justify-start",
-      on ? "bg-secondary text-foreground font-medium" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-    )}
-  <div class="flex min-h-0 flex-1 flex-col p-2">
-    <button type="button" data-rail="start" title={ui.start} class={item(current === "start")} onclick={() => goTo("start")}>
-      <IconHandWavingRegular class="size-4 shrink-0" />
-      <span class={cn("truncate", wide)}>{ui.start}</span>
-    </button>
-
-    <div class={cn("mt-3 flex items-center justify-between px-2 pb-1", compact && "justify-center lg:justify-between")}>
-      <span class={cn("text-xs font-medium uppercase tracking-wide text-muted-foreground", wide)}>{ui.questions}</span>
-      <span class="text-xs text-muted-foreground tabular-nums">{d.questions.length}/{d.limit}</span>
-    </div>
-    {#if d.questions.length > 6}
-      <div class={cn("px-1 pb-2", compact && "hidden lg:block")}>
-        <SearchField bind:value={query} label={ui.find} placeholder={ui.find} />
-      </div>
-    {/if}
-
-    <ol bind:this={railEl} class="thin-scroll min-h-0 flex-1 space-y-px overflow-y-auto">
-      {#each d.questions as q, i (q.id)}
-        {@const Icon = TYPE_ICON[q.type]}
-        {@const bad = d.triedSave && d.problems[i] !== null}
-        <li
-          class={cn("relative", matches !== null && !matches.has(q.id) && "hidden")}
-          ondragover={(e) => {
-            if (dragFrom === null) return;
-            e.preventDefault();
-            const r = e.currentTarget.getBoundingClientRect();
-            dropAt = e.clientY < r.top + r.height / 2 ? i : i + 1;
-          }}
-          ondrop={(e) => {
-            e.preventDefault();
-            if (dragFrom !== null && dropAt !== null) d.moveTo(dragFrom, dropAt > dragFrom ? dropAt - 1 : dropAt);
-            dragFrom = null;
-            dropAt = null;
-          }}
-        >
-          {#if dragFrom !== null && dropAt === i}
-            <span class="absolute -top-px left-2 right-2 h-0.5 rounded-full bg-primary"></span>
-          {/if}
-          <button
-            type="button"
-            data-rail={q.id}
-            draggable="true"
-            title={q.label || ui.untitled}
-            ondragstart={() => (dragFrom = i)}
-            ondragend={() => {
-              dragFrom = null;
-              dropAt = null;
-            }}
-            class={cn(item(current === q.id), dragFrom === i && "opacity-40", compact && "flex-col gap-0.5 lg:flex-row lg:gap-2")}
-            onclick={() => goTo(q.id)}
-          >
-            <IconDotsSixVerticalRegular class={cn("size-3.5 shrink-0 cursor-grab opacity-0 group-hover/item:opacity-60", wide)} />
-            <span class={cn("shrink-0 text-xs tabular-nums text-muted-foreground", compact ? "lg:w-5 lg:text-right" : "w-5 text-right")}>{i + 1}</span>
-            {#if bad}
-              <IconWarningRegular class="size-4 shrink-0 text-destructive-foreground" />
-            {:else}
-              <Icon class="size-4 shrink-0" />
-            {/if}
-            <span class={cn("min-w-0 flex-1 truncate", !q.label && "italic", wide)}>{q.label || ui.untitled}</span>
-            {#if q.required && !bad}
-              <span class={cn("shrink-0 text-destructive-foreground", wide)} aria-label={ui.required}>*</span>
-            {/if}
-          </button>
-          {#if dragFrom !== null && dropAt === i + 1 && i === d.questions.length - 1}
-            <span class="absolute -bottom-px left-2 right-2 h-0.5 rounded-full bg-primary"></span>
-          {/if}
-        </li>
-      {/each}
-      {#if matches !== null && matches.size === 0}
-        <li class="px-2 py-2 text-sm text-muted-foreground">{ui.noMatch}</li>
-      {/if}
-    </ol>
-
-    <div class="border-t border-border px-0.5 pt-2">
-      {#if d.atLimit}
-        <p class={cn("px-1 text-xs text-muted-foreground", compact && "hidden lg:block")}>
-          {d.limit < FORM_QUESTIONS_MAX ? ui.planAllows(d.limit) : ui.mostAForm(FORM_QUESTIONS_MAX)}
-        </p>
-      {:else}
-        {@render typePicker(null, ui.addQuestion, "block w-full", compact, "top")}
-      {/if}
-    </div>
-
-    <div class="mt-2 space-y-px border-t border-border pt-2">
-      <button type="button" data-rail="after" title={ui.afterSending} class={item(current === "after")} onclick={() => goTo("after")}>
-        <IconCheckCircleRegular class="size-4 shrink-0" /><span class={wide}>{ui.afterSending}</span>
-      </button>
-      <button type="button" title={ui.settings} class={item(false)} onclick={() => ((sheetOpen = false), (settingsOpen = true))}>
-        <IconGearRegular class="size-4 shrink-0" /><span class={wide}>{ui.settings}</span>
-      </button>
-    </div>
-  </div>
-{/snippet}
-
-{#snippet switchRow(id: string, name: string, about: string, on: boolean, set: (v: boolean) => void, locked = false)}
-  <div class="flex items-start justify-between gap-4">
-    <div class="min-w-0 space-y-0.5">
-      <p id="{id}-name" class="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-        {name}
-        {#if locked}<Badge tone="info">{ui.maxPlan}</Badge>{/if}
-      </p>
-      <p id="{id}-about" class="text-sm text-muted-foreground">{about}</p>
-    </div>
-    <Switch checked={on} onChange={set} labelledby="{id}-name" describedby="{id}-about" disabled={d.isSaving || locked} />
-  </div>
+{#snippet x()}
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
 {/snippet}
 
 <!-- Not a <form>: the try-out inside has its own, whose submit must not save. -->
-<div class="fixed inset-0 z-[45] flex flex-col bg-background text-foreground">
-  <!-- App bar -->
-  <header data-keep-active class="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-2 border-b border-border px-2 py-2 sm:flex-nowrap sm:px-3">
-    <a
-      href={props.cancelHref}
-      aria-label={ui.back}
-      title={ui.back}
-      class="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <IconArrowLeftRegular class="size-4" />
-    </a>
-    <button
-      type="button"
-      aria-label={ui.outline}
-      class="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground md:hidden"
-      onclick={() => (sheetOpen = true)}
-    >
-      <IconListBulletsRegular class="size-4" />
-    </button>
-    <button type="button" class="min-w-0 flex-1 rounded-md px-1.5 py-0.5 text-left hover:bg-secondary/60 sm:max-w-xs" onclick={() => goTo("start")}>
-      <span class="block truncate text-sm font-medium text-foreground">{d.title.trim() || ui.untitledForm}</span>
-      <span class="block truncate text-xs text-muted-foreground">
-        {#if d.isSaving}{ui.saving}{:else if d.saved && !d.dirty}{ui.saved}{:else if props.mode === "create"}{ui.notCreated}{:else if d.dirty}{ui.unsaved}{:else}{ui.allSaved}{/if}
-      </span>
-    </button>
-
-    <div class="order-last flex w-full items-center justify-center gap-2 sm:order-none sm:w-auto sm:flex-1">
-      <Tabs
-        label={ui.page}
-        value={page}
-        onChange={(v) => (v === "after" ? goTo("after") : ((page = "form"), scroller?.scrollTo({ top: 0 })))}
-        tabs={[
-          { value: "form", label: ui.questions },
-          { value: "after", label: ui.afterSending },
-        ]}
+<div class="fe">
+  <div class="barwrap">
+    <header class="bar">
+      <Button kind="plain" size="sm" href={props.cancelHref} class="back">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" /></svg>
+        {ui.back}
+      </Button>
+      <input
+        bind:this={nameEl}
+        class="nameit"
+        class:bad={d.triedSave && !d.title.trim()}
+        aria-label={ui.formName}
+        placeholder={ui.namePlaceholder}
+        maxlength={PORTAL_TITLE_MAX}
+        spellcheck="false"
+        bind:value={d.title}
       />
-      <Tabs
+      <span class="state"><Status kind={saving.kind}>{saving.text}</Status></span>
+      <span class="gap"></span>
+      <Segmented
         label={ui.mode}
-        value={mode}
-        onChange={(v) => {
-          mode = v;
-          active = null;
-        }}
-        tabs={[
-          { value: "edit", label: ui.edit, icon: IconPencilSimpleRegular },
-          { value: "preview", label: ui.tryIt, icon: IconEyeRegular },
+        bind:value={mode}
+        options={[
+          { value: "edit", label: ui.edit },
+          { value: "try", label: ui.tryIt },
         ]}
       />
-    </div>
-
-    <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0">
-      <IconButton label={ui.settings} onclick={() => (settingsOpen = true)} class="hidden sm:inline-flex">
-        <IconGearRegular class="size-4" />
-      </IconButton>
-      <Button type="button" fullWidth={false} disabled={!d.canSave} class="py-2" onclick={save}>
+      <Button kind="primary" disabled={!d.canSave} working={d.isSaving} onclick={save}>
         {#if d.isSaving}
-          <Spinner aria-hidden="true" />{props.mode === "create" ? ui.creating : ui.saving}
+          {props.mode === "create" ? ui.creating : ui.saving}
         {:else}
           {props.mode === "create" ? ui.createForm : ui.save}
         {/if}
       </Button>
+    </header>
+  </div>
+
+  {#if mode === "try"}
+    <div class="try">
+      <p class="cap">{ui.tryNote}</p>
+      {#key tab === "after"}
+        <FormView form={d.previewForm} locale={d.lang} rehearse />
+      {/key}
     </div>
-  </header>
+  {:else}
+    <div class="ed">
+      <div class="left">
+        <div class="tabs">
+          <Segmented
+            label={ui.page}
+            bind:value={tab}
+            options={[
+              { value: "qs", label: ui.questions },
+              { value: "after", label: ui.afterSending },
+              { value: "set", label: ui.settings },
+            ]}
+          />
+          {#if tab === "qs"}<span class="count">{d.questions.length}/{d.limit}</span>{/if}
+        </div>
 
-  <div class="flex min-h-0 flex-1">
-    <!-- Rail: numbers and icons on mid-size screens, full on wide ones -->
-    <nav aria-label={ui.formOutline} data-keep-active class="hidden w-16 shrink-0 flex-col border-r border-border md:flex lg:w-64">
-      {@render rail(true)}
-    </nav>
-
-    <div bind:this={scroller} data-scroller class="thin-scroll min-w-0 flex-1 overflow-y-auto [overflow-anchor:none] bg-secondary/30">
-      <div class="mx-auto max-w-3xl px-3 py-6 sm:px-6 sm:py-10">
         {#if d.saveError}
-          <Alert tone="destructive" class="mb-4">{d.saveError}</Alert>
+          <Notice kind="bad" title={d.saveError} />
         {/if}
 
-        {#if mode === "preview"}
-          <!-- Usable: answers, files and checks work; sending stays here. -->
-          <div class="rounded-2xl border border-border bg-background px-5 py-8 shadow-sm sm:px-10 sm:py-10">
-            <p class="mb-6 flex items-center gap-2 text-xs text-muted-foreground">
-              <IconEyeRegular class="size-4" />{ui.tryNote}
-            </p>
-            {#key page}
-              <FormView form={d.previewForm} locale={d.lang} rehearse preview={page === "after" ? "sent" : undefined} />
-            {/key}
-          </div>
-        {:else if page === "after"}
-          <!-- After sending, edited where it shows -->
-          <section data-block="after" class="py-4 sm:py-8">
-            <Frame.Root>
-              <Frame.Panel>
-                <div class="space-y-3 text-center">
-                  <div class="flex justify-center">
-                    <div class="flex size-10 items-center justify-center rounded-full bg-success/15 text-success-foreground">
-                      <IconCheckRegular class="size-5" />
-                    </div>
-                  </div>
-                  <h2 class="text-lg font-medium text-foreground">{t.sentTitle}</h2>
-                  <p class="text-sm text-muted-foreground">{t.sentBody(d.title.trim() || ui.you)}</p>
-                  <textarea
-                    use:autosize
-                    id="sf-after"
-                    aria-label={ui.thanksLabel}
-                    placeholder={ui.thanksPlaceholder}
-                    rows="1"
-                    maxlength={PORTAL_THANKS_MAX}
-                    value={d.thanks}
-                    oninput={(e) => {
-                      d.thanks = e.currentTarget.value;
-                      d.thanksOn = d.thanks.trim().length > 0;
-                    }}
-                    class={cn(bare, "mx-auto text-center text-sm")}
-                  ></textarea>
-                  <p class="text-sm text-muted-foreground">{dep.reference}: <span class="font-mono text-foreground">7F3A-91C2</span></p>
-                  <div class="flex flex-wrap justify-center gap-2 pt-2" inert>
-                    <Button fullWidth={false}>{dep.saveConfirmation}</Button>
-                    <Button variant="secondary" fullWidth={false}>{t.again}</Button>
-                  </div>
-                </div>
-              </Frame.Panel>
-            </Frame.Root>
-            <p class="mt-6 text-center text-xs text-muted-foreground">
-              {ui.sameEverywhere}
-            </p>
-          </section>
-        {:else}
-          <div class="rounded-2xl border border-border bg-background px-2 py-4 shadow-sm sm:px-4 sm:py-6">
-            <!-- Start: name, welcome, logo -->
-            <section
-              id="sb-start"
-              data-block="start"
-              class={cn(blockClass(active === "start"), "scroll-mt-6")}
-              onfocusin={() => activate("start")}
-              onpointerdown={(e) => onBlockPointer(e, "start")}
-            >
-              {#if d.logoOn && d.logo}
-                <img src={logoSrc(d.logo)} alt={ui.logoAlt} class="mb-4 max-h-14 max-w-[220px] object-contain object-left" />
-              {/if}
-              <textarea
-                use:autosize
-                id="sf-start"
-                aria-label={ui.formName}
-                placeholder={ui.namePlaceholder}
-                rows="1"
-                maxlength={PORTAL_TITLE_MAX}
-                bind:value={d.title}
-                onkeydown={(e) => e.key === "Enter" && e.preventDefault()}
-                class={cn(bare, "text-2xl sm:text-3xl font-semibold tracking-tight")}
-              ></textarea>
-              <Unfold open={active === "start" || d.message.length > 0}>
-                <textarea
-                  use:autosize
-                  aria-label={ui.welcome}
-                  placeholder={ui.welcomePlaceholder}
-                  rows="1"
-                  maxlength={PORTAL_MESSAGE_MAX}
-                  value={d.message}
-                  oninput={(e) => {
-                    d.message = e.currentTarget.value;
-                    d.messageOn = d.message.trim().length > 0;
-                  }}
-                  class={cn(bare, "mt-2")}
-                ></textarea>
-              </Unfold>
-              {#if d.closeOn && d.settings.closesAt}
-                <p class="mt-2 text-sm text-muted-foreground">
-                  {t.openUntil(new Intl.DateTimeFormat(d.lang, { dateStyle: "long" }).format(new Date(d.settings.closesAt)))}
-                </p>
-              {/if}
-              <Unfold open={active === "start"}>
-                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 pb-1 text-sm">
-                  {#if d.logo}
-                    <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
-                      {ui.changeLogo}
-                    </button>
-                  {/if}
-                  <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
-                    {ui.languageIs(dep.languageName)}
-                  </button>
-                  <button type="button" class="text-muted-foreground hover:text-foreground" onclick={() => (settingsOpen = true)}>
-                    {d.closeOn ? ui.changeClose : ui.addClose}
-                  </button>
-                </div>
-              </Unfold>
-            </section>
+        {#if tab === "qs"}
+          <div class="pane t-in">
+            <Field
+              area
+              rows={2}
+              optional
+              optionalWord={ui.optionalSmall}
+              label={ui.welcome}
+              placeholder={ui.welcomePlaceholder}
+              maxlength={PORTAL_MESSAGE_MAX}
+              bind:value={
+                () => d.message,
+                (v) => {
+                  d.message = v;
+                  d.messageOn = v.trim().length > 0;
+                }
+              }
+            />
 
-            <!-- Questions -->
-            <ol class="mt-2 space-y-1">
+            <div class="qlist">
               {#each d.questions as q, i (q.id)}
-                {@const on = active === q.id}
+                {@const on = open === q.id}
                 {@const problem = d.triedSave ? d.problems[i] : null}
-                {@const Icon = TYPE_ICON[q.type]}
-                <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-                <li
-                  id="sb-{q.id}"
-                  data-block={q.id}
-                  class={cn(blockClass(on, !!problem), "scroll-mt-6")}
-                  onfocusin={() => activate(q.id)}
-                  onpointerdown={(e) => onBlockPointer(e, q.id)}
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <div
+                  class="q"
+                  class:open={on}
+                  class:dragging={dragFrom === i}
+                  class:before={dragFrom !== null && dropAt === i}
+                  class:after={dragFrom !== null && dropAt === i + 1 && i === d.questions.length - 1}
+                  id="sq-{q.id}"
                   onkeydown={(e) => questionKeys(e, i)}
+                  ondragover={(e) => {
+                    if (dragFrom === null) return;
+                    e.preventDefault();
+                    const r = e.currentTarget.getBoundingClientRect();
+                    dropAt = e.clientY < r.top + r.height / 2 ? i : i + 1;
+                  }}
+                  ondrop={(e) => {
+                    e.preventDefault();
+                    if (dragFrom !== null && dropAt !== null) d.moveTo(dragFrom, dropAt > dragFrom ? dropAt - 1 : dropAt);
+                    dragFrom = null;
+                    dropAt = null;
+                  }}
                 >
-                  <span
-                    class={cn(
-                      "absolute inset-y-4 left-0 w-1 rounded-full bg-primary transition-opacity duration-150",
-                      on ? "opacity-100" : "opacity-0",
-                    )}
-                    aria-hidden="true"
-                  ></span>
+                  <button
+                    type="button"
+                    class="qhead"
+                    aria-expanded={on}
+                    draggable="true"
+                    ondragstart={() => (dragFrom = i)}
+                    ondragend={() => {
+                      dragFrom = null;
+                      dropAt = null;
+                    }}
+                    onclick={() => (open = on ? null : q.id)}
+                  >
+                    <svg class="grip" viewBox="0 0 8 14" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.1" /><circle cx="6" cy="2" r="1.1" /><circle cx="2" cy="7" r="1.1" /><circle cx="6" cy="7" r="1.1" /><circle cx="2" cy="12" r="1.1" /><circle cx="6" cy="12" r="1.1" /></svg>
+                    <span>
+                      <b class:empty={!q.label.trim()}>{q.label.trim() || ui.untitled}</b>
+                      <small>
+                        {types[q.type]}{#if hasOptions(q.type)}, {ui.nChoices((q.options ?? []).filter((o) => o.trim()).length)}{/if}
+                      </small>
+                    </span>
+                    {#if problem}
+                      <i class="bad">{problem}</i>
+                    {:else if !q.required}
+                      <i>{ui.optionalMark}</i>
+                    {/if}
+                  </button>
 
-                  <div class="flex items-start gap-2">
-                    <span class="pt-0.5 text-sm tabular-nums text-muted-foreground">{i + 1}.</span>
-                    <textarea
-                      use:autosize
-                      id="sf-{q.id}"
-                      aria-label={ui.questionN(i + 1)}
-                      placeholder={ui.writeQuestion}
-                      rows="1"
-                      maxlength={QUESTION_LABEL_MAX}
-                      bind:value={q.label}
-                      onkeydown={(e) => {
-                        if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
-                          e.preventDefault();
-                          document.getElementById(hasOptions(q.type) ? `so-${q.id}-0` : `sh-${q.id}`)?.focus();
-                        }
-                      }}
-                      class={cn(bare, fieldSizing ? "w-auto min-w-[3ch] max-w-full" : "", "text-sm font-medium")}
-                    ></textarea>
-                    {#if q.required}<span class="pt-0.5 text-sm text-destructive-foreground" aria-label={ui.required}>*</span>{/if}
-                    <!-- Present at rest too, only hidden, so nothing moves when editing starts. -->
-                    <div
-                      class={cn("ml-auto -my-1 shrink-0 transition-opacity duration-150", on ? "opacity-100" : "pointer-events-none opacity-0")}
-                      inert={!on}
-                    >
-                      <DropdownMenu label={ui.typeOf(i + 1)} align="end">
-                        {#snippet trigger()}
-                          <span class="flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1 text-xs text-foreground transition-colors duration-150 hover:bg-secondary">
-                            <Icon class="size-3.5" />{types[q.type]}<IconCaretDownRegular class="size-3 text-muted-foreground" />
-                          </span>
-                        {/snippet}
-                        {#snippet children(close)}
-                          {#each QUESTION_TYPES_SHOWN as type (type.value)}
-                            {@const TIcon = TYPE_ICON[type.value]}
-                            <DropdownMenuItem
-                              onSelect={() => {
-                                close();
-                                d.setType(i, type.value);
+                  {#if on}
+                    <div class="qedit t-in">
+                      <div class="two">
+                        <Field
+                          id="sf-{q.id}"
+                          label={ui.question}
+                          placeholder={ui.writeQuestion}
+                          maxlength={QUESTION_LABEL_MAX}
+                          bind:value={q.label}
+                          error={problem && !q.label.trim() ? problem : undefined}
+                        />
+                        <div class="kind">
+                          <span class="lab">{ui.kind}</span>
+                          <Menu label={ui.typeOf(i + 1)} options={typeOptions} value={q.type} onChange={(v) => d.setType(i, v)} />
+                        </div>
+                      </div>
+                      <Field
+                        optional
+                        optionalWord={ui.optionalSmall}
+                        label={ui.explanationField}
+                        maxlength={QUESTION_HINT_MAX}
+                        bind:value={() => q.hint ?? "", (v) => (q.hint = v)}
+                      />
+
+                      {#if hasOptions(q.type)}
+                        <div class="choices">
+                          <span class="lab">{ui.choices}</span>
+                          {#each q.options ?? [] as _, j (j)}
+                            <Field
+                              hideLabel
+                              id="so-{q.id}-{j}"
+                              label={ui.optionN(j + 1)}
+                              placeholder={ui.optionN(j + 1)}
+                              maxlength={QUESTION_OPTION_MAX}
+                              bind:value={
+                                () => q.options?.[j] ?? "",
+                                (v) => {
+                                  if (q.options) q.options[j] = v;
+                                }
+                              }
+                              onkeydown={(e) => {
+                                if (e.key !== "Enter") return;
+                                e.preventDefault();
+                                if (j === (q.options ?? []).length - 1) void addOption(i);
+                                else document.getElementById(`so-${q.id}-${j + 1}`)?.focus();
                               }}
                             >
-                              <span class="flex items-center gap-2.5">
-                                <TIcon class="size-4 text-muted-foreground" />{types[type.value]}
-                                {#if type.value === q.type}<IconCheckRegular class="ml-auto size-4" />{/if}
-                              </span>
-                            </DropdownMenuItem>
-                          {/each}
-                        {/snippet}
-                      </DropdownMenu>
-                    </div>
-                  </div>
-                  {#if problem}<p role="alert" class="mt-1 pl-6 text-xs text-destructive-foreground">{problem}</p>{/if}
-
-                  <div class="pl-6">
-                    <Unfold open={on || !!q.hint}>
-                      <textarea
-                        use:autosize
-                        id="sh-{q.id}"
-                        aria-label={ui.explanationOf(i + 1)}
-                        placeholder={ui.explanation}
-                        rows="1"
-                        maxlength={QUESTION_HINT_MAX}
-                        value={q.hint ?? ""}
-                        oninput={(e) => (q.hint = e.currentTarget.value)}
-                        onkeydown={(e) => e.key === "Enter" && !e.shiftKey && e.preventDefault()}
-                        class={cn(bare, "mt-1 text-sm text-muted-foreground")}
-                      ></textarea>
-                    </Unfold>
-
-                    <div class="pt-3">
-                      {#if hasOptions(q.type)}
-                        <div class="space-y-1">
-                          {#each q.options ?? [] as _, j (j)}
-                            <div class="flex items-center gap-3">
-                              <span class={cn("size-4 shrink-0 border border-input", q.type === "choice" ? "rounded-full" : "rounded")}></span>
-                              <input
-                                id="so-{q.id}-{j}"
-                                aria-label={ui.optionN(j + 1)}
-                                placeholder={ui.optionN(j + 1)}
-                                maxlength={QUESTION_OPTION_MAX}
-                                value={q.options?.[j] ?? ""}
-                                oninput={(e) => {
-                                  if (q.options) q.options[j] = e.currentTarget.value;
-                                }}
-                                onkeydown={(e) => {
-                                  if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    if (j === (q.options ?? []).length - 1) void addOption(i);
-                                    else document.getElementById(`so-${q.id}-${j + 1}`)?.focus();
-                                  } else if (e.key === "Backspace" && !e.currentTarget.value && (q.options ?? []).length > 1) {
-                                    e.preventDefault();
-                                    d.removeOption(i, j);
-                                    void tick().then(() => document.getElementById(`so-${q.id}-${Math.max(0, j - 1)}`)?.focus());
-                                  }
-                                }}
-                                class={cn(bare, "mx-0 min-w-0 flex-1 text-sm")}
-                              />
-                              <span class={cn("transition-opacity duration-150", on ? "opacity-100" : "pointer-events-none opacity-0")} inert={!on}>
-                                <IconButton
-                                  label={ui.removeOption(j + 1)}
-                                  tabindex={-1}
-                                  onclick={() => d.removeOption(i, j)}
+                              {#snippet trail()}
+                                <Button
+                                  kind="plain"
+                                  size="sm"
+                                  icon
+                                  aria-label={ui.removeOption(j + 1)}
                                   disabled={(q.options ?? []).length <= 1}
-                                  class="p-1"
+                                  onclick={() => d.removeOption(i, j)}
                                 >
-                                  <IconXRegular class="size-3.5" />
-                                </IconButton>
-                              </span>
-                            </div>
+                                  {@render x()}
+                                </Button>
+                              {/snippet}
+                            </Field>
                           {/each}
-                          <Unfold open={on && (q.options ?? []).length < QUESTION_OPTIONS_MAX}>
-                            <button
-                              type="button"
-                              class="flex items-center gap-3 rounded-md py-1 text-sm text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                              onclick={() => addOption(i)}
-                            >
-                              <span class={cn("size-4 border border-dashed border-input", q.type === "choice" ? "rounded-full" : "rounded")}></span>
-                              {ui.addOptionButton}
-                            </button>
-                          </Unfold>
+                          {#if problem && q.label.trim()}<span class="bad">{problem}</span>{/if}
+                          {#if (q.options ?? []).length < QUESTION_OPTIONS_MAX}
+                            <Button kind="plain" size="sm" class="addc" onclick={() => addOption(i)}>{ui.addOptionButton}</Button>
+                          {/if}
                         </div>
-                      {:else if q.type === "yesno"}
-                        <div class="flex gap-6 text-sm text-foreground">
-                          <span class="flex items-center gap-3"><span class="size-4 rounded-full border border-input"></span>{t.yes}</span>
-                          <span class="flex items-center gap-3"><span class="size-4 rounded-full border border-input"></span>{t.no}</span>
-                        </div>
-                      {:else if q.type === "file"}
-                        <span class="inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
-                          <IconPaperclipRegular class="size-4" />{t.chooseFiles}
-                        </span>
-                      {:else}
-                        <div
-                          class={cn(
-                            "rounded-md border border-input bg-background",
-                            q.type === "long" ? "h-20" : "h-10",
-                            q.type === "date" && "max-w-[14rem]",
-                          )}
-                        ></div>
                       {/if}
-                    </div>
-                  </div>
 
-                  <Unfold open={on}>
-                    <div class="mt-4 flex flex-wrap items-center gap-1 border-t border-border pt-3 pb-1">
-                      <label class="mr-auto flex items-center gap-2.5 text-sm text-foreground">
-                        <Switch checked={q.required ?? false} onChange={(v) => (q.required = v)} label={ui.requiredLabel} />
-                        {ui.requiredLabel}
-                      </label>
-                      <IconButton label={ui.moveUp} onclick={() => move(i, -1)} disabled={i === 0}>
-                        <IconArrowUpRegular class="size-4" />
-                      </IconButton>
-                      <IconButton label={ui.moveDown} onclick={() => move(i, 1)} disabled={i === d.questions.length - 1}>
-                        <IconArrowDownRegular class="size-4" />
-                      </IconButton>
-                      <IconButton
-                        label={ui.duplicate}
-                        onclick={() => {
-                          const id = d.duplicate(i);
-                          if (id) void goTo(id);
-                        }}
-                        disabled={d.atLimit}
-                      >
-                        <IconCopyRegular class="size-4" />
-                      </IconButton>
-                      <IconButton label={ui.deleteQuestion} tone="destructive" onclick={() => remove(i)}>
-                        <IconTrashRegular class="size-4" />
-                      </IconButton>
-                      {#if !d.atLimit}
-                        <span class="mx-1 h-5 w-px bg-border"></span>
-                        {@render typePicker(q.id, ui.questionBelow)}
-                      {/if}
+                      <div class="qfoot">
+                        <label class="swrow">
+                          <Switch checked={q.required ?? false} onChange={(v) => (q.required = v)} label={ui.requiredLabel} />
+                          {ui.requiredLabel}
+                        </label>
+                        <Button kind="plain" size="sm" icon aria-label={ui.moveUp} title={ui.moveUp} disabled={i === 0} onclick={() => move(i, -1)}>
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5v-9m0 0L4.5 7M8 3.5 11.5 7" /></svg>
+                        </Button>
+                        <Button
+                          kind="plain"
+                          size="sm"
+                          icon
+                          aria-label={ui.moveDown}
+                          title={ui.moveDown}
+                          disabled={i === d.questions.length - 1}
+                          onclick={() => move(i, 1)}
+                        >
+                          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9m0 0L4.5 9M8 12.5 11.5 9" /></svg>
+                        </Button>
+                        <Button kind="plain" size="sm" disabled={d.atLimit} onclick={() => duplicate(i)}>{ui.duplicate}</Button>
+                        <Button kind="careful" size="sm" onclick={() => remove(i)}>{ui.removeQuestion}</Button>
+                      </div>
                     </div>
-                  </Unfold>
-                </li>
-              {/each}
-            </ol>
-
-            <div class="px-4 pt-3 sm:px-6">
-              {#if d.atLimit}
-                <p class="text-sm text-muted-foreground">
-                  {d.limit < FORM_QUESTIONS_MAX
-                    ? ui.planAllowsPerForm(d.limit)
-                    : ui.atMost(FORM_QUESTIONS_MAX)}
-                </p>
-              {:else if d.questions.length === 0}
-                {@render typePicker(null, ui.addFirst)}
+                  {/if}
+                </div>
               {:else}
-                <div class="-mx-2">{@render typePicker(d.questions[d.questions.length - 1].id, ui.addQuestion)}</div>
+                <p class="none">{ui.noQuestions}</p>
+              {/each}
+            </div>
+
+            {#if d.atLimit}
+              <p class="cap">{d.limit < FORM_QUESTIONS_MAX ? ui.planAllowsPerForm(d.limit) : ui.atMost(FORM_QUESTIONS_MAX)}</p>
+            {:else}
+              <span class="addwrap" class:open={adding} bind:this={addWrap}>
+                <Button kind="secondary" aria-haspopup="menu" aria-expanded={adding} onclick={() => (adding = !adding)}>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg>
+                  {ui.addQuestion}
+                </Button>
+                <div class="menu" role="menu" inert={!adding}>
+                  {#each typeOptions as o (o.value)}
+                    <button type="button" role="menuitem" onclick={() => add(o.value)}>{o.label}</button>
+                  {/each}
+                </div>
+              </span>
+            {/if}
+          </div>
+        {:else if tab === "after"}
+          <div class="pane t-in">
+            <Field
+              area
+              rows={3}
+              optional
+              optionalWord={ui.optionalSmall}
+              label={ui.thanksLabel}
+              placeholder={ui.thanksPlaceholder}
+              maxlength={PORTAL_THANKS_MAX}
+              bind:value={
+                () => d.thanks,
+                (v) => {
+                  d.thanks = v;
+                  d.thanksOn = v.trim().length > 0;
+                }
+              }
+            />
+            <p class="cap">{ui.sameEverywhere}</p>
+          </div>
+        {:else}
+          <div class="pane opts t-in">
+            <div class="opt">
+              <div><b>{ui.language}</b></div>
+              <Segmented
+                size="sm"
+                label={ui.language}
+                bind:value={d.lang}
+                options={LOCALES.map((l) => ({ value: l, label: depositStrings[l].languageName }))}
+              />
+            </div>
+
+            <div class="opt">
+              <div><b id="s-close">{ui.close}</b><p>{ui.closeAbout}</p></div>
+              <Switch checked={d.closeOn} onChange={(v) => d.setClose(v)} labelledby="s-close" disabled={d.isSaving} />
+              {#if d.closeOn}
+                <div class="more t-in">
+                  <Field type="date" label={ui.lastDay} min={d.today} bind:value={d.closeDay} />
+                </div>
               {/if}
             </div>
 
-            <div class="mx-4 mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 sm:mx-6">
-              <span class="inline-flex rounded-md bg-primary/50 px-5 py-2.5 text-sm font-medium text-primary-foreground" aria-hidden="true">{t.send}</span>
-              <button type="button" class="text-sm text-muted-foreground hover:text-foreground" onclick={() => goTo("after")}>
-                {ui.then}
-              </button>
+            <div class="opt">
+              <div>
+                <b id="s-password">{ui.password} {#if d.passwordLocked}<ProBadge />{/if}</b>
+                <p>{ui.passwordAbout}</p>
+              </div>
+              <Switch bind:checked={d.passwordOn} labelledby="s-password" disabled={d.isSaving || d.passwordLocked} />
+              {#if d.passwordOn}
+                <div class="more t-in">
+                  <Field
+                    type="password"
+                    autocomplete="new-password"
+                    label={d.hadPassword ? ui.newPassword : ui.password}
+                    minlength={PORTAL_PASSWORD_MIN}
+                    maxlength={PORTAL_PASSWORD_MAX}
+                    bind:value={d.newPassword}
+                    error={d.passwordShort ? ui.passwordShort(PORTAL_PASSWORD_MIN) : undefined}
+                  />
+                </div>
+              {/if}
             </div>
+
+            <div class="opt">
+              <div><b id="s-notify">{ui.notify}</b><p>{ui.notifyAbout}</p></div>
+              <Switch bind:checked={d.notify} labelledby="s-notify" disabled={d.isSaving} />
+            </div>
+
+            <!-- Logos are no longer offered; a form that has one can still change or drop it. -->
+            {#if d.logo}
+              <div class="opt">
+                <div><b id="s-logo">{ui.logo}</b><p>{ui.logoAbout}</p></div>
+                <Switch bind:checked={d.logoOn} labelledby="s-logo" disabled={d.isSaving || d.brandLocked} />
+                {#if d.logoOn}
+                  <div class="more logo t-in">
+                    <input
+                      bind:this={logoInput}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      hidden
+                      onchange={(e) => {
+                        const f = e.currentTarget.files?.[0];
+                        e.currentTarget.value = "";
+                        if (f) void d.pickLogo(f);
+                      }}
+                    />
+                    <img src={logoSrc(d.logo)} alt={ui.logoAlt} />
+                    <Button kind="secondary" size="sm" disabled={d.logoBusy || !d.canBrand} onclick={() => logoInput?.click()}>
+                      {d.logoBusy ? ui.preparing : ui.replace}
+                    </Button>
+                    {#if d.logoError}<span class="bad" role="alert">{d.logoError}</span>{/if}
+                  </div>
+                {/if}
+              </div>
+            {/if}
           </div>
         {/if}
       </div>
+
+      <div class="right" bind:this={seen}>
+        <p class="cap">{ui.seen}</p>
+        <div inert>
+          {#key tab === "after"}
+            <FormView form={d.previewForm} locale={d.lang} preview={tab === "after" ? "sent" : "form"} />
+          {/key}
+        </div>
+      </div>
     </div>
-  </div>
+  {/if}
 </div>
 
-{#if mode === "edit" && page === "form" && !d.atLimit}
-  <div class="fixed bottom-20 right-4 z-[46] md:hidden" data-keep-active>
-    <Button type="button" fullWidth={false} onclick={() => add("short")} class="rounded-full shadow-lg">
-      <IconPlusRegular class="size-4" /> {ui.question}
-    </Button>
-  </div>
-{/if}
-
-<!-- Phones: the outline as a sheet from the bottom -->
-{#if sheetOpen}
-  <div class="fixed inset-0 z-[47] md:hidden" data-keep-active>
-    <button
-      type="button"
-      aria-label={ui.closeOutline}
-      class="absolute inset-0 bg-black/40"
-      onclick={() => (sheetOpen = false)}
-      transition:fade={{ duration: 150 }}
-    ></button>
-    <div
-      role="dialog"
-      aria-label={ui.formOutline}
-      class="absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-2xl bg-background shadow-xl"
-      transition:fly={{ y: 400, duration: 220, easing: cubicOut }}
-    >
-      <div class="flex justify-center pt-2"><span class="h-1 w-10 rounded-full bg-border"></span></div>
-      {@render rail(false)}
-    </div>
-  </div>
-{/if}
-
-<Drawer open={settingsOpen} title={ui.formSettings} onClose={() => (settingsOpen = false)}>
-  <div class="space-y-3">
-    <DrawerSection title={ui.language}>
-      <div class="flex flex-wrap gap-x-5 gap-y-2">
-        {#each LOCALES as choice (choice)}
-          <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-            <input type="radio" name="studio-language" value={choice} bind:group={d.lang} class="size-4 accent-primary" />
-            {depositStrings[choice].languageName}
-          </label>
-        {/each}
-      </div>
-    </DrawerSection>
-
-    <!-- Logos are no longer offered; a form that has one can still change or drop it. -->
-    {#if d.logo}
-    <DrawerSection>
-      {@render switchRow("s-logo", ui.logo, ui.logoAbout, d.logoOn, (v) => (d.logoOn = v), d.brandLocked)}
-      <Reveal open={d.logoOn}>
-        <input
-          bind:this={logoInput}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          class="hidden"
-          onchange={(e) => {
-            const f = e.currentTarget.files?.[0];
-            e.currentTarget.value = "";
-            if (f) void d.pickLogo(f);
-          }}
-        />
-        <div class="flex items-center gap-3">
-          {#if d.logo}<img src={logoSrc(d.logo)} alt={ui.logoAlt} class="max-h-9 max-w-[140px] object-contain" />{/if}
-          <Button type="button" variant="secondary" fullWidth={false} onclick={() => logoInput?.click()} disabled={d.logoBusy || !d.canBrand}>
-            {d.logoBusy ? ui.preparing : d.logo ? ui.replace : ui.chooseImage}
-          </Button>
-        </div>
-        {#if d.logoError}<p role="alert" class="mt-1 text-xs text-destructive-foreground">{d.logoError}</p>{/if}
-      </Reveal>
-    </DrawerSection>
-    {/if}
-
-    <DrawerSection>
-      {@render switchRow(
-        "s-password",
-        ui.password,
-        ui.passwordAbout,
-        d.passwordOn,
-        (v) => (d.passwordOn = v),
-        d.passwordLocked,
-      )}
-      <Reveal open={d.passwordOn}>
-        <PasswordInput
-          id="studio-password"
-          label={d.hadPassword ? ui.newPassword : ui.password}
-          autocomplete="new-password"
-          minlength={PORTAL_PASSWORD_MIN}
-          maxlength={PORTAL_PASSWORD_MAX}
-          bind:value={d.newPassword}
-          error={d.passwordShort ? ui.passwordShort(PORTAL_PASSWORD_MIN) : undefined}
-        />
-      </Reveal>
-    </DrawerSection>
-
-    <DrawerSection>
-      {@render switchRow("s-close", ui.close, ui.closeAbout, d.closeOn, (v) => d.setClose(v))}
-      <Reveal open={d.closeOn}>
-        <TextInput id="studio-close" type="date" label={ui.lastDay} min={d.today} bind:value={d.closeDay} class="max-w-[14rem]" />
-      </Reveal>
-    </DrawerSection>
-
-    <DrawerSection>
-      {@render switchRow(
-        "s-notify",
-        ui.notify,
-        ui.notifyAbout,
-        d.notify,
-        (v) => (d.notify = v),
-      )}
-    </DrawerSection>
-  </div>
-</Drawer>
-
 <style>
-  /* Scrollbars belong to the panes, thin and quiet until hovered. */
-  .thin-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-    transition: scrollbar-color 150ms ease-out;
+  .fe {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    background: var(--t-paper);
+    color: var(--t-ink);
+    font-size: 14px;
+    line-height: 1.45;
   }
-  .thin-scroll:hover,
-  .thin-scroll:focus-within {
-    scrollbar-color: color-mix(in oklab, var(--color-muted-foreground) 40%, transparent) transparent;
+
+  /* The same floating bar as the site, with the editor's own contents. */
+  .barwrap {
+    flex: none;
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding: 10px 16px 0;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-height: 48px;
+    padding: 7px 8px 7px 10px;
+    border: 1px solid var(--t-hair);
+    border-radius: 14px;
+    background: var(--t-panel);
+  }
+  .nameit {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+    max-width: 22rem;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    outline: 0;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    color: inherit;
+    transition:
+      box-shadow 0.15s,
+      background-color 0.15s;
+  }
+  @media (hover: hover) {
+    .nameit:hover {
+      background: var(--t-sink);
+    }
+  }
+  .nameit:focus {
+    background: var(--t-panel);
+    box-shadow: inset 0 0 0 1.5px var(--t-blue);
+  }
+  .nameit.bad {
+    box-shadow: inset 0 0 0 1.5px var(--t-red);
+  }
+  .gap {
+    margin-left: auto;
+  }
+  .state {
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .state {
+      display: none;
+    }
+    .nameit {
+      order: 5;
+      flex-basis: 100%;
+      max-width: none;
+    }
+  }
+
+  .ed {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+  }
+  .left,
+  .right,
+  .try {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 16px 5rem;
+  }
+  .right {
+    padding: 20px 24px 5rem 20px;
+  }
+  .right > .cap,
+  .try > .cap {
+    max-width: 44rem;
+    margin: 0 auto 10px;
+  }
+  .try {
+    flex: 1;
+    padding: 20px 16px 5rem;
+  }
+  @media (max-width: 940px) {
+    .ed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .left {
+      max-width: 40rem;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .right {
+      display: none;
+    }
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .count {
+    font-size: 12px;
+    color: var(--t-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .pane {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .cap {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  .lab {
+    font-size: 12.5px;
+    font-weight: 520;
+  }
+  .bad {
+    font-size: 12px;
+    color: var(--t-red);
+  }
+
+  /* Questions: one group, shared edges. */
+  .qlist {
+    border: 1px solid var(--t-hair);
+    border-radius: 11px;
+    background: var(--t-panel);
+  }
+  .q {
+    position: relative;
+  }
+  .q + .q {
+    border-top: 1px solid var(--t-hair);
+  }
+  .q:first-child .qhead {
+    border-radius: 10px 10px 0 0;
+  }
+  .q:last-child:not(.open) .qhead {
+    border-radius: 0 0 10px 10px;
+  }
+  .q.dragging {
+    opacity: 0.4;
+  }
+  .q.before::before,
+  .q.after::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--t-blue);
+    z-index: 1;
+  }
+  .q.before::before {
+    top: -1px;
+  }
+  .q.after::after {
+    bottom: -1px;
+  }
+  .qhead {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 5px 12px 5px 10px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  @media (hover: hover) {
+    .qhead:hover {
+      background: color-mix(in srgb, var(--t-ink) 3%, transparent);
+    }
+  }
+  .qhead:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: -2px;
+  }
+  .q.open .qhead {
+    background: color-mix(in srgb, var(--t-ink) 4%, transparent);
+  }
+  .grip {
+    width: 8px;
+    height: 14px;
+    color: var(--t-ink-3);
+    cursor: grab;
+  }
+  .qhead span {
+    display: grid;
+    min-width: 0;
+  }
+  .qhead b {
+    font-size: 13.5px;
+    font-weight: 520;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .qhead b.empty {
+    color: var(--t-ink-3);
+  }
+  .qhead small {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--t-ink-2);
+  }
+  .qhead i {
+    font-style: normal;
+    font-size: 12px;
+    color: var(--t-ink-3);
+  }
+  .qhead i.bad {
+    color: var(--t-red);
+  }
+  .qedit {
+    display: grid;
+    gap: 12px;
+    padding: 10px 12px 12px 34px;
+  }
+  .two {
+    display: grid;
+    gap: 12px;
+  }
+  .kind {
+    max-width: 14rem;
+  }
+  .kind {
+    display: grid;
+    gap: 4px;
+  }
+  .kind :global(.wrap),
+  .kind :global(.pick) {
+    width: 100%;
+    min-width: 0;
+  }
+  .choices {
+    display: grid;
+    gap: 6px;
+  }
+  .choices :global(.box .btn) {
+    margin-right: -7px;
+  }
+  .choices :global(.addc) {
+    justify-self: start;
+    margin-left: -9px;
+  }
+  .qfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .swrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 13px;
+  }
+  .none {
+    padding: 22px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  @media (max-width: 520px) {
+    .qedit {
+      padding-left: 12px;
+    }
+  }
+
+  /* The list of kinds under "Add question". */
+  .addwrap {
+    position: relative;
+    justify-self: start;
+  }
+  .menu {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 0;
+    z-index: 5;
+    display: grid;
+    gap: 1px;
+    min-width: 13rem;
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--t-panel);
+    box-shadow:
+      0 0 0 1px var(--t-hair-2),
+      var(--t-shadow);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px) scale(0.98);
+    transform-origin: bottom left;
+    transition:
+      opacity 0.1s,
+      transform 0.14s var(--t-appear),
+      visibility 0s 0.14s;
+  }
+  .addwrap.open .menu {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .menu button {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .menu button:hover {
+      background: var(--t-sink);
+    }
+  }
+  .menu button:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: -2px;
+  }
+
+  /* Settings: a name, a line about it, one control. */
+  .opts {
+    gap: 0;
+  }
+  .opt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--t-hair);
+  }
+  .opt:first-child {
+    padding-top: 2px;
+  }
+  .opt:last-child {
+    border-bottom: 0;
+  }
+  .opt b {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 520;
+  }
+  .opt p {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  .more {
+    grid-column: 1 / -1;
+    max-width: 18rem;
+  }
+  .more.logo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    max-width: none;
+  }
+  .more.logo img {
+    max-height: 36px;
+    max-width: 140px;
+    object-fit: contain;
   }
 </style>

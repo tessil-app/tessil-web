@@ -373,6 +373,7 @@ export interface FormStrings {
   no: string;
   choosePlaceholder: string;
   chooseFiles: string;
+  dropFiles: string;
   addFiles: string;
   missing: (count: number) => string;
   missingOne: string;
@@ -406,6 +407,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     no: "No",
     choosePlaceholder: "Choose…",
     chooseFiles: "Choose files",
+    dropFiles: "Drop files here, or choose them",
     addFiles: "Add more",
     missing: (count) => `${count} required ${count === 1 ? "question is" : "questions are"} not answered yet.`,
     missingOne: "Answer this question before sending.",
@@ -442,6 +444,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     no: "Nee",
     choosePlaceholder: "Kies…",
     chooseFiles: "Bestanden kiezen",
+    dropFiles: "Sleep bestanden hierheen, of kies ze",
     addFiles: "Meer toevoegen",
     missing: (count) =>
       `${count} ${count === 1 ? "verplichte vraag is" : "verplichte vragen zijn"} nog niet beantwoord.`,
