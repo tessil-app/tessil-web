@@ -3,7 +3,8 @@
   // the product itself: a film of the real editor, and a form that encrypts
   // as you type. The claims are the same ones /security makes.
 
-  import Button from "$lib/components/Button.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import { PRO_PRICE } from "$lib/config/plans";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import CompareLinks from "$lib/components/CompareLinks.svelte";
@@ -110,13 +111,14 @@
           {t.sub}
         </p>
       </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <Button href="/forms/try" fullWidth={false}>{t.tryEditor}</Button>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 lg:max-w-sm lg:justify-end">
+        <Button kind="primary" size="lg" href="/forms/try">{t.tryEditor}</Button>
         {#if auth.user}
-          <Button href="/dashboard/forms" variant="secondary" fullWidth={false}>{t.yourForms}</Button>
+          <Button href="/dashboard/forms" kind="secondary" size="lg">{t.yourForms}</Button>
         {:else}
-          <Button href={href("/pricing")} variant="secondary" fullWidth={false}>{t.plans}</Button>
+          <Button href={href("/pricing")} kind="secondary" size="lg">{t.plans}</Button>
         {/if}
+        <p class="basis-full text-sm text-muted-foreground lg:text-right">{t.partOfPro(PRO_PRICE.monthly)}</p>
       </div>
     </div>
 
@@ -322,11 +324,11 @@
         {t.askAway}
       </h2>
       <p class="max-w-lg text-lg text-muted-foreground">
-        {t.askAwayBody}
+        {t.askAwayBody(PRO_PRICE.monthly)}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <Button href="/forms/try" fullWidth={false}>{t.tryEditor}</Button>
-        <Button href={href("/pricing")} variant="secondary" fullWidth={false}>{t.plans}</Button>
+        <Button kind="primary" size="lg" href="/forms/try">{t.tryEditor}</Button>
+        <Button href={href("/pricing")} kind="secondary" size="lg">{t.plans}</Button>
       </div>
       <p class="text-sm text-muted-foreground">
         {t.onlyFiles}
