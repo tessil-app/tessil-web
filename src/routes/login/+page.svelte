@@ -61,7 +61,7 @@
       try {
         await signInWithPasskey("conditional");
         await auth.refresh();
-        goto("/dashboard", { replaceState: true });
+        goto(auth.homeAfterSignIn, { replaceState: true });
       } catch {
         // Conditional UI cancels are no-ops.
       }
@@ -75,7 +75,7 @@
     try {
       await signInWithPasskey("required");
       await auth.refresh();
-      goto("/dashboard", { replaceState: true });
+      goto(auth.homeAfterSignIn, { replaceState: true });
     } catch (err) {
       if (err instanceof PasskeyError) {
         if (err.kind !== "cancelled") {
@@ -114,7 +114,7 @@
     try {
       await api.verifyCode(codeDigits);
       await auth.refresh();
-      goto("/dashboard", { replaceState: true });
+      goto(auth.homeAfterSignIn, { replaceState: true });
     } catch (err) {
       codeError =
         err instanceof Error

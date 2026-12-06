@@ -53,7 +53,7 @@
       }
 
       await auth.refresh();
-      await goto("/dashboard", { replaceState: true });
+      await goto(auth.homeAfterSignIn, { replaceState: true });
     } catch {
       // Consumed, expired, and not-found are deliberately indistinguishable.
       failed = true;

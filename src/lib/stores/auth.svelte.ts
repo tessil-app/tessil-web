@@ -13,6 +13,11 @@ class AuthState {
     this.user !== null && this.user.vaultSetupCompletedAt === null,
   );
 
+  /** Where a fresh sign-in lands: the vault first, for an account without one. */
+  get homeAfterSignIn(): string {
+    return this.needsVaultSetup ? "/setup/vault" : "/dashboard";
+  }
+
   setUser(user: User | null) {
     this.user = user;
     this.loaded = true;
