@@ -13,6 +13,7 @@
   import List from "$lib/components/v3/List.svelte";
   import ListRow from "$lib/components/v3/ListRow.svelte";
   import ListSort from "$lib/components/v3/ListSort.svelte";
+  import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
   import Menu from "$lib/components/v3/Menu.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
   import ProBadge from "$lib/components/v3/ProBadge.svelte";
@@ -203,7 +204,7 @@
     <section>
       <header>
         <h2>List</h2>
-        <p>One row per thing. A name opens the drawer; a row never unfolds in place. Tick rows to act on several.</p>
+        <p>One row per thing. A name opens the drawer; a row never unfolds in place. Tick rows to act on several. A second action goes behind the three dots.</p>
       </header>
       <List cols="minmax(0, 1fr) 4.5rem 7rem 6rem" picking={ticks.length > 0}>
         {#snippet head()}
@@ -229,6 +230,13 @@
             {/snippet}
             {#snippet actions()}
               {#if row.live}<Button kind="plain" size="sm" onclick={() => toast.say("Link copied")}>Copy link</Button>{/if}
+              <MoreMenu
+                label={"More for " + row.name}
+                items={[
+                  { label: "Duplicate", onSelect: () => toast.say("Duplicated") },
+                  { label: "Delete", careful: true, onSelect: () => (dialogOpen = true) },
+                ]}
+              />
             {/snippet}
           </ListRow>
         {/each}

@@ -3,15 +3,13 @@
   // and what can be done with it. Download state lives in the page so it
   // survives closing the drawer.
 
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DetailItem from "$lib/components/DetailItem.svelte";
-  import DetailList from "$lib/components/DetailList.svelte";
-  import Drawer from "$lib/components/Drawer.svelte";
-  import DrawerSection from "$lib/components/DrawerSection.svelte";
-  import FileRow from "$lib/components/FileRow.svelte";
   import type { DepositFileState } from "$lib/components/DepositDrawer.svelte";
-  import Badge from "$lib/components/Badge.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Drawer from "$lib/components/v3/Drawer.svelte";
+  import FileGroup from "$lib/components/v3/FileGroup.svelte";
+  import FileRow from "$lib/components/v3/FileRow.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
   import { answerText } from "$lib/form/answers";
   import type { Question } from "$lib/form/questions";
   import type { OpenedDeposit } from "$lib/portal/deposits";
@@ -62,114 +60,208 @@
   }
 </script>
 
-{#snippet fileRow(file: OpenedDeposit["files"][number])}
-  {@const state = fileStates[file.id]}
-  <FileRow
-    name={file.name}
-    size={formatSize(file.plainSize)}
-    kind="download"
-    status={state?.status ?? "idle"}
-    percent={state?.percent ?? 0}
-    errorSub={state?.error}
-    onDownload={() => onDownload(file.id)}
-    onRetry={() => onDownload(file.id)}
-  />
+{#snippet fileRows(files: OpenedDeposit["files"])}
+  <FileGroup>
+    {#each files as file (file.id)}
+      {@const fs = fileStates[file.id]}
+      <FileRow
+        name={file.name}
+        meta={fs?.status === "error" ? (fs.error ?? "") : formatSize(file.plainSize)}
+        state={fs?.status === "downloading" ? "sending" : fs?.status === "error" ? "stopped" : "ready"}
+        progress={(fs?.percent ?? 0) / 100}
+        mark={fs?.status === "downloading" ? `${Math.floor(fs.percent)}%` : fs?.status === "complete" ? t.saved : undefined}
+      >
+        {#snippet action()}
+          {#if fs?.status !== "downloading"}
+            <button type="button" class="get" aria-label={t.downloadNamed(file.name)} onclick={() => onDownload(file.id)}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M3 13.5h10" /></svg>
+            </button>
+          {/if}
+        {/snippet}
+      </FileRow>
+    {/each}
+  </FileGroup>
 {/snippet}
 
-<Drawer {open} {onClose}>
-  {#snippet header()}
+<Drawer {open} title={response?.reference ?? ""} {onClose}>
+  {#snippet meta()}
     {#if response}
-      <div class="space-y-1">
-        <p class="text-xs text-muted-foreground">{t.response}</p>
-        <h2 class="font-semibold text-base leading-snug text-foreground font-mono">{response.reference}</h2>
-      </div>
+      <Status>{t.response}, {dateFmt.format(new Date(response.createdAt))}</Status>
     {/if}
   {/snippet}
 
   {#if response}
-    <div class="space-y-3">
-      <DrawerSection>
-        <DetailList>
-          <DetailItem label={p.received}>{dateFmt.format(new Date(response.createdAt))}</DetailItem>
-          <DetailItem label={p.deletedOn}>{dayFmt.format(new Date(response.expiresAt))}</DetailItem>
-          {#if response.files.length > 0}
-            <DetailItem label={t.files}>
-              {p.files(response.files.length, formatSize(response.totalBytes))}
-            </DetailItem>
-          {/if}
-        </DetailList>
-      </DrawerSection>
-
-      <DrawerSection title={t.answers}>
-        {#if response.answers}
-          <dl class="space-y-4">
-            {#each response.answers as answer (answer.id)}
-              {@const asked = questions.find((q) => q.id === answer.id)?.label}
-              <div class="space-y-1">
-                <dt class="text-sm text-muted-foreground break-words">
-                  {answer.label}
-                  {#if asked !== undefined && asked !== answer.label}
-                    <Badge tone="warning" class="ml-1 align-middle">{t.wordingDiffers}</Badge>
-                    <span class="mt-1 block text-xs">{t.nowAsks(asked)}</span>
-                  {/if}
-                </dt>
-                <dd class="text-sm text-foreground">
-                  {#if answer.type === "file"}
-                    {@const files = response.files.filter((f) => f.itemId === answer.id)}
-                    {#if files.length === 0}
-                      <span class="text-muted-foreground">{t.noFile}</span>
-                    {:else}
-                      <ul class="space-y-2">
-                        {#each files as file (file.id)}
-                          <li>{@render fileRow(file)}</li>
-                        {/each}
-                      </ul>
-                    {/if}
-                  {:else if answer.value === null}
-                    <span class="text-muted-foreground">{t.notAnswered}</span>
-                  {:else if answer.type === "date" && typeof answer.value === "string"}
-                    {showDate(answer.value)}
+    <section>
+      <h3>{t.answers}</h3>
+      {#if response.answers}
+        <dl class="answers">
+          {#each response.answers as answer (answer.id)}
+            {@const asked = questions.find((q) => q.id === answer.id)?.label}
+            <div>
+              <dt>
+                {answer.label}
+                {#if asked !== undefined && asked !== answer.label}
+                  <span class="differs"><Status kind="warn">{t.wordingDiffers}</Status> {t.nowAsks(asked)}</span>
+                {/if}
+              </dt>
+              <dd>
+                {#if answer.type === "file"}
+                  {@const files = response.files.filter((f) => f.itemId === answer.id)}
+                  {#if files.length === 0}
+                    <span class="quiet">{t.noFile}</span>
                   {:else}
-                    <span class="whitespace-pre-wrap break-words">{answerText(answer, r)}</span>
+                    {@render fileRows(files)}
                   {/if}
-                </dd>
-              </div>
-            {/each}
-          </dl>
-        {:else if response.answersUnreadable}
-          <Alert tone="warning">{t.unreadable}</Alert>
-        {:else}
-          <p class="text-sm text-muted-foreground">{t.noAnswers}</p>
-        {/if}
-      </DrawerSection>
-
-      {#if loose.length > 0}
-        <DrawerSection title={t.otherFiles}>
-          <ul class="space-y-2">
-            {#each loose as file (file.id)}
-              <li>{@render fileRow(file)}</li>
-            {/each}
-          </ul>
-        </DrawerSection>
+                {:else if answer.value === null}
+                  <span class="quiet">{t.notAnswered}</span>
+                {:else if answer.type === "date" && typeof answer.value === "string"}
+                  {showDate(answer.value)}
+                {:else}
+                  <span class="text">{answerText(answer, r)}</span>
+                {/if}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      {:else if response.answersUnreadable}
+        <Notice kind="warn" title={t.unreadable} />
+      {:else}
+        <p class="quiet">{t.noAnswers}</p>
       {/if}
+    </section>
 
-      <DrawerSection
-        title={p.recordTitle}
-        description={t.recordBody}
-      >
-        <Button variant="secondary" fullWidth={false} onclick={onSaveRecord}>{p.saveRecord}</Button>
-      </DrawerSection>
-    </div>
+    {#if loose.length > 0}
+      <section>
+        <h3>{t.otherFiles}</h3>
+        {@render fileRows(loose)}
+      </section>
+    {/if}
+
+    <section>
+      <h3>{t.details}</h3>
+      <dl class="facts">
+        <div><dt>{p.received}</dt><dd>{dateFmt.format(new Date(response.createdAt))}</dd></div>
+        <div><dt>{p.deletedOn}</dt><dd>{dayFmt.format(new Date(response.expiresAt))}</dd></div>
+        {#if response.files.length > 0}
+          <div><dt>{t.files}</dt><dd>{p.files(response.files.length, formatSize(response.totalBytes))}</dd></div>
+        {/if}
+      </dl>
+    </section>
+
+    <section>
+      <h3>{p.recordTitle}</h3>
+      <p class="quiet">{t.recordBody}</p>
+      <div><Button size="sm" onclick={onSaveRecord}>{p.saveRecord}</Button></div>
+    </section>
   {/if}
 
-  {#snippet footer()}
+  {#snippet actions()}
     {#if response}
-      <Button type="button" variant="destructive" fullWidth={false} onclick={onDelete}>{p.delete}</Button>
       {#if response.files.length > 0}
-        <Button type="button" fullWidth={false} onclick={onDownloadAll} disabled={busy}>
-          {busy ? p.downloading : response.files.length > 1 ? t.downloadAll(response.files.length) : t.downloadFile}
+        <Button kind="strong" onclick={onDownloadAll} working={busy}>
+          {response.files.length > 1 ? t.downloadAll(response.files.length) : t.downloadFile}
         </Button>
       {/if}
+      <Button kind="careful" onclick={onDelete}>{p.delete}</Button>
     {/if}
   {/snippet}
 </Drawer>
+
+<style>
+  section {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  h3 {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 520;
+    color: var(--t-ink-2);
+  }
+  dl {
+    margin: 0;
+    display: grid;
+  }
+  dd {
+    margin: 0;
+  }
+  .answers {
+    gap: 14px;
+  }
+  .answers div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .answers dt {
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    overflow-wrap: anywhere;
+  }
+  .answers dd {
+    font-size: 14px;
+    color: var(--t-ink);
+    min-width: 0;
+  }
+  .text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .differs {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .facts {
+    font-size: 13px;
+  }
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-top: 1px solid var(--t-hair);
+  }
+  .facts div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .facts dt {
+    color: var(--t-ink-2);
+  }
+  .facts dd {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .get {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: var(--t-ink-2);
+    cursor: pointer;
+  }
+  .get svg {
+    width: 15px;
+    height: 15px;
+  }
+  @media (hover: hover) {
+    .get:hover {
+      background: var(--t-sink);
+      color: var(--t-ink);
+    }
+  }
+  .get:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 1px;
+  }
+</style>

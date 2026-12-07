@@ -2,7 +2,7 @@
   // Every response to a form, counted per question. Picking an option
   // shows the responses that chose it.
 
-  import Badge from "$lib/components/Badge.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
   import { share, type QuestionSummary } from "$lib/form/summary";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { formsAppMessages } from "$lib/i18n/messages/formsApp";
@@ -25,77 +25,196 @@
   }
 </script>
 
-<ol class="space-y-3">
+<ol>
   {#each summaries as s, i (s.id)}
-    <li class="rounded-lg bg-card p-4 sm:p-5 space-y-3">
-      <div class="space-y-1">
-        <h3 class="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
-          <span class="break-words">
-            <span class="text-muted-foreground tabular-nums">{i + 1}.</span>
-            {s.label}
-          </span>
-          {#if !s.current}
-            <Badge>{t.noLonger}</Badge>
-          {/if}
+    <li>
+      <div class="q">
+        <h3>
+          <span class="n">{i + 1}.</span>
+          {s.label}
+          {#if !s.current}<Status kind="off">{t.noLonger}</Status>{/if}
         </h3>
-        <p class="text-xs text-muted-foreground">
-          {t.answered(s.answered, total, s.type === "file" ? s.files : 0)}
-        </p>
+        <p class="quiet">{t.answered(s.answered, total, s.type === "file" ? s.files : 0)}</p>
       </div>
 
       {#if s.options.length > 0}
-        <ul class="space-y-1.5">
+        <ul>
           {#each s.options as option (`${typeof option.value}:${option.value}`)}
             {@const percent = share(option.count, total)}
             <li>
               <button
                 type="button"
+                class="opt"
                 onclick={() => onPick(s, option.value)}
                 disabled={option.count === 0}
                 aria-label={t.optionAria(optionLabel(option.value), option.count, total)}
-                class="relative block w-full overflow-hidden rounded-md bg-secondary text-left transition-colors duration-150 ease-out enabled:hover:cursor-pointer enabled:hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <span
-                  aria-hidden="true"
-                  class="absolute inset-y-0 left-0 bg-primary/15"
-                  style:width="{percent}%"
-                ></span>
-                <span class="relative flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                  <span class="flex min-w-0 items-center gap-2 text-foreground">
-                    <span class="truncate">{optionLabel(option.value)}</span>
-                    {#if s.current && !option.current}
-                      <span class="shrink-0 text-xs text-muted-foreground">{t.removed}</span>
-                    {/if}
+                <span class="row">
+                  <span class="name">
+                    {optionLabel(option.value)}
+                    {#if s.current && !option.current}<small>{t.removed}</small>{/if}
                   </span>
-                  <span class="shrink-0 tabular-nums text-muted-foreground">
-                    <span class="text-foreground">{option.count}</span> · {percent}%
-                  </span>
+                  <span class="count"><b>{option.count}</b> {percent}%</span>
                 </span>
+                <span class="track" aria-hidden="true"><span style:width="{percent}%"></span></span>
               </button>
             </li>
           {/each}
         </ul>
         {#if s.type === "choices"}
-          <p class="text-xs text-muted-foreground">{t.several}</p>
+          <p class="quiet">{t.several}</p>
         {/if}
       {:else if s.latest.length > 0}
-        <ul class="space-y-1.5">
+        <ul class="texts">
           {#each s.latest as entry (entry.responseId)}
             <li>
-              <button
-                type="button"
-                onclick={() => onOpen(entry.responseId)}
-                class="block w-full rounded-md bg-secondary px-3 py-2 text-left text-sm text-foreground transition-colors duration-150 ease-out hover:cursor-pointer hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <span class="line-clamp-2 break-words">{entry.text}</span>
-              </button>
+              <button type="button" class="said" onclick={() => onOpen(entry.responseId)}>{entry.text}</button>
             </li>
           {/each}
         </ul>
         {#if s.answered > s.latest.length}
-          <p class="text-xs text-muted-foreground">{t.newest(s.latest.length)}</p>
+          <p class="quiet">{t.newest(s.latest.length)}</p>
         {/if}
       {/if}
     </li>
   {/each}
 </ol>
+
+<style>
+  ol,
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  ol {
+    border: 1px solid var(--t-hair);
+    border-radius: 11px;
+    background: var(--t-panel);
+    color: var(--t-ink);
+  }
+  ol > li {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+  }
+  ol > li + li {
+    border-top: 1px solid var(--t-hair);
+  }
+  .q {
+    display: grid;
+    gap: 2px;
+  }
+  h3 {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    font-size: 14px;
+    font-weight: 520;
+    overflow-wrap: anywhere;
+  }
+  .n {
+    color: var(--t-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .quiet {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+  }
+  ul {
+    display: grid;
+    gap: 2px;
+    max-width: 34rem;
+  }
+  .opt,
+  .said {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--t-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .opt {
+    display: grid;
+    gap: 5px;
+    padding: 6px 8px;
+    margin: 0 -8px;
+    width: calc(100% + 16px);
+  }
+  .opt:disabled {
+    cursor: default;
+    color: var(--t-ink-2);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .name small {
+    margin-left: 6px;
+    font-size: 12px;
+    color: var(--t-ink-3);
+  }
+  .count {
+    flex: none;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .count b {
+    font-weight: 520;
+    color: var(--t-ink);
+    margin-right: 4px;
+  }
+  .track {
+    display: block;
+    height: 4px;
+    background: var(--t-sink);
+  }
+  .track span {
+    display: block;
+    height: 100%;
+    background: var(--t-ink);
+  }
+  .texts {
+    gap: 4px;
+  }
+  .said {
+    padding: 7px 10px;
+    background: var(--t-sink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  @media (hover: hover) {
+    .opt:not(:disabled):hover {
+      background: var(--t-sink);
+    }
+    .said:hover {
+      background: color-mix(in srgb, var(--t-ink) 9%, transparent);
+    }
+  }
+  .opt:focus-visible,
+  .said:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 1px;
+  }
+</style>
