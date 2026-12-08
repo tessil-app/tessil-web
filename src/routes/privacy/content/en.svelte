@@ -168,13 +168,17 @@
     <li>
       Your IP address, in passing only: each request's address is turned into a keyed fingerprint for
       rate limiting and abuse prevention. The key rotates and the address itself is not stored in our
-      database
+      database. The web server's request logs, below, do record it for up to 7 days
     </li>
     <li>
       Authentication audit events (sign-in requests, sign-in successes, session revocations, transfer
       deletions, and account deletions) - stored for up to 90 days
     </li>
-    <li>Basic server request logs (retained for up to 7 days for security purposes)</li>
+    <li>
+      Basic web server request logs: time, address requested, status and the IP address the request
+      came from. Kept for up to 7 days for security and fault finding, then deleted. They never
+      contain a transfer's key, because browsers do not send the part of a link after the #
+    </li>
     <li>
       Aggregated lifecycle counters per transfer (file count, total bytes, completion / expiry events) -                 kept indefinitely with no user attribution and used only for service statistics
     </li>
@@ -259,7 +263,7 @@
       <strong>Authentication audit events:</strong> Retained for 90 days, then automatically deleted.
     </li>
     <li><strong>Rate limit data:</strong> Automatically expires after the rate limit window (up to 30 days)</li>
-    <li><strong>Server logs:</strong> Retained for up to 7 days, then automatically deleted</li>
+    <li><strong>Server logs (including IP addresses):</strong> Retained for up to 7 days, then automatically deleted</li>
     <li>
       <strong>Aggregated lifecycle counters:</strong> Retained indefinitely. They contain no personal
       data and no user attribution.

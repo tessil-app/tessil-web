@@ -131,8 +131,9 @@ const ABOUT = [
   "Key facts:",
   "",
   "- Sending is free, with or without an account. Without an account a link lasts up to 3 days; with a free account up to 7.",
+  "- Receiving does not need the paid plan: with a free account the sender can let people with the link add files to a transfer. Forms, which ask questions, are part of Pro.",
   "- Encryption: AES-256-GCM in 1 MiB chunks, in the browser. An optional password wraps the key in the link.",
-  "- The server never sees file contents, file names, transfer titles, portal or form names, notes, questions or answers.",
+  "- The server never sees file contents, file names, transfer titles, form names, questions or answers.",
   "- Hosting: Hetzner in Germany (application), Scaleway in the Netherlands (database), encrypted files on Cloudflare R2 restricted to the EU jurisdiction, email via Scaleway (France). Cloudflare is a US company and also runs the CDN; it only ever holds ciphertext and never the key.",
   "- No analytics, no ads, no third-party scripts on pages that carry a key. One functional cookie when signed in.",
   "- Open source under AGPL-3.0: https://github.com/tessil-app",
@@ -152,6 +153,24 @@ const ABOUT = [
   "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on Pro; uploads must finish within 4 hours.",
 ];
 
+const RAW = "https://raw.githubusercontent.com/tessil-app";
+
+/** The files to read to check the claims, as plain text so a program can fetch them. */
+const SOURCE = [
+  "## Source",
+  "",
+  "The code is public under AGPL-3.0. These are the files that do the encryption, as plain text:",
+  "",
+  `- [encrypt.ts](${RAW}/tessil-web/main/src/lib/crypto/encrypt.ts) and [decrypt.ts](${RAW}/tessil-web/main/src/lib/crypto/decrypt.ts): keys, file names and titles`,
+  `- [streaming.ts](${RAW}/tessil-web/main/src/lib/crypto/streaming.ts): the chunked file format (TSL1), described at the top of the file: 1 MiB chunks, a counter nonce per chunk, and each chunk's position and whether it is the last bound into its tag, so reordering and truncation fail`,
+  `- [transferPassword.ts](${RAW}/tessil-web/main/src/lib/crypto/transferPassword.ts): the optional password (Argon2id, then one key for the server's check and one that wraps the file key)`,
+  `- [seal.ts](${RAW}/tessil-web/main/src/lib/crypto/seal.ts): sealing a form's answers and their files to the form's public key (HPKE)`,
+  `- [vectors.json](${RAW}/tessil-web/main/src/lib/crypto/vectors.json) and [vectors.test.ts](${RAW}/tessil-web/main/src/lib/crypto/vectors.test.ts): fixed inputs with the output they must give, so the format cannot change unnoticed`,
+  `- [The command-line tool's README](${RAW}/tessil-cli/main/README.md), section "Same code as the website": its encryption code is a copy of the files above, checked against the same vectors`,
+  "",
+  "Not provable from the source: that the live site serves this code. The page is sent on every visit, and nothing yet proves it matches the repository. The command-line tool is installed once and avoids that. No outside party has audited the cryptography.",
+];
+
 const PAGES: { title: string; path: string; about: string }[] = [
   { title: "Send a file", path: "/", about: "the homepage, which is also the sending tool" },
   { title: "Security", path: "/security", about: "how the encryption works and what the server can see" },
@@ -169,7 +188,7 @@ export function llmsTxt(): string {
   return [
     "# Tessil",
     "",
-    "> End-to-end encrypted file transfer, hosted in the EU. Send files, receive them through portals, and collect answers with forms, all encrypted in the browser so the service cannot read them. Open source (AGPL-3.0), free to send.",
+    "> End-to-end encrypted file transfer, hosted in the EU. Send files, let people add files to a transfer, and collect answers with forms, all encrypted in the browser so the service cannot read them. Open source (AGPL-3.0), free to send.",
     "",
     ...ABOUT,
     "",
@@ -180,6 +199,8 @@ export function llmsTxt(): string {
     "## Plans",
     "",
     ...planLines(),
+    "",
+    ...SOURCE,
     "",
     "## Comparisons",
     "",
@@ -214,6 +235,8 @@ export function llmsFullTxt(): string {
     "## Plans",
     "",
     ...planLines(),
+    "",
+    ...SOURCE,
     "",
     "---",
     "",
