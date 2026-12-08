@@ -168,16 +168,18 @@
     <li>
       Your IP address, in passing only: each request's address is turned into a keyed fingerprint for
       rate limiting and abuse prevention. The key rotates and the address itself is not stored in our
-      database. The web server's request logs, below, do record it for up to 7 days
+      database. The web server's error logs, below, do record it for up to 7 days
     </li>
     <li>
       Authentication audit events (sign-in requests, sign-in successes, session revocations, transfer
       deletions, and account deletions) - stored for up to 90 days
     </li>
     <li>
-      Basic web server request logs: time, address requested, status and the IP address the request
-      came from. Kept for up to 7 days for security and fault finding, then deleted. They never
-      contain a transfer's key, because browsers do not send the part of a link after the #
+      Web server logs. Ordinary requests to tessil.app are not logged. The server does log requests
+      that fail (errors) and requests that arrive without a valid site name, each with the time,
+      the address requested and the IP address it came from. Kept for up to 7 days for security and
+      fault finding, then deleted. They never contain a transfer's key, because browsers do not
+      send the part of a link after the #
     </li>
     <li>
       Aggregated lifecycle counters per transfer (file count, total bytes, completion / expiry events) -                 kept indefinitely with no user attribution and used only for service statistics

@@ -172,7 +172,7 @@
     <li>
       Je IP-adres, alleen in het voorbijgaan: het adres van elke aanvraag wordt omgezet in een
       vingerafdruk met een sleutel, om verkeer te begrenzen en misbruik te voorkomen. De sleutel
-      wisselt en het adres zelf wordt niet in onze database opgeslagen. In de logs van de webserver,
+      wisselt en het adres zelf wordt niet in onze database opgeslagen. In de foutlogs van de webserver,
       hieronder, staat het wel, tot 7 dagen
     </li>
     <li>
@@ -180,10 +180,12 @@
       sessies, verwijderde transfers en verwijderde accounts), tot 90 dagen bewaard
     </li>
     <li>
-      Eenvoudige logs van de webserver: tijdstip, opgevraagd adres, status en het IP-adres waar de
-      aanvraag vandaan kwam. Tot 7 dagen bewaard voor de beveiliging en het opsporen van storingen,
-      daarna verwijderd. De sleutel van een transfer staat er nooit in, want browsers sturen het
-      deel van een link na de # niet mee
+      Logs van de webserver. Gewone aanvragen aan tessil.app worden niet gelogd. De server logt wel
+      aanvragen die mislukken (fouten) en aanvragen die zonder geldige sitenaam binnenkomen, elk
+      met het tijdstip, het opgevraagde adres en het IP-adres waar de aanvraag vandaan kwam. Tot
+      7 dagen bewaard voor de beveiliging en het opsporen van storingen, daarna verwijderd. De
+      sleutel van een transfer staat er nooit in, want browsers sturen het deel van een link na de
+      # niet mee
     </li>
     <li>
       Opgetelde tellers per transfer (aantal bestanden, totaal aantal bytes, voltooid of verlopen),
