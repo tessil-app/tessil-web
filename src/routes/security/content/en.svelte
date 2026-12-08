@@ -58,7 +58,7 @@
   <h2 class="text-lg font-semibold text-foreground">What we can see</h2>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>Encrypted file blobs, encrypted filenames, and the encrypted transfer title (when set)</li>
-    <li>Transfer metadata: size, expiry, timestamps</li>
+    <li>Transfer metadata: how many files, the size of each and the type your browser reports for it (such as PDF or JPEG), expiry, timestamps and download counts</li>
     <li>Operational metadata needed for abuse handling and rate limiting</li>
   </ul>
 </section>
@@ -70,6 +70,21 @@
     <li>Original filenames</li>
     <li>The plaintext transfer title</li>
     <li>Your decryption key</li>
+  </ul>
+</section>
+
+<section class="space-y-3" id="trust">
+  <h2 class="text-lg font-semibold text-foreground">What you still have to trust</h2>
+  <p class="text-muted-foreground">
+    Encryption in the browser removes the need to trust us with your
+    files. It does not remove every need for trust, and this is where it
+    remains.
+  </p>
+  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+    <li><strong>The page itself.</strong> The encryption runs in code that our site sends to your browser each time you visit. Whoever serves that page, we or Cloudflare, which sits in front of the site, could serve a changed version that sends your key away. Nothing in the design makes that impossible</li>
+    <li><strong>What limits it.</strong> The code is open source, the checks on the <a href="/verify" class="text-primary underline underline-offset-2">verify page</a> can be run by anyone at any moment, and the command-line tool runs code you installed once instead of code served per visit. These make tampering detectable and avoidable. They do not prove that the page one visitor received was the published one</li>
+    <li><strong>The link.</strong> The link is the key. Anyone who gets it can open the files</li>
+    <li><strong>No independent audit yet.</strong> Nobody outside the project has reviewed the cryptography</li>
   </ul>
 </section>
 
@@ -225,38 +240,34 @@
 </section>
 
 {#if PORTALS_ANNOUNCED}
-  <section class="space-y-3" id="portals">
-    <h2 class="text-lg font-semibold text-foreground">Portals</h2>
+  <section class="space-y-3" id="two-way">
+    <h2 class="text-lg font-semibold text-foreground">Transfers that others can add to</h2>
     <p class="text-muted-foreground">
-      A portal is a link through which other people send files to
-      you. It uses the same idea as a transfer, turned around: the
-      sender's browser encrypts, and only your browser can decrypt.
+      On the paid plan a sender can let people with a transfer's link
+      add files to it. Nothing about the encryption changes: there is
+      still one key, and it is still only in the link.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Each portal has its own key pair, made in your browser. The private key is kept in your vault and never reaches us in readable form</li>
-      <li>The portal link carries a second key in its fragment. It unlocks the portal's name, its list of requested documents and its public key in the sender's browser. We store those only in locked form, so we can neither read them nor swap the public key for one of our own</li>
-      <li>A sender's browser encrypts each file, its name and the optional note with a fresh key, and locks that key so only the portal's private key can open it. The sender cannot read their own delivery back afterwards, and neither can other senders</li>
-      <li>Senders need no account. We do not ask who they are</li>
-      <li>Deliveries are deleted automatically after the period your plan sets, and earlier if you delete them</li>
+      <li>An added file is encrypted in the adder's browser with the transfer's own key, the one in the link. So everyone who has the link can open it, and we cannot</li>
+      <li>To show that someone adding a file holds the link and not just the transfer's address, their browser derives a token from the key and sends that. It cannot be turned back into the key, and we store only a scrambled form of it</li>
+      <li>Someone with the link can add files. They cannot change or remove what is there; only the owner can remove a file</li>
+      <li>People adding files need no account. We do not ask who they are</li>
+      <li>Added files are deleted with the transfer, and earlier if the owner removes them</li>
     </ul>
     <p class="text-muted-foreground">
-      <strong>Sharing a portal.</strong> You can give one other
-      account access. Your browser hands that account the portal's
-      keys, locked to their public key and signed with yours, so
-      their browser accepts them only if they came from you. The
-      step we cannot prove for you is that a public key really
-      belongs to the person you mean. That is what the two short
-      codes on the sharing screen are for: if both of you see the
-      same codes, nobody replaced a key on the way. If you skip the
-      comparison, you are trusting our server for that one step.
+      <strong>What this does not protect against.</strong> A link that
+      lets people add files is a shared key. Anyone who has it can put
+      a file in front of everyone else who has it, and we cannot scan
+      what is added. Treat a file from such a transfer as you would one
+      from a shared folder, and give the link only to people you would
+      share a folder with.
     </p>
     <p class="text-muted-foreground">
-      <strong>What we can see about a portal:</strong> that it
-      exists and who owns it, whether it is switched on, when
-      deliveries arrive, how many files they hold and how large
-      they are, the email address you invite, and when you last
-      opened it. Not its name, not what you ask for, not the notes,
-      the file names or the files.
+      <strong>What we can see about such a transfer:</strong> that it
+      takes added files, how many were added, how large they are and
+      when they arrived, and whether the owner asked for an email
+      about them. Not who added them, not their names, not what is in
+      them.
     </p>
   </section>
 {/if}
@@ -266,12 +277,14 @@
     <h2 class="text-lg font-semibold text-foreground">Forms</h2>
     <p class="text-muted-foreground">
       A form is a link through which other people answer your
-      questions. Underneath it is a portal: the same key pair in
-      your vault, the same second key in the link, and the same
-      sharing with one other account.
+      questions and send you files. It uses the same idea as a
+      transfer, turned around: the visitor's browser encrypts, and
+      only your browser can decrypt.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Your questions, their options and your texts are encrypted in your browser and stored only in locked form. The key that unlocks them for a visitor is in the link's fragment, which never reaches us</li>
+      <li>Each form has its own key pair, made in your browser. The private key is kept in your vault and never reaches us in readable form</li>
+      <li>Your questions, their options and your texts are encrypted in your browser and stored only in locked form, together with the form's public key. The key that unlocks them for a visitor is in the link's fragment, which never reaches us, so we can neither read them nor swap the public key for one of our own</li>
+      <li>A visitor cannot read their own response back afterwards, and neither can other visitors</li>
       <li>The visitor's browser writes the answers into one small file and encrypts it with a fresh key, locked so only the form's private key can open it. Files given as answers are encrypted the same way</li>
       <li>The answers file is padded to a multiple of 1 KiB, so its size says little about how much was written</li>
       <li>People answering need no account. We do not ask who they are</li>
@@ -289,12 +302,24 @@
       wording differs from the form's.
     </p>
     <p class="text-muted-foreground">
-      <strong>What we can see about a form:</strong> that it is a
-      form and who owns it, whether it is switched on, its closing
-      date if it has one, when responses arrive, how many files
-      they hold and how large they are. Not its name, not the
-      questions or their options, not the answers, the file names
-      or the files.
+      <strong>Sharing a form.</strong> You can give one other
+      account access. Your browser hands that account the form's
+      keys, locked to their public key and signed with yours, so
+      their browser accepts them only if they came from you. The
+      step we cannot prove for you is that a public key really
+      belongs to the person you mean. That is what the two short
+      codes on the sharing screen are for: if both of you see the
+      same codes, nobody replaced a key on the way. If you skip the
+      comparison, you are trusting our server for that one step.
+    </p>
+    <p class="text-muted-foreground">
+      <strong>What we can see about a form:</strong> that it exists
+      and who owns it, whether it is switched on, its closing date
+      if it has one, when responses arrive, how many files they
+      hold and how large they are, the email address you invite,
+      and when you last opened it. Not its name, not the questions
+      or their options, not the answers, the file names or the
+      files.
     </p>
   </section>
 {/if}

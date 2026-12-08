@@ -2,6 +2,7 @@
   // Het privacybeleid in het Nederlands. Zelfde secties en betekenis als en.svelte.
 
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
+  import { hrefFor } from "$lib/i18n/paths";
 </script>
 
 <section class="space-y-3">
@@ -90,66 +91,68 @@
   {/if}
 
   {#if PORTALS_ANNOUNCED}
-    <h3 class="text-lg font-medium text-foreground">Portalen</h3>
+    <h3 class="text-lg font-medium text-foreground">Transfers waar anderen aan kunnen toevoegen</h3>
     <p class="text-muted-foreground">
-      Een portaal is een link waarmee anderen bestanden sturen naar iemand met een account.
+      Met het betaalde abonnement kan een afzender mensen met de link van een transfer er bestanden
+      aan laten toevoegen.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li>
-        <strong>Als je een portaal hebt.</strong> We bewaren dat het bestaat en bij je account hoort,
-        of het aan staat, en wanneer je het voor het laatst opende. Als je ze gebruikt, bewaren we
-        ook de sluitingsdatum, of je een e-mail wilt als er bestanden binnenkomen en wanneer we die
-        het laatst stuurden, en een versleutelde waarde waarmee we kunnen nagaan dat een bezoeker het
-        wachtwoord van het portaal kent, zonder dat wij het wachtwoord kennen. De naam, de taal, je
-        teksten, je logo, de lijst met documenten die je vraagt en welke bestanden je via het portaal
-        terugstuurde, worden alleen versleuteld bewaard, in een vorm die wij niet kunnen lezen.
+        <strong>Als je zo'n transfer hebt.</strong> We bewaren dat hij toegevoegde bestanden
+        aanneemt, een versleutelde waarde waarmee we kunnen nagaan dat een bezoeker de link heeft
+        zonder dat wij de sleutel kennen, of je een e-mail wilt als er bestanden bij komen en wanneer
+        we die het laatst stuurden.
       </li>
       <li>
-        <strong>Als je bestanden terugstuurt via een portaal.</strong> Die worden bewaard als een
-        transfer op je account, zoals elke andere die je verstuurt.
+        <strong>Als je die e-mail aanzet.</strong> We mailen je als er bestanden worden toegevoegd,
+        hooguit eens per tien minuten per transfer. De e-mail noemt de transfer en de bestanden niet.
       </li>
       <li>
-        <strong>Als je e-mails bij binnenkomst aanzet.</strong> We mailen jou, en wie je het portaal
-        mee deelt, als er bestanden binnenkomen. De e-mail noemt het portaal en de bestanden niet.
-      </li>
-      <li>
-        <strong>Als je bestanden stuurt via een portaal.</strong> Je hebt geen account nodig en we
-        vragen niet wie je bent. We bewaren de versleutelde bestanden, hun versleutelde namen, je
-        versleutelde notitie en alles wat de pagina je verder vroeg in te vullen, ook versleuteld,
-        hun grootte en wanneer ze binnenkwamen. Alleen de eigenaar van het portaal, en één persoon
-        met wie die het eventueel deelt, kan ze ontsleutelen.
-      </li>
-      <li>
-        <strong>Als je wordt uitgenodigd voor een portaal.</strong> De eigenaar geeft ons je
-        e-mailadres, zodat we je de uitnodiging kunnen sturen en die aan je account kunnen koppelen.
-        We bewaren het bij de uitnodiging tot die is aangenomen, afgewezen of ingetrokken.
+        <strong>Als je bestanden toevoegt aan een transfer.</strong> Je hebt geen account nodig en we
+        vragen niet wie je bent. We bewaren de versleutelde bestanden, hun versleutelde namen, hun
+        grootte en wanneer ze binnenkwamen. Iedereen met de link van de transfer kan ze ontsleutelen;
+        wij niet.
       </li>
     </ul>
     <p class="text-muted-foreground">
-      Wat mensen via een portaal sturen, kan persoonsgegevens bevatten over henzelf of anderen. Wij
-      kunnen dat niet zien. De eigenaar van het portaal bepaalt wat er gevraagd wordt en wat ermee
-      gebeurt, en is daarvoor verantwoordelijk onder de wetgeving voor gegevensbescherming; wij
-      bewaren het namens hem.
+      Wat mensen toevoegen, kan persoonsgegevens bevatten over henzelf of anderen. Wij kunnen dat
+      niet zien. De eigenaar van de transfer bepaalt wie de link krijgt en wat er gebeurt met wat
+      wordt toegevoegd, en is daarvoor verantwoordelijk onder de wetgeving voor gegevensbescherming;
+      wij bewaren het namens hem.
     </p>
   {/if}
 
   {#if FORMS_ANNOUNCED}
     <h3 class="text-lg font-medium text-foreground">Formulieren</h3>
     <p class="text-muted-foreground">
-      Een formulier is een link waarmee anderen de vragen beantwoorden van iemand met een account.
-      Het wordt bewaard en behandeld als een portaal.
+      Een formulier is een link waarmee anderen de vragen beantwoorden van iemand met een account,
+      en die persoon bestanden sturen.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li>
-        <strong>Als je een formulier hebt.</strong> We bewaren wat we voor een portaal bewaren, en
-        dat het een formulier is. De naam, je vragen en hun opties, je teksten en je logo worden
-        alleen versleuteld bewaard, in een vorm die wij niet kunnen lezen.
+        <strong>Als je een formulier hebt.</strong> We bewaren dat het bestaat en bij je account
+        hoort, of het aan staat, en wanneer je het voor het laatst opende. Als je ze gebruikt,
+        bewaren we ook de sluitingsdatum, of je een e-mail wilt als er reacties binnenkomen en
+        wanneer we die het laatst stuurden, en een versleutelde waarde waarmee we kunnen nagaan dat
+        een bezoeker het wachtwoord van het formulier kent, zonder dat wij het wachtwoord kennen. De
+        naam, de taal, je vragen en hun opties en je teksten worden alleen versleuteld bewaard, in
+        een vorm die wij niet kunnen lezen.
+      </li>
+      <li>
+        <strong>Als je e-mails bij binnenkomst aanzet.</strong> We mailen jou, en wie je het
+        formulier mee deelt, als er reacties binnenkomen. De e-mail noemt het formulier en de
+        antwoorden niet.
       </li>
       <li>
         <strong>Als je een formulier invult.</strong> Je hebt geen account nodig en we vragen niet
         wie je bent. We bewaren je versleutelde antwoorden, de bestanden die je toevoegt met hun
         versleutelde namen, hun grootte en wanneer ze binnenkwamen. Alleen de eigenaar van het
         formulier, en één persoon met wie die het eventueel deelt, kan ze ontsleutelen.
+      </li>
+      <li>
+        <strong>Als je wordt uitgenodigd voor een formulier.</strong> De eigenaar geeft ons je
+        e-mailadres, zodat we je de uitnodiging kunnen sturen en die aan je account kunnen koppelen.
+        We bewaren het bij de uitnodiging tot die is aangenomen, afgewezen of ingetrokken.
       </li>
     </ul>
     <p class="text-muted-foreground">
@@ -232,19 +235,19 @@
     <li><strong>Geüploade bestanden:</strong> Automatisch verwijderd als de link verloopt, op het moment dat je bij het versturen kiest: tot 3 dagen zonder account, 7 dagen met een gratis account, en tot 30 of 90 dagen bij de betaalde abonnementen</li>
     {#if PORTALS_ANNOUNCED}
       <li>
-        <strong>Bestanden die via een portaal zijn gestuurd:</strong> Automatisch verwijderd 30 dagen
-        na binnenkomst, of 90 dagen bij het grotere abonnement. De eigenaar van het portaal kan ze
-        eerder verwijderen. Een portaal of het account van de eigenaar verwijderen, verwijdert ze ook.
+        <strong>Bestanden die aan een transfer zijn toegevoegd:</strong> Verwijderd wanneer de
+        transfer wordt verwijderd: als de link verloopt, of eerder als de eigenaar hem verwijdert of
+        het bestand weghaalt. Het account van de eigenaar verwijderen, verwijdert ze ook.
       </li>
       <li>
-        <strong>Uitnodigingen voor een portaal:</strong> Verwijderd als ze zijn aangenomen,
+        <strong>Uitnodigingen voor een formulier:</strong> Verwijderd als ze zijn aangenomen,
         afgewezen of ingetrokken.
       </li>
     {/if}
     {#if FORMS_ANNOUNCED}
       <li>
-        <strong>Reacties op een formulier:</strong> Automatisch verwijderd 30 dagen na binnenkomst,
-        of 90 dagen bij het grotere abonnement. De eigenaar van het formulier kan ze eerder
+        <strong>Reacties op een formulier:</strong> Automatisch verwijderd 90 dagen na
+        binnenkomst. De eigenaar van het formulier kan ze eerder
         verwijderen. Een formulier of het account van de eigenaar verwijderen, verwijdert ze ook.
       </li>
     {/if}
@@ -330,7 +333,7 @@
     </li>
     <li>
       <strong>Scaleway Transactional Email (Frankrijk):</strong> Verstuurt eenmalige inloglinks en
-      meldingen over je account{#if PORTALS_ANNOUNCED}, waaronder uitnodigingen voor een portaal{/if}.
+      meldingen over je account{#if PORTALS_ANNOUNCED}, waaronder uitnodigingen voor een formulier{/if}.
       Ontvangt je e-mailadres en de inhoud van het bericht. Alleen transactionele e-mail, nooit
       marketing.
     </li>
@@ -346,7 +349,11 @@
       jurisdictie, zodat objecten in Europese datacenters blijven), plus CDN en bescherming tegen
       DDoS-aanvallen voor de site. R2 bevat alleen versleutelde gegevens. Omdat Cloudflare de
       TLS-verbinding aan zijn rand afhandelt, kan het gegevens over aanvragen en je sessiecookie
-      zien, maar nooit je sleutel, die in het fragment van de link blijft en nooit wordt verstuurd.
+      zien. Je sleutel blijft in het fragment van de link en wordt niet verstuurd, dus Cloudflare
+      ontvangt hem niet. Net als wij levert het de pagina's af die je browser uitvoert, en wie een
+      pagina aflevert, kan hem wijzigen; in het
+      <a href={hrefFor("/security", "nl") + "#trust"} class="text-primary underline underline-offset-2">beveiligingsoverzicht</a>
+      staat wat dat beperkt.
     </li>
   </ul>
   <p class="text-muted-foreground">
@@ -369,7 +376,15 @@
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">9. Contact</h2>
+  <h2 class="text-xl font-semibold text-foreground">9. Wie Tessil maakt, en contact</h2>
+  <p class="text-muted-foreground">
+    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland. Het is een
+    nevenproject, geen geregistreerd bedrijf, en het krijgt volle aandacht en zorg: het doel is een
+    dienst die zo veilig is als hij te maken valt, en die duidelijk zegt waar zijn grenzen liggen.
+    Jimmy Verburgt is de verwerkingsverantwoordelijke voor de persoonsgegevens die in dit beleid
+    worden beschreven. Komt er een bedrijf voor Tessil, dan komen de naam en het
+    registratienummer hier te staan.
+  </p>
   <p class="text-muted-foreground">
     Vragen over dit beleid of over hoe we met gegevens omgaan:
   </p>

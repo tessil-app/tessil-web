@@ -1,0 +1,63 @@
+/* Design language v3. Used only by components in this folder for now.
+   Rules: docs/design/design-language-v3.md */
+
+:root {
+  --t-paper: #f4f4f0;
+  --t-panel: #ffffff;
+  --t-ink: #131416;
+  --t-ink-2: #5c6166;
+  --t-ink-3: #9a9ea2;
+  --t-hair: rgba(19, 20, 22, 0.08);
+  --t-hair-2: rgba(19, 20, 22, 0.15);
+  --t-sink: rgba(19, 20, 22, 0.05);
+  --t-blue: #1b4dff;
+  --t-on-blue: #ffffff;
+  --t-red: #c4342d;
+  --t-red-fill: #d23a32;
+  --t-green: #17925a;
+  --t-amber: #b06a00;
+  --t-strong: #1b1c1f;
+  --t-on-strong: #ffffff;
+  --t-shadow: 0 1px 2px rgba(19, 20, 22, 0.05), 0 10px 28px -14px rgba(19, 20, 22, 0.18);
+  --t-veil: rgba(10, 11, 13, 0.4);
+  --t-move: cubic-bezier(0.3, 0.7, 0, 1);
+  --t-appear: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-g-fill: #ffffff;
+  --t-g-line: #131416;
+  --t-g-eye: #131416;
+  --t-g-crease: #131416;
+  --t-g-fold: #1b4dff;
+}
+
+.dark {
+  --t-paper: #0d0e10;
+  --t-panel: #17191c;
+  --t-ink: #f1f2f3;
+  --t-ink-2: #a3a8ad;
+  --t-ink-3: #6d7277;
+  --t-hair: rgba(255, 255, 255, 0.09);
+  --t-hair-2: rgba(255, 255, 255, 0.17);
+  --t-sink: rgba(255, 255, 255, 0.06);
+  --t-red: #ff8079;
+  --t-red-fill: #e2564e;
+  --t-green: #4cc38a;
+  --t-amber: #e3a23c;
+  --t-strong: #f1f2f3;
+  --t-on-strong: #131416;
+  --t-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 32px -16px rgba(0, 0, 0, 0.7);
+  --t-g-fill: #f4f4f0;
+  --t-g-line: #f4f4f0;
+  --t-g-eye: #131416;
+  --t-g-crease: #17191c;
+}
+
+/* Changed words rise a little as they appear. */
+@keyframes t-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+.t-in {
+  animation: t-in 0.18s var(--t-appear);
+}

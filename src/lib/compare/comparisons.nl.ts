@@ -77,7 +77,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik met Tessil grote bestanden versturen zoals met WeTransfer?",
-        a: "Tot 1 GB per transfer gratis en 5 GB per bestand op betaalde abonnementen. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
+        a: "Tot 1 GB per transfer gratis en 5 GB per bestand bij Pro. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
       },
       {
         q: "Heb ik een account nodig om Tessil te gebruiken?",
@@ -123,7 +123,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Wat kost Boomerang in vergelijking met Tessil?",
-        a: "Boomerang heeft een gratis versie en een betaald abonnement van ongeveer € 6,99 per maand voor meer opslag en grotere bestanden. Versturen met Tessil is gratis, met of zonder account; betaalde abonnementen voegen portalen en formulieren toe om te ontvangen. Kijk op de site van Boomerang voor de actuele prijzen.",
+        a: "Boomerang heeft een gratis versie en een betaald abonnement van ongeveer € 6,99 per maand voor meer opslag en grotere bestanden. Versturen met Tessil is gratis, met of zonder account; het betaalde abonnement voegt formulieren toe om te ontvangen en veel meer ruimte. Kijk op de site van Boomerang voor de actuele prijzen.",
       },
       {
         q: "Is Tessil ook in Nederland gemaakt?",
@@ -217,7 +217,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Is Tessil echt gratis?",
-        a: "Versturen is gratis en blijft dat, met of zonder account. Betaalde abonnementen voegen portalen en formulieren toe om te ontvangen. Er zijn geen advertenties en geen trackers van derden.",
+        a: "Versturen is gratis en blijft dat, met of zonder account. Het betaalde abonnement voegt formulieren toe om te ontvangen en veel meer ruimte. Er zijn geen advertenties en geen trackers van derden.",
       },
       {
         q: "Kan ik de versleuteling van Tessil controleren?",
@@ -308,7 +308,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik 50 GB versturen met Tessil?",
-        a: "Nee. Gratis transfers bij Tessil gaan tot 1 GB, betaalde abonnementen tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
+        a: "Nee. Gratis transfers bij Tessil gaan tot 1 GB, Pro tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
       },
       {
         q: "Is Zwitserland of de EU beter voor privacy?",
@@ -352,7 +352,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Heeft Tessil een limiet op de bestandsgrootte?",
-        a: "Ja: 1 GB per transfer op het gratis abonnement en 5 GB per bestand op betaalde abonnementen. Dat is de eerlijke prijs van alles in de browser versleutelen.",
+        a: "Ja: 1 GB per transfer op het gratis abonnement en 5 GB per bestand bij Pro. Dat is de eerlijke prijs van alles in de browser versleutelen.",
       },
       {
         q: "Waar worden bestanden bewaard?",

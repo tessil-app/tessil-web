@@ -58,7 +58,7 @@ const en = {
       title: "Gone when it should be",
       body: "Transfers expire in hours or days, and the files are deleted with them.",
       bodyPortals:
-        "Transfers expire in hours or days. What arrives in a portal is deleted after 30 days, or 90 on Max.",
+        "Transfers expire in hours or days. What arrives in a form is deleted after 90 days.",
     },
     check: {
       title: "Check it yourself",
@@ -73,7 +73,7 @@ const en = {
     points: [
       "A checklist that shows what is still missing",
       "Works on a phone, no account for the sender",
-      "Deleted automatically after 30 days, or 90 on Max",
+      "Deleted automatically after 90 days",
     ],
     open: "Open your portals",
     plans: "See the plans",
@@ -137,7 +137,7 @@ const en = {
     p4Before: "New to encrypted transfer? See how Tessil compares to",
     p4Link: "WeTransfer, Proton Drive, and other tools",
     p5Paid:
-      "Built and run by one person. Sending is free; the paid plans, for receiving, are what keeps it running.",
+      "Built and run by one person. Sending is free; Pro, for receiving, is what keeps it running.",
     p5Free:
       "Built and run by one person, and free to use.",
   },
@@ -158,7 +158,7 @@ const en = {
       "Large files are supported through multi-part uploads, so big transfers stay reliable even on slower connections. Signed-in transfers allow larger sizes than anonymous ones.",
     freeQ: "Is Tessil free?",
     freeA: (withForms: boolean) =>
-      `Sending is free, with or without an account, and stays that way. Paid plans add ways to receive: ${withForms ? "portals for files and forms for answers" : "portals, links where people send files to you"}. No ads and no selling of data on any plan, and the code is open under the AGPL-3.0 licence.`,
+      `Sending is free, with or without an account, and stays that way. The paid plan adds ${withForms ? "forms for receiving answers and files, and far more room" : "far more room"}. No ads and no selling of data on any plan, and the code is open under the AGPL-3.0 licence.`,
     freeLink: "See the plans",
     freeAFree:
       "Yes, completely free, with no ads and no selling of data. Tessil is open source under the AGPL-3.0 licence, so anyone can audit exactly how it handles encryption.",
@@ -236,7 +236,7 @@ const nl: typeof en = {
       title: "Weg wanneer het moet",
       body: "Transfers verlopen na uren of dagen, en de bestanden worden dan verwijderd.",
       bodyPortals:
-        "Transfers verlopen na uren of dagen. Wat in een portaal binnenkomt wordt na 30 dagen verwijderd, of na 90 bij Max.",
+        "Transfers verlopen na uren of dagen. Wat in een formulier binnenkomt wordt na 90 dagen verwijderd.",
     },
     check: {
       title: "Controleer het zelf",
@@ -251,7 +251,7 @@ const nl: typeof en = {
     points: [
       "Een checklist die laat zien wat nog ontbreekt",
       "Werkt op een telefoon, geen account nodig voor de afzender",
-      "Automatisch verwijderd na 30 dagen, of na 90 bij Max",
+      "Automatisch verwijderd na 90 dagen",
     ],
     open: "Open je portalen",
     plans: "Bekijk de abonnementen",
@@ -315,7 +315,7 @@ const nl: typeof en = {
     p4Before: "Nieuw met versleuteld versturen? Bekijk hoe Tessil zich verhoudt tot",
     p4Link: "WeTransfer, Proton Drive en andere diensten",
     p5Paid:
-      "Gebouwd en onderhouden door één persoon. Versturen is gratis; de betaalde abonnementen, om te ontvangen, houden het draaiende.",
+      "Gebouwd en onderhouden door één persoon. Versturen is gratis; Pro, om te ontvangen, houdt het draaiende.",
     p5Free:
       "Gebouwd en onderhouden door één persoon, en gratis te gebruiken.",
   },
@@ -336,7 +336,7 @@ const nl: typeof en = {
       "Grote bestanden worden in delen geüpload, zodat grote transfers ook op een tragere verbinding goed aankomen. Met een account mogen transfers groter zijn dan zonder.",
     freeQ: "Is Tessil gratis?",
     freeA: (withForms: boolean) =>
-      `Versturen is gratis, met of zonder account, en blijft dat. Betaalde abonnementen voegen manieren toe om te ontvangen: ${withForms ? "portalen voor bestanden en formulieren voor antwoorden" : "portalen, links waarmee mensen jou bestanden sturen"}. Geen advertenties en geen verkoop van gegevens, bij geen enkel abonnement, en de code is open onder de AGPL-3.0-licentie.`,
+      `Versturen is gratis, met of zonder account, en blijft dat. Het betaalde abonnement voegt ${withForms ? "formulieren toe om antwoorden en bestanden te ontvangen, en veel meer ruimte" : "veel meer ruimte toe"}. Geen advertenties en geen verkoop van gegevens, bij geen enkel abonnement, en de code is open onder de AGPL-3.0-licentie.`,
     freeLink: "Bekijk de abonnementen",
     freeAFree:
       "Ja, helemaal gratis, zonder advertenties en zonder verkoop van gegevens. Tessil is open source onder de AGPL-3.0-licentie, dus iedereen kan precies nagaan hoe de versleuteling werkt.",

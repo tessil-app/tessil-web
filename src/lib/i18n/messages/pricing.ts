@@ -1,47 +1,74 @@
-// The pricing page's text, and the plan table's. See README.md in this folder.
+// The pricing page's text. The plan names, features and table rows live in
+// $lib/config/plans. See README.md in this folder.
 
 import type { Locale } from "../locale";
 
 const en = {
-  title: "Pricing: free encrypted sending, plans from €9 - Tessil",
+  title: "Pricing: free encrypted sending, Pro for €4.99 - Tessil",
   description:
-    "Sending files is free and encrypted. A plan adds portals: links where people send files that only you can open. You never pay for privacy.",
-  heading1: "Pay for more.",
-  heading2: "Never for privacy.",
-  introForms:
-    "Sending files is free, encrypted, and stays that way. A plan adds portals and forms: links where other people send files and answers that only you can open.",
-  intro:
-    "Sending files is free, encrypted, and stays that way. A plan adds portals: links where other people send files that only you can open.",
-  period: "Billing period",
+    "Sending files is free and encrypted, with or without an account. Pro adds forms for receiving and far more room. You never pay for privacy.",
+  heading: "Free to send.",
+  headingRest: "Pro to receive.",
+  intro: "Start without an account. Make one for more room. Go Pro when people need to send things to you.",
+  period: "Pay",
   monthly: "Monthly",
   yearly: "Yearly",
-  yearlyFree: "2 months free yearly",
-  notYet: "This plan can't be bought yet. It will be soon.",
-  checkoutFailed: "Couldn't start the checkout. Try again in a moment.",
-  portalFailed: "Couldn't open your plan settings. Try again in a moment.",
-  keptForm:
-    "Your form is kept in this browser. Once you are on a plan, open Forms and choose New form: it will be waiting there.",
-  withoutAccount: "Without an account you can still send up to 500 MB. Prices include tax where it applies.",
-  compareAll: "Compare everything",
-  everyLimit: "Every limit, side by side",
-  everyLimitBody:
-    "The exact numbers behind each plan. Without an account the limits are 500 MB per transfer, 500 MB a month, 5 transfers a day and links that last up to 3 days.",
-  neverCosts: "What never costs anything",
-  free: [
-    { title: "End-to-end encryption", body: "Every file and its name, on every plan, with or without an account." },
-    { title: "Password protection", body: "A second lock on a link, for when the link alone is not enough." },
-    { title: "Passkeys and the vault", body: "Sign in without email, and keep the names of what you sent readable only to you." },
-    { title: "Automatic expiry", body: "Everything is deleted when its time is up. Nothing piles up." },
+  twoFree: "2 months free",
+  perMonth: "a month",
+  noteYearly: (year: string, full: string) => `Pro for €${year} a year instead of €${full}.`,
+  noteMonthly: (year: string) => `Yearly is €${year}, two months free.`,
+  billedYearly: (year: string) => `Billed €${year} a year`,
+  youSave: (saved: string) => `You save €${saved}`,
+  billedMonthly: "Billed monthly. Pay yearly and get 2 months free.",
+  tax: "Prices include tax where it applies.",
+
+  sendFiles: "Send files",
+  createAccount: "Create a free account",
+  openTransfers: "Open your transfers",
+  getPro: "Get Pro",
+  getProYear: "Get Pro for a year",
+  wait: "One moment…",
+  yours: "Your plan",
+  manage: "Manage your plan",
+  granted: "Given to your account. Nothing is billed.",
+  more: "Need more than Pro holds?",
+  talk: "Talk to us.",
+
+  notYet: "Pro can't be bought yet. It will be soon.",
+  checkoutFailed: "Couldn't start the checkout.",
+  portalFailed: "Couldn't open your plan settings.",
+  tryAgain: "Try again in a moment.",
+  keptFormTitle: "Your form is kept in this browser.",
+  keptForm: "Once you are on Pro, open Receive and choose New form: it will be waiting there.",
+
+  scale: "The difference,",
+  scaleRest: "drawn to scale.",
+  detail: "Every detail,",
+  detailRest: "side by side.",
+  same: "The same",
+  sameRest: "for everyone.",
+  sameItems: [
+    { title: "Locked in your browser", body: "Files, names, notes and answers are locked before they leave your device." },
+    { title: "We cannot open them", body: "The key stays in the link or with you. It never reaches our servers." },
+    { title: "Open source, no trackers", body: "The code is public under AGPL-3.0, and there are no ads or analytics companies." },
   ],
-  aboutPaying: "About paying",
+  questions: "Questions",
+  questionsRest: "people ask.",
+
+  table: {
+    caption: "What each way of using Tessil includes",
+    yes: "Yes",
+    no: "No",
+  },
+
   account: {
-    q: "Do I need an account, and what does it store?",
-    a: "Not to send: without an account a link lasts up to 3 days. An account, free or paid, stores your email address, when you signed in, and the size and dates of what you send. Never your files, their names or the key that opens them.",
+    q: "What is the difference between no account and a free account?",
+    a: "Without an account you can send up to 500 MB and the link lasts up to 3 days. A free account only asks for your email. It doubles the size, lets links last a week, and keeps a list of what you sent so you can copy a link again or delete a transfer. It stores your email address, when you signed in, and the size and dates of what you send. Never your files, their names or the key that opens them.",
     link: "Everything an account stores",
   },
   cancel: {
-    q: "How do I cancel?",
-    a: "From your account settings, at any time, in under a minute. The plan runs until the end of the period you paid for and does not renew. Nobody asks you why.",
+    q: "Can I stop Pro at any time?",
+    a: "Yes, from your account settings, in under a minute. You keep Pro until the end of the period you paid for and it does not renew. Nobody asks you why.",
   },
   refund: {
     q: "Can I get my money back?",
@@ -49,74 +76,91 @@ const en = {
       `Within 14 days of your first payment, yes, in full: write to ${email}. After that a period that has started is not refunded, except where the law gives you that right.`,
   },
   ends: {
-    q: "What happens to my portals when a plan ends?",
-    qForms: "What happens to my portals and forms when a plan ends?",
-    a: "They stop accepting files. What they already hold stays available to you until it expires. Sending works as before.",
-    aForms:
-      "They stop accepting files and answers. What they already hold stays available to you until it expires. Sending works as before.",
+    q: "What happens to my forms when Pro ends?",
+    a: "They stop accepting answers, and your transfers stop accepting added files. What they already hold stays available to you until it expires. Sending works as before, with the free limits.",
   },
   payee: {
     q: "Who am I paying?",
     a: "Polar, our payment provider, is the seller on your invoice and handles tax. We never see your card details.",
   },
   senders: {
-    q: "Do the people who send me files need a plan?",
-    qForms: "Do the people who send me files or answers need a plan?",
-    a: "No. They need no account at all. Someone you share a portal with needs an account, and a free one is enough.",
-    aForms:
-      "No. They need no account at all. Someone you share a portal or form with needs an account, and a free one is enough.",
+    q: "Do the people I send to need an account?",
+    a: "No. Anyone with the link can download, fill in a form or add files, without signing up. Someone you share a form with needs an account, and a free one is enough.",
+  },
+  expiry: {
+    q: "What happens to my files when a link runs out?",
+    a: "They are deleted from our storage. We keep no copy, and because we never had the key we could not have read them anyway.",
   },
   fullWording: "The full wording is in the",
   terms: "terms",
-
-  table: {
-    caption: "What each plan includes",
-    yourPlan: "Your plan",
-    included: (plan: string) => `Included in ${plan}`,
-    notIn: (plan: string) => `Not in ${plan}`,
-  },
 };
 
 const nl: typeof en = {
-  title: "Prijzen: gratis versleuteld versturen, vanaf €9 - Tessil",
+  title: "Prijzen: gratis versleuteld versturen, Pro voor €4,99 - Tessil",
   description:
-    "Bestanden versturen is gratis en versleuteld. Een abonnement voegt portalen en formulieren toe om bestanden en antwoorden te ontvangen. Voor privacy betaal je nooit.",
-  heading1: "Betaal voor meer.",
-  heading2: "Nooit voor privacy.",
-  introForms:
-    "Bestanden versturen is gratis, versleuteld, en blijft dat. Een abonnement voegt portalen en formulieren toe: links waarmee anderen jou bestanden en antwoorden sturen die alleen jij kunt openen.",
-  intro:
-    "Bestanden versturen is gratis, versleuteld, en blijft dat. Een abonnement voegt portalen toe: links waarmee anderen jou bestanden sturen die alleen jij kunt openen.",
-  period: "Betaalperiode",
+    "Bestanden versturen is gratis en versleuteld, met of zonder account. Pro voegt formulieren toe om te ontvangen en veel meer ruimte. Voor privacy betaal je nooit.",
+  heading: "Gratis versturen.",
+  headingRest: "Pro om te ontvangen.",
+  intro: "Begin zonder account. Maak er een voor meer ruimte. Kies Pro als mensen jou dingen moeten sturen.",
+  period: "Betaal",
   monthly: "Maandelijks",
   yearly: "Jaarlijks",
-  yearlyFree: "2 maanden gratis per jaar",
-  notYet: "Dit abonnement is nog niet te koop. Dat komt binnenkort.",
-  checkoutFailed: "De betaling kon niet starten. Probeer het zo nog eens.",
-  portalFailed: "Je abonnementsinstellingen konden niet worden geopend. Probeer het zo nog eens.",
-  keptForm:
-    "Je formulier wordt in deze browser bewaard. Zodra je een abonnement hebt, open je Formulieren en kies je Nieuw formulier: het staat daar klaar.",
-  withoutAccount: "Zonder account kun je nog steeds tot 500 MB versturen. Prijzen zijn inclusief btw waar die geldt.",
-  compareAll: "Vergelijk alles",
-  everyLimit: "Elke grens, naast elkaar",
-  everyLimitBody:
-    "De precieze aantallen achter elk abonnement. Zonder account zijn de grenzen 500 MB per transfer, 500 MB per maand, 5 transfers per dag en links die tot 3 dagen geldig blijven.",
-  neverCosts: "Wat nooit iets kost",
-  free: [
-    { title: "End-to-end versleuteling", body: "Elk bestand en de naam ervan, bij elk abonnement, met of zonder account." },
-    { title: "Wachtwoordbeveiliging", body: "Een tweede slot op een link, voor als de link alleen niet genoeg is." },
-    { title: "Passkeys en de kluis", body: "Log in zonder e-mail, en houd de namen van wat je verstuurde alleen voor jou leesbaar." },
-    { title: "Automatisch verlopen", body: "Alles wordt verwijderd als de tijd om is. Er stapelt zich niets op." },
+  twoFree: "2 maanden gratis",
+  perMonth: "per maand",
+  noteYearly: (year: string, full: string) => `Pro voor €${year} per jaar in plaats van €${full}.`,
+  noteMonthly: (year: string) => `Jaarlijks is €${year}, twee maanden gratis.`,
+  billedYearly: (year: string) => `€${year} per jaar gefactureerd`,
+  youSave: (saved: string) => `Je bespaart €${saved}`,
+  billedMonthly: "Per maand gefactureerd. Betaal per jaar en krijg 2 maanden gratis.",
+  tax: "Prijzen zijn inclusief btw waar die geldt.",
+
+  sendFiles: "Verstuur bestanden",
+  createAccount: "Maak een gratis account",
+  openTransfers: "Open je transfers",
+  getPro: "Kies Pro",
+  getProYear: "Kies Pro voor een jaar",
+  wait: "Een moment…",
+  yours: "Jouw abonnement",
+  manage: "Beheer je abonnement",
+  granted: "Aan je account gegeven. Er wordt niets in rekening gebracht.",
+  more: "Meer nodig dan Pro biedt?",
+  talk: "Neem contact op.",
+
+  notYet: "Pro is nog niet te koop. Dat komt binnenkort.",
+  checkoutFailed: "De betaling kon niet starten.",
+  portalFailed: "Je abonnementsinstellingen konden niet worden geopend.",
+  tryAgain: "Probeer het zo nog eens.",
+  keptFormTitle: "Je formulier wordt in deze browser bewaard.",
+  keptForm: "Zodra je Pro hebt, open je Ontvangen en kies je Nieuw formulier: het staat daar klaar.",
+
+  scale: "Het verschil,",
+  scaleRest: "op schaal getekend.",
+  detail: "Elk detail,",
+  detailRest: "naast elkaar.",
+  same: "Hetzelfde",
+  sameRest: "voor iedereen.",
+  sameItems: [
+    { title: "Op slot in je browser", body: "Bestanden, namen, notities en antwoorden gaan op slot voordat ze je apparaat verlaten." },
+    { title: "Wij kunnen ze niet openen", body: "De sleutel blijft in de link of bij jou. Hij bereikt onze servers nooit." },
+    { title: "Open source, geen trackers", body: "De code is openbaar onder AGPL-3.0, en er zijn geen advertenties of analysebedrijven." },
   ],
-  aboutPaying: "Over betalen",
+  questions: "Vragen",
+  questionsRest: "die mensen stellen.",
+
+  table: {
+    caption: "Wat elke manier om Tessil te gebruiken bevat",
+    yes: "Ja",
+    no: "Nee",
+  },
+
   account: {
-    q: "Heb ik een account nodig, en wat bewaart het?",
-    a: "Niet om te versturen: zonder account blijft een link tot 3 dagen geldig. Een account, gratis of betaald, bewaart je e-mailadres, wanneer je inlogde, en de grootte en data van wat je verstuurt. Nooit je bestanden, hun namen of de sleutel die ze opent.",
+    q: "Wat is het verschil tussen geen account en een gratis account?",
+    a: "Zonder account kun je tot 500 MB versturen en blijft de link tot 3 dagen geldig. Een gratis account vraagt alleen je e-mailadres. Het verdubbelt de grootte, laat links een week geldig blijven, en houdt een lijst bij van wat je verstuurde, zodat je een link opnieuw kunt kopiëren of een transfer kunt verwijderen. Het bewaart je e-mailadres, wanneer je inlogde, en de grootte en data van wat je verstuurt. Nooit je bestanden, hun namen of de sleutel die ze opent.",
     link: "Alles wat een account bewaart",
   },
   cancel: {
-    q: "Hoe zeg ik op?",
-    a: "Vanuit je accountinstellingen, op elk moment, in minder dan een minuut. Het abonnement loopt tot het eind van de periode die je betaalde en wordt niet verlengd. Niemand vraagt waarom.",
+    q: "Kan ik Pro op elk moment stoppen?",
+    a: "Ja, vanuit je accountinstellingen, in minder dan een minuut. Je houdt Pro tot het eind van de periode die je betaalde en het wordt niet verlengd. Niemand vraagt waarom.",
   },
   refund: {
     q: "Kan ik mijn geld terugkrijgen?",
@@ -124,32 +168,23 @@ const nl: typeof en = {
       `Binnen 14 dagen na je eerste betaling, ja, volledig: mail naar ${email}. Daarna wordt een begonnen periode niet terugbetaald, behalve waar de wet je dat recht geeft.`,
   },
   ends: {
-    q: "Wat gebeurt er met mijn portalen als een abonnement afloopt?",
-    qForms: "Wat gebeurt er met mijn portalen en formulieren als een abonnement afloopt?",
-    a: "Ze nemen geen bestanden meer aan. Wat er al in staat blijft voor jou beschikbaar tot het verloopt. Versturen werkt zoals altijd.",
-    aForms:
-      "Ze nemen geen bestanden en antwoorden meer aan. Wat er al in staat blijft voor jou beschikbaar tot het verloopt. Versturen werkt zoals altijd.",
+    q: "Wat gebeurt er met mijn formulieren als Pro afloopt?",
+    a: "Ze nemen geen antwoorden meer aan, en je transfers nemen geen toegevoegde bestanden meer aan. Wat er al in staat blijft voor jou beschikbaar tot het verloopt. Versturen werkt zoals altijd, met de gratis grenzen.",
   },
   payee: {
     q: "Aan wie betaal ik?",
     a: "Polar, onze betaalprovider, is de verkoper op je factuur en regelt de btw. Wij zien je kaartgegevens nooit.",
   },
   senders: {
-    q: "Hebben de mensen die mij bestanden sturen een abonnement nodig?",
-    qForms: "Hebben de mensen die mij bestanden of antwoorden sturen een abonnement nodig?",
-    a: "Nee. Ze hebben helemaal geen account nodig. Iemand met wie je een portaal deelt heeft een account nodig, en een gratis account is genoeg.",
-    aForms:
-      "Nee. Ze hebben helemaal geen account nodig. Iemand met wie je een portaal of formulier deelt heeft een account nodig, en een gratis account is genoeg.",
+    q: "Hebben de mensen naar wie ik stuur een account nodig?",
+    a: "Nee. Iedereen met de link kan downloaden, een formulier invullen of bestanden toevoegen, zonder zich aan te melden. Iemand met wie je een formulier deelt heeft een account nodig, en een gratis account is genoeg.",
+  },
+  expiry: {
+    q: "Wat gebeurt er met mijn bestanden als een link verloopt?",
+    a: "Ze worden uit onze opslag verwijderd. We bewaren geen kopie, en omdat we de sleutel nooit hadden, hadden we ze toch niet kunnen lezen.",
   },
   fullWording: "De volledige tekst staat in de",
   terms: "voorwaarden",
-
-  table: {
-    caption: "Wat elk abonnement bevat",
-    yourPlan: "Jouw abonnement",
-    included: (plan: string) => `Inbegrepen bij ${plan}`,
-    notIn: (plan: string) => `Niet bij ${plan}`,
-  },
 };
 
 export const pricingMessages: Record<Locale, typeof en> = { en, nl };

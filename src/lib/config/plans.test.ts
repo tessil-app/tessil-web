@@ -1,15 +1,30 @@
 import { describe, expect, it } from "bun:test";
-import { comparisonGroups, untranslatedComparison, valueNl } from "./plans";
+import { comparisonGroups, METERS, planOf, untranslated, valueNl } from "./plans";
 
-describe("the plan comparison in Dutch", () => {
-  it("covers the groups behind launch flags too", () => {
-    const titles = comparisonGroups({ forms: true, accessKeys: true }).map((g) => g.title);
-    expect(titles).toContain("Asking through forms");
+describe("the plans", () => {
+  it("puts both paid tiers in the Pro column", () => {
+    expect(planOf("pro")).toBe("pro");
+    expect(planOf("max")).toBe("pro");
+    expect(planOf("free")).toBe("free");
+    expect(planOf(null)).toBe("none");
+  });
+
+  it("draws every bar as a share of Pro", () => {
+    for (const m of METERS) {
+      expect(m.rows.pro.share).toBe(1);
+      expect(m.rows.none.share).toBeLessThan(m.rows.free.share);
+    }
+  });
+});
+
+describe("the plan texts in Dutch", () => {
+  it("covers the group behind a launch flag too", () => {
+    const titles = comparisonGroups({ accessKeys: true }).map((g) => g.title);
     expect(titles).toContain("From a terminal or an AI assistant");
   });
 
-  it("has Dutch for every title, label and note", () => {
-    expect(untranslatedComparison()).toEqual([]);
+  it("has Dutch for every name, feature, title, label and note", () => {
+    expect(untranslated()).toEqual([]);
   });
 
   it("keeps the numbers and puts days in Dutch", () => {

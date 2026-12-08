@@ -13,17 +13,17 @@
   let { tone = "muted", children, class: className }: Props = $props();
 
   const toneClasses: Record<Tone, string> = {
-    muted: "bg-muted text-muted-foreground",
-    info: "bg-info/15 text-info-foreground",
-    success: "bg-success/15 text-success-foreground",
-    warning: "bg-warning/15 text-warning-foreground",
-    destructive: "bg-destructive/15 text-destructive-foreground",
+    muted: "before:bg-muted-foreground/60",
+    info: "before:bg-primary",
+    success: "before:bg-success",
+    warning: "before:bg-warning",
+    destructive: "before:bg-destructive",
   };
 </script>
 
 <span
   class={cn(
-    "inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full",
+    "inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground before:size-1.5 before:shrink-0 before:rounded-[1.5px] before:content-['']",
     toneClasses[tone],
     className
   )}

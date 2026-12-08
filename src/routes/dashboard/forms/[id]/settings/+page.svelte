@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   // Change a form's name, questions and switches. Owner only. The link stays
   // the same: only the encrypted bundle behind it is replaced. Responses
   // already in keep the wording they were answered with.
@@ -37,18 +38,18 @@
   let phase = $state<Phase>("loading");
   let form = $state<OpenedMemberPortal | null>(null);
   // From the account as loaded; the editor reads this once, when it opens.
-  let canBrand = $state(auth.user?.tier === "max");
+  let canBrand = $state(isPaid(auth.user?.tier));
   let limit = $state(questionLimit(auth.user?.tier));
   let hasLoaded = $state(false);
 
   async function load() {
     if (!auth.user) return;
-    canBrand = auth.user.tier === "max";
+    canBrand = isPaid(auth.user.tier);
     limit = questionLimit(auth.user.tier);
     void api
       .getMyUsage()
       .then((u) => {
-        canBrand = u.tier === "max";
+        canBrand = isPaid(u.tier);
         limit = questionLimit(u.tier);
       })
       .catch(() => {});

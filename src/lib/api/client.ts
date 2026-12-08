@@ -54,6 +54,9 @@ export interface FileInfo {
   fileIv: string;
   size: number;
   mimeType: string | null;
+  /** Someone with the link added this file, and when. */
+  added?: boolean;
+  addedAt?: string;
 }
 
 export interface TransferMetadata {
@@ -62,6 +65,8 @@ export interface TransferMetadata {
   passwordRequired: boolean;
   /** Salt for deriving the password verifier; null on older transfers. */
   passwordSalt?: string | null;
+  /** People with the link may add files. Absent from an older server. */
+  canAdd?: boolean;
   fileCount?: number;
   files?: FileInfo[];
   /** Issued by /transfer/:id/verify; presented as X-Transfer-Token on later /file calls. */
@@ -200,6 +205,12 @@ export interface OwnedTransferSummary {
   encryptedTitleIv: string | null;
   /** The access key that sent it, if one did. Absent from an older server. */
   deviceId?: string | null;
+  /** People with the link may add files. Absent from an older server. */
+  canAdd?: boolean;
+  /** Files others have added so far. */
+  addedCount?: number;
+  /** The owner is emailed when files are added. */
+  notifyOnAdd?: boolean;
 }
 
 /** An access key: a program that may act for the account. */
@@ -234,6 +245,10 @@ export interface OwnedTransferFileMetadata {
   encryptedNameIv: string;
   size: number;
   mimeType: string | null;
+  /** Absent from an older server. */
+  fileIv?: string;
+  /** Set on a file someone with the link added: when it arrived. */
+  addedAt?: string;
 }
 
 export interface RequestMagicLinkResponse {
@@ -447,6 +462,8 @@ export class ApiClient {
     protection?: { verifier: string; salt: string },
     maxDownloads?: number | null,
     encryptedTitle?: { encryptedTitle: string; encryptedTitleIv: string } | null,
+    /** Lets people with the link add files. Needs a plan that includes it. */
+    addToken?: string | null,
   ): Promise<CreateTransferResponse> {
     const body: {
       expiresInHours: number;
@@ -455,9 +472,11 @@ export class ApiClient {
       maxDownloads?: number;
       encryptedTitle?: string;
       encryptedTitleIv?: string;
+      addToken?: string;
     } = {
       expiresInHours,
     };
+    if (addToken) body.addToken = addToken;
     if (protection) {
       body.password = protection.verifier;
       body.passwordSalt = protection.salt;
@@ -534,6 +553,80 @@ export class ApiClient {
       method: "POST",
       body: JSON.stringify({ transferId }),
     });
+  }
+
+  /** Starts adding files to someone else's transfer; they then upload as usual. */
+  async startAddition(
+    transferId: string,
+    addToken: string,
+    accessToken?: string,
+  ): Promise<{ transferId: string; expiresAt: string; maxFileSize: number; maxTotalSize: number }> {
+    const headers: Record<string, string> = {};
+    if (accessToken) headers["X-Transfer-Token"] = accessToken;
+    return this.request(`/api/transfers/${encodeURIComponent(transferId)}/additions`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ addToken }),
+    });
+  }
+
+  /** Starts adding files to a transfer of one's own. Any account may. */
+  async startOwnAddition(
+    transferId: string,
+  ): Promise<{ transferId: string; expiresAt: string; maxFileSize: number; maxTotalSize: number }> {
+    return this.request(`/api/me/transfers/${encodeURIComponent(transferId)}/additions`, { method: "POST" });
+  }
+
+  /** A download link for the owner. Spends none of the transfer's downloads. */
+  async getMyTransferFileUrl(
+    transferId: string,
+    fileId: string,
+  ): Promise<{ downloadUrl: string; expiresAt: string; size: number }> {
+    return this.request(
+      `/api/me/transfers/${encodeURIComponent(transferId)}/files/${encodeURIComponent(fileId)}/url`,
+    );
+  }
+
+  /** One transfer of one's own, as the list gives it. */
+  async getMyTransfer(id: string): Promise<OwnedTransferSummary> {
+    const res = await this.request<{ transfer: OwnedTransferSummary }>(
+      `/api/me/transfers/${encodeURIComponent(id)}`,
+    );
+    return res.transfer.deviceId ? { ...res.transfer, wrappedKey: null } : res.transfer;
+  }
+
+  // The answer is empty, which `request` does not accept.
+  private async putAdding(id: string, body: { addToken?: string | null; notify?: boolean }): Promise<void> {
+    const response = await fetch(`${this.baseUrl}/api/me/transfers/${encodeURIComponent(id)}/adding`, {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  }
+
+  /** A token lets people with the link add files; null stops that. */
+  setMyTransferAdding(id: string, addToken: string | null): Promise<void> {
+    return this.putAdding(id, { addToken });
+  }
+
+  /** Whether the owner gets an email when files are added. */
+  setMyTransferAddNotice(id: string, notify: boolean): Promise<void> {
+    return this.putAdding(id, { notify });
+  }
+
+  /** Up to 50 at once. `keepalive` lets it finish while the page is closing. */
+  async deleteMyTransfers(ids: string[], keepalive = false): Promise<string[]> {
+    const response = await fetch(`${this.baseUrl}/api/me/transfers/delete`, {
+      method: "POST",
+      credentials: "include",
+      keepalive,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    return ((await response.json()) as { deleted: string[] }).deleted;
   }
 
   async getTransferMetadata(id: string): Promise<TransferMetadata> {
@@ -710,10 +803,12 @@ export class ApiClient {
     return this.request(`/api/me/transfers/${transferId}/files/${fileId}`, { method: "DELETE" });
   }
 
-  async deleteMyTransfer(id: string): Promise<void> {
+  /** `keepalive` lets the request finish while the page is closing. */
+  async deleteMyTransfer(id: string, keepalive = false): Promise<void> {
     const response = await fetch(`${this.baseUrl}/api/me/transfers/${id}`, {
       method: "DELETE",
       credentials: "include",
+      keepalive,
     });
     if (!response.ok) {
       if (response.status === 404) {
@@ -1038,7 +1133,7 @@ export class ApiClient {
 
   async createBillingCheckout(
     cycle: "monthly" | "annual",
-    plan: "pro" | "max" = "pro",
+    plan: "pro" = "pro",
   ): Promise<{ url: string }> {
     return this.request("/api/billing/checkout", {
       method: "POST",

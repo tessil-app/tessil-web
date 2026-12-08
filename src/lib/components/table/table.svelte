@@ -39,9 +39,9 @@
   });
 </script>
 
-<div class={cn("rounded-lg bg-card", className)}>
+<div class={cn("rounded-lg border border-border bg-card", className)}>
   {#if header}
-    <div class="hidden sm:flex items-center rounded-t-lg bg-muted/40">
+    <div class="hidden sm:flex items-center rounded-t-lg border-b border-border">
       {#if selectable}
         <div class="flex w-10 shrink-0 items-center justify-end">
           {#if headerLeading}{@render headerLeading()}{/if}
@@ -49,7 +49,7 @@
       {/if}
       <div
         class={cn(
-          "grid flex-1 min-w-0 gap-4 px-4 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide",
+          "grid flex-1 min-w-0 gap-4 px-4 py-2 text-xs text-muted-foreground",
           cols,
         )}
       >

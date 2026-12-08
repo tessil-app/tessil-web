@@ -10,6 +10,12 @@
     By using Tessil ("the Service"), you agree to these terms. If you
     don't agree, don't use the Service.
   </p>
+  <p class="text-muted-foreground">
+    Tessil is built and run by one person, Jimmy Verburgt, in the
+    Netherlands, as a side project and not as a registered company.
+    These terms are an agreement with him. If a company is set up for
+    Tessil, its name and registration number will be added here.
+  </p>
 </section>
 
 <section class="space-y-3">
@@ -24,8 +30,8 @@
       a list of what you sent and longer-lived transfers.
     </p>
     <p class="text-muted-foreground">
-      Paid plans add portals: links through which other people send
-      files to you. What a plan includes and costs is on the
+      The paid plan adds forms, through which other people send you
+      answers and files, and more room. What the plan includes and costs is on the
       <a href="/pricing" class="text-primary underline underline-offset-2">pricing page</a>.
     </p>
   {:else}
@@ -39,24 +45,24 @@
 
 {#if PORTALS_ANNOUNCED}
   <section class="space-y-3">
-    <h2 class="text-xl font-semibold text-foreground">Portals</h2>
+    <h2 class="text-xl font-semibold text-foreground">Transfers that others can add to</h2>
     <p class="text-muted-foreground">
-      If you own a portal, you decide who gets its link, what you ask
-      people to send, and what you do with what arrives. You are
-      responsible for having a lawful reason to collect it and for
-      telling the people who send it how you will use it. We store
-      it for you in a form we cannot read.
+      If you let people with a transfer's link add files to it, you
+      decide who gets that link. Everyone who has the link can open
+      everything in the transfer, including what others add. You are
+      responsible for what you ask people to add and for telling them
+      who else can see it.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Deliveries are deleted automatically after the period your plan sets. Download what you need to keep; we cannot restore it afterwards</li>
-      <li>If you lose every way into your vault, we cannot open your portals for you</li>
-      <li>Do not use a portal to collect content these terms prohibit. We may switch off a portal that is reported for abuse</li>
-      <li>If your plan ends, your portals stop accepting files. What they already hold stays until it expires</li>
+      <li>Added files are deleted when the transfer is. You can remove one sooner, and you can stop the transfer taking files at any time</li>
+      <li>Someone who adds a file cannot take it back themselves. Only the transfer's owner can remove it</li>
+      <li>Do not use such a transfer to collect or spread content these terms prohibit. We may remove a transfer that is reported for abuse</li>
+      <li>If your plan ends, your transfers stop accepting added files. What they already hold stays until it expires</li>
     </ul>
     <p class="text-muted-foreground">
-      If you send files through someone's portal, you are sending
-      them to that person, not to us. Questions about what happens
-      to them go to the person who gave you the link.
+      If you add files to someone's transfer, you are sharing them
+      with everyone who has its link, not with us. Questions about
+      what happens to them go to the person who gave you the link.
     </p>
   </section>
 
@@ -98,7 +104,7 @@
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li><strong>Renewal.</strong> A plan is paid in advance, per month or per year, and renews automatically until you cancel</li>
       <li><strong>Cancelling.</strong> You can cancel at any time from your account settings. The plan then runs until the end of the period you have paid for and does not renew</li>
-      <li><strong>After a plan ends.</strong> Your account returns to the free plan. Your portals stop accepting files; what they already hold stays available to you until it expires. Sending keeps working as before</li>
+      <li><strong>After a plan ends.</strong> Your account returns to the free plan. Your forms stop accepting responses and your transfers stop accepting added files; what they already hold stays available to you until it expires. Sending keeps working as before</li>
       <li><strong>Refunds.</strong> If you change your mind within 14 days of your first payment, write to <a href="mailto:hello@tessil.app" class="text-primary underline underline-offset-2">hello@tessil.app</a> and you get it back in full. After that, a period that has started is not refunded, except where the law gives you that right</li>
       <li><strong>Failed payments.</strong> If a renewal cannot be collected, Polar tries again. If it still fails, the plan ends</li>
       <li><strong>Price changes.</strong> We tell you by email at least 30 days before a new price applies to your renewal, so you can cancel first</li>

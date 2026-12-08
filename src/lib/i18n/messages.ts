@@ -369,10 +369,12 @@ export interface FormStrings {
   opening: string;
   optional: string;
   required: string;
+  dateWords: { choose: string; previous: string; next: string; clear: string };
   yes: string;
   no: string;
   choosePlaceholder: string;
   chooseFiles: string;
+  dropFiles: string;
   addFiles: string;
   missing: (count: number) => string;
   missingOne: string;
@@ -402,10 +404,12 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Opening form…",
     optional: "optional",
     required: "required",
+    dateWords: { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear" },
     yes: "Yes",
     no: "No",
     choosePlaceholder: "Choose…",
     chooseFiles: "Choose files",
+    dropFiles: "Drop files here, or choose them",
     addFiles: "Add more",
     missing: (count) => `${count} required ${count === 1 ? "question is" : "questions are"} not answered yet.`,
     missingOne: "Answer this question before sending.",
@@ -438,10 +442,12 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Formulier openen…",
     optional: "optioneel",
     required: "verplicht",
+    dateWords: { choose: "Kies een datum", previous: "Vorige maand", next: "Volgende maand", clear: "Wissen" },
     yes: "Ja",
     no: "Nee",
     choosePlaceholder: "Kies…",
     chooseFiles: "Bestanden kiezen",
+    dropFiles: "Sleep bestanden hierheen, of kies ze",
     addFiles: "Meer toevoegen",
     missing: (count) =>
       `${count} ${count === 1 ? "verplichte vraag is" : "verplichte vragen zijn"} nog niet beantwoord.`,

@@ -62,7 +62,7 @@ const en = {
   portalsBefore: "Hand a portal to the tool and",
   portalsAfter: "brings down what arrived: one folder per delivery, with the files and a record of who sent what.",
   portalsAgain:
-    "Run it again and it fetches only what is new. Put it on a schedule and a portal whose files are deleted after 30 days becomes an archive you keep.",
+    "Run it again and it fetches only what is new. Put it on a schedule and a portal whose files are deleted after 90 days becomes an archive you keep.",
   portalsPaid: "Reading portals needs a paid plan, like portals themselves.",
   whatPortal: "What a portal is",
 
@@ -148,7 +148,7 @@ const nl: typeof en = {
   portalsBefore: "Geef de tool een portaal en",
   portalsAfter: "haalt binnen wat er aankwam: één map per levering, met de bestanden en een overzicht van wie wat stuurde.",
   portalsAgain:
-    "Draai het nog eens en het haalt alleen op wat nieuw is. Zet het op een schema, en een portaal waarvan de bestanden na 30 dagen verdwijnen wordt een archief dat je houdt.",
+    "Draai het nog eens en het haalt alleen op wat nieuw is. Zet het op een schema, en een portaal waarvan de bestanden na 90 dagen verdwijnen wordt een archief dat je houdt.",
   portalsPaid: "Portalen lezen vraagt een betaald abonnement, net als portalen zelf.",
   whatPortal: "Wat een portaal is",
 

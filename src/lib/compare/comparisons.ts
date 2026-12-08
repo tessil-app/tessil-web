@@ -106,7 +106,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can Tessil send large files like WeTransfer?",
-        a: "Up to 1 GB per transfer for free and 5 GB per file on paid plans. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
+        a: "Up to 1 GB per transfer for free and 5 GB per file on Pro. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
       },
       {
         q: "Do I need an account to use Tessil?",
@@ -151,7 +151,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "What does Boomerang cost compared to Tessil?",
-        a: "Boomerang has a free tier and a paid plan around EUR 6.99/month for more storage and larger files. Sending with Tessil is free, with or without an account; paid plans add portals and forms for receiving. Check Boomerang's site for up-to-date pricing.",
+        a: "Boomerang has a free tier and a paid plan around EUR 6.99/month for more storage and larger files. Sending with Tessil is free, with or without an account; the paid plan adds forms for receiving and far more room. Check Boomerang's site for up-to-date pricing.",
       },
       {
         q: "Is Tessil also made in the Netherlands?",
@@ -243,7 +243,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Is Tessil really free?",
-        a: "Sending is free and stays free, with or without an account. Paid plans add portals and forms for receiving. There are no ads and no third-party trackers.",
+        a: "Sending is free and stays free, with or without an account. The paid plan adds forms for receiving and far more room. There are no ads and no third-party trackers.",
       },
       {
         q: "Can I verify Tessil's encryption?",
@@ -332,7 +332,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can I send 50 GB with Tessil?",
-        a: "No. Free transfers on Tessil go up to 1 GB, and paid plans to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
+        a: "No. Free transfers on Tessil go up to 1 GB, and Pro to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
       },
       {
         q: "Is Switzerland or the EU better for privacy?",
@@ -376,7 +376,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Does Tessil have a file size limit?",
-        a: "Yes: 1 GB per transfer on the free plan and 5 GB per file on paid plans. That is the honest cost of encrypting everything in the browser.",
+        a: "Yes: 1 GB per transfer on the free plan and 5 GB per file on Pro. That is the honest cost of encrypting everything in the browser.",
       },
       {
         q: "Where are files stored?",

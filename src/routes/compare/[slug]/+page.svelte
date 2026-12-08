@@ -29,7 +29,7 @@
   const lang = $derived(dutch ? "nl" : "en");
   // Portals and forms each have their own part of the security page.
   const securityHref = $derived(
-    hrefFor("/security", lang) + (c.kind === "portal" ? "#portals" : c.kind === "form" ? "#forms" : ""),
+    hrefFor("/security", lang) + (c.kind === "portal" || c.kind === "form" ? "#forms" : ""),
   );
 
   // The same page in the other language, when it has one.

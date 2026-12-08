@@ -14,7 +14,7 @@
   import TextLink from "$lib/components/TextLink.svelte";
   import { api, type UsageResponse } from "$lib/api/client";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
-  import { PLANS } from "$lib/config/plans";
+  import { planName as nameOf } from "$lib/config/plans";
   import { formatSize } from "$lib/utils";
   import { onMount } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
@@ -77,7 +77,7 @@
   }
 
   const planName = $derived(
-    usage?.tier === "free" || !usage ? s.tiers.free : (PLANS.find((p) => p.id === usage?.tier)?.name ?? s.tiers.free),
+    usage?.tier === "free" || !usage ? s.tiers.free : nameOf(usage.tier, locale),
   );
 
   interface Meter {
@@ -128,7 +128,7 @@
   });
 
   const tight = $derived(meters.filter((m) => m.pct >= NEAR));
-  const canGrow = $derived(PORTALS_ANNOUNCED && usage !== null && usage.tier !== "max");
+  const canGrow = $derived(PORTALS_ANNOUNCED && usage !== null && usage.tier === "free");
 
   const counts = $derived.by(() => {
     if (!owned) return [];

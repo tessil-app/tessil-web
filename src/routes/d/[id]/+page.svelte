@@ -1,12 +1,7 @@
 <script lang="ts">
   import { page } from "$app/stores";
   import { api, type TransferMetadata } from "$lib/api/client";
-  import Button from "$lib/components/Button.svelte";
-  import CircularProgress from "$lib/components/CircularProgress.svelte";
-  import FileRow from "$lib/components/FileRow.svelte";
-  import PasswordInput from "$lib/components/PasswordInput.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
   import { decryptFilename, decryptString, downloadAndDecrypt } from "$lib/crypto/decrypt";
   import { importKey, isWrappedKey, unwrapKey } from "$lib/crypto/key";
   import {
@@ -21,17 +16,19 @@
     streamingDownloadToDisk,
   } from "$lib/download/streamDownload";
   import { formatEta, formatSize, formatSpeed } from "$lib/utils";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconDownloadRegular from "phosphor-icons-svelte/IconDownloadRegular.svelte";
-  import IconLockRegular from "phosphor-icons-svelte/IconLockRegular.svelte";
-  import IconUploadRegular from "phosphor-icons-svelte/IconUploadRegular.svelte";
-  import IconWarningRegular from "phosphor-icons-svelte/IconWarningRegular.svelte";
   import { onMount } from "svelte";
   import { uiLocale } from "$lib/i18n/app.svelte";
   import { hrefFor } from "$lib/i18n/paths";
   import { downloadMessages } from "$lib/i18n/messages/download";
-  import { cubicOut } from "svelte/easing";
-  import { fly } from "svelte/transition";
+  import V3Button from "$lib/components/v3/Button.svelte";
+  import V3Field from "$lib/components/v3/Field.svelte";
+  import V3FileGroup from "$lib/components/v3/FileGroup.svelte";
+  import V3FileRow from "$lib/components/v3/FileRow.svelte";
+  import V3ProgressLine from "$lib/components/v3/ProgressLine.svelte";
+  import V3Sheet from "$lib/components/v3/Sheet.svelte";
+  import { unfold } from "$lib/components/v3/motion";
+  import V3Notice from "$lib/components/v3/Notice.svelte";
+  import { AddRefused, sendAddition } from "$lib/transfer/adding";
 
   type PageStatus = "loading" | "password_required" | "ready" | "error";
   type FileDownloadStatus = "idle" | "downloading" | "complete" | "error";
@@ -50,6 +47,8 @@
     status: FileDownloadStatus;
     progress: number;
     error?: string;
+    /** Someone with the link added it. */
+    added?: boolean;
   }
 
   let pageStatus = $state<PageStatus>("loading");
@@ -70,17 +69,6 @@
   let transferId = $state<string | null>(null);
   let rawFragment = $state<string | null>(null);
 
-  type FeaturedItem = {
-    slug: string;
-    src: string;
-    title: string;
-    artist: string;
-    artistUrl: string | null;
-    tone?: "light" | "dark";
-  };
-  let featured = $state<FeaturedItem | null>(null);
-  let imageRevealed = $state(false);
-
   let downloadSpeed = $state<number | null>(null);
   let downloadEta = $state<number | null>(null);
   let lastSpeedTs = 0;
@@ -98,8 +86,8 @@
 
       const hash = window.location.hash.slice(1);
       if (!hash) {
-        errorTitle = t.invalidTitle;
-        errorMessage = t.missingKey;
+        errorTitle = t.v3NoKeyTitle;
+        errorMessage = t.v3NoKey;
         pageStatus = "error";
         return;
       }
@@ -140,19 +128,6 @@
     }
   });
 
-  onMount(async () => {
-    try {
-      const res = await fetch("/featured/manifest.json", { cache: "no-cache" });
-      if (!res.ok) return;
-      const data = (await res.json()) as { items: FeaturedItem[] };
-      if (Array.isArray(data.items) && data.items.length > 0) {
-        featured = data.items[Math.floor(Math.random() * data.items.length)];
-      }
-    } catch {
-      // Best-effort; the page renders fine without art.
-    }
-  });
-
   async function decryptAndShowFiles(
     meta: TransferMetadata,
     cryptoKey: CryptoKey
@@ -179,9 +154,17 @@
         fileIv: file.fileIv,
         status: "idle",
         progress: 0,
+        added: file.added,
       });
     }
     files = decryptedFiles;
+    canAdd = meta.canAdd === true;
+    // Adding needs the key itself, to derive the token that proves the link.
+    try {
+      rawKey = new Uint8Array(await crypto.subtle.exportKey("raw", cryptoKey));
+    } catch {
+      rawKey = rawFragment && !isWrappedKey(rawFragment) && !rawFragment.startsWith("w2.") ? fragmentBytes(rawFragment) : null;
+    }
 
     if (meta.encryptedTitle && meta.encryptedTitleIv) {
       try {
@@ -252,6 +235,56 @@
         err instanceof Error ? err.message : t.wrongPassword;
     } finally {
       isVerifyingPassword = false;
+    }
+  }
+
+  // ── adding files to a transfer that takes them ──
+  let canAdd = $state(false);
+  let rawKey = $state<Uint8Array | null>(null);
+  let adding = $state<{ name: string; size: number; percent: number }[]>([]);
+  let addError = $state<string | null>(null);
+  let addDragging = $state(false);
+
+  function fragmentBytes(fragment: string): Uint8Array | null {
+    try {
+      const b64 = fragment.replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return bytes.length === 32 ? bytes : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function addFiles(list: FileList | File[] | null | undefined) {
+    const picked = [...(list ?? [])];
+    if (picked.length === 0 || !transferId || !rawKey || adding.length > 0) return;
+    addError = null;
+    adding = picked.map((f) => ({ name: f.name, size: f.size, percent: 0 }));
+    try {
+      const done = await sendAddition({
+        transferId,
+        rawKey,
+        files: picked,
+        accessToken: accessToken ?? undefined,
+        onProgress: (i, percent) => {
+          if (adding[i]) adding[i].percent = percent;
+        },
+      });
+      files = [
+        ...files,
+        ...done.map((f) => ({ ...f, status: "idle" as const, progress: 0, added: true })),
+      ];
+    } catch (err) {
+      addError =
+        err instanceof AddRefused
+          ? err.reason === "too_large"
+            ? t.addTooLarge(err.fileName)
+            : `"${err.fileName}": ${err.detail}`
+          : err instanceof Error && err.message
+            ? err.message
+            : t.addFailed;
+    } finally {
+      adding = [];
     }
   }
 
@@ -404,254 +437,248 @@
       ? t.sawNothing
       : t.seeNothing
   );
+  const totalSize = $derived(files.reduce((sum, f) => sum + f.size, 0));
+  const v3Mood = $derived.by(() => {
+    if (pageStatus === "password_required" || pageStatus === "loading") return "shut" as const;
+    if (pageStatus === "error") return errorTitle === t.expiredTitle || errorMessage === t.gone ? ("gone" as const) : ("trouble" as const);
+    if (anyDownloading) return "sending" as const;
+    return allComplete ? ("sent" as const) : ("idle" as const);
+  });
+  const v3Title = $derived.by(() => {
+    if (pageStatus === "loading") return t.loading;
+    if (pageStatus === "password_required") return t.v3HasPassword;
+    if (pageStatus === "error") return errorTitle;
+    if (anyDownloading) return t.v3Downloading(files.length);
+    if (allComplete) return t.v3SavedTitle(files.length);
+    return decryptedTitle ?? t.v3FilesFor(files.length);
+  });
+  const v3Sub = $derived.by(() => {
+    if (pageStatus === "password_required") return t.passwordHint;
+    if (pageStatus !== "ready") return undefined;
+    if (anyDownloading && downloadSpeed)
+      return downloadEta ? t.v3SpeedLeft(formatSpeed(downloadSpeed), formatEta(downloadEta)) : formatSpeed(downloadSpeed);
+    return decryptedTitle && !allComplete ? `${t.v3FilesFor(files.length)}, ${formatSize(totalSize)}` : formatSize(totalSize);
+  });
+  function v3Row(f: DecryptedFileInfo) {
+    const size = formatSize(f.size);
+    if (f.status === "complete") return { state: "sent" as const, mark: t.v3Saved, meta: size };
+    if (f.status === "downloading") return { state: "sending" as const, mark: `${Math.floor(f.progress)}%`, meta: size };
+    if (f.status === "error") return { state: "stopped" as const, mark: "", meta: f.error ?? t.failed };
+    return { state: "ready" as const, mark: "", meta: f.added ? t.addedMeta(size) : size };
+  }
+  function downloadAgain() {
+    files.forEach((f) => {
+      f.status = "idle";
+      f.progress = 0;
+    });
+    void downloadAllFiles();
+  }
 </script>
 
 <Seo title={t.seoTitle} robots="noindex" />
 
-<!-- Pulled behind the sticky nav so the glass effect sees through to artwork. -->
-<section class="relative min-h-screen under-header overflow-hidden">
-  {#if featured}
-    <div
-      aria-hidden="true"
-      class="featured-reveal absolute inset-0 bg-cover bg-center pointer-events-none"
-      style="
-        background-image: url('{featured.src}');
-        clip-path: {imageRevealed ? 'inset(0 round 0)' : 'inset(var(--reveal-top) 0 0 var(--reveal-left) round var(--reveal-round))'};
-        transition: clip-path 1200ms cubic-bezier(0.83, 0, 0.17, 1);
-      "
-    ></div>
-  {/if}
+<div class="v3dl">
+    <main>
+      <div class="col">
+        <V3Sheet mood={v3Mood} title={v3Title} sub={v3Sub}>
+          {#snippet big()}
+            {#if anyDownloading}{Math.floor(overallDownloadProgress)}<small>%</small>{:else if allComplete}{t.v3Done}{/if}
+          {/snippet}
 
-  <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-32 pb-[16rem] sm:pb-24">
-    <div class="grid grid-cols-1 sm:grid-cols-[320px_1fr] gap-6 sm:gap-10 lg:gap-12 items-stretch">
-
-      <aside class="glass-panel sm:sticky sm:top-6 sm:min-h-[420px] sm:flex sm:flex-col">
-        <div class="px-5 py-4 border-b border-border">
-          <div class="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <IconLockRegular class="size-4 text-primary shrink-0" />
-            {#if pageStatus === "ready"}
-              {fileCountTitle}
-            {:else if pageStatus === "password_required"}
-              {t.passwordRequired}
-            {:else if pageStatus === "error"}
-              {t.unableToAccess}
-            {:else}
-              {t.encrypted}
-            {/if}
-          </div>
-          <p class="text-xs text-muted-foreground mt-0.5">
-            {t.decryptedHere}
-          </p>
-        </div>
-
-        <!-- Content -->
-        <div class="px-5 py-4 sm:flex-1 sm:flex sm:flex-col overflow-y-auto">
-          {#if pageStatus === "loading"}
-            <div
-              class="flex items-center justify-center py-8 text-muted-foreground"
-            >
-              <Spinner aria-label={t.loading} />
-            </div>
-          {:else if pageStatus === "password_required"}
+          {#if pageStatus === "password_required"}
             <form
+              class="gate"
+              transition:unfold
               onsubmit={(e) => {
                 e.preventDefault();
                 handlePasswordSubmit();
               }}
-              class="space-y-4"
             >
-              <p class="text-sm text-muted-foreground">
-                {t.passwordHint}
-              </p>
-              <PasswordInput
-                id="transfer-password"
+              <V3Field
                 label={t.password}
+                hideLabel
+                type="password"
                 placeholder={t.passwordPlaceholder}
                 bind:value={password}
                 disabled={isVerifyingPassword}
                 error={passwordError ?? undefined}
               />
+              <V3Button kind="primary" type="submit" working={isVerifyingPassword} disabled={!password}>
+                {isVerifyingPassword ? t.verifying : t.v3Open}
+              </V3Button>
             </form>
           {:else if pageStatus === "error"}
-            <div role="alert" class="flex flex-1 flex-col items-center justify-center text-center gap-3 py-8">
-              <span class="inline-flex items-center justify-center size-12 rounded-full bg-destructive/10 text-destructive-foreground">
-                <IconWarningRegular class="size-6" />
-              </span>
-              <div class="space-y-1">
-                <p class="text-sm font-semibold text-foreground">{errorTitle}</p>
-                <p class="text-xs text-muted-foreground leading-relaxed max-w-[18rem]">
-                  {errorMessage}
-                </p>
-              </div>
-            </div>
+            <p class="words" transition:unfold>{errorMessage}</p>
           {:else if pageStatus === "ready"}
-            {#if downloadAllInProgress || anyDownloading}
-              <div class="flex flex-1 flex-col items-center justify-center text-center gap-3 py-4">
-                <CircularProgress
-                  percent={overallDownloadProgress}
-                  sublabel={t.downloading}
-                />
-                <div class="space-y-0.5 text-xs text-muted-foreground" aria-live="polite">
-                  {#if downloadSpeed}
-                    <p class="tabular-nums">
-                      {formatSpeed(downloadSpeed)}{#if downloadEta} · {t.left(formatEta(downloadEta))}{/if}
-                    </p>
-                  {/if}
-                  {#if files.length > 1 && downloadingIndex >= 0}
-                    <p>{t.fileOf(downloadingIndex + 1, files.length)}</p>
-                  {/if}
-                </div>
+            {#if anyDownloading}
+              <div transition:unfold><V3ProgressLine value={overallDownloadProgress / 100} thick label={v3Title} /></div>
+            {/if}
+            <V3FileGroup>
+              {#each files as file, index (file.id)}
+                {@const row = v3Row(file)}
+                <V3FileRow name={file.name} meta={row.meta} state={row.state} mark={row.mark} progress={file.progress / 100}>
+                  {#snippet action()}
+                    {#if file.status === "idle" || file.status === "error"}
+                      <V3Button kind="plain" size="sm" icon aria-label={t.v3DownloadFile(file.name)} disabled={anyDownloading} onclick={() => downloadFile(index)}>
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 11.5 7M3 13.5h10" /></svg>
+                      </V3Button>
+                    {/if}
+                  {/snippet}
+                </V3FileRow>
+              {/each}
+            </V3FileGroup>
+            {#if canAdd && rawKey}
+              <div class="add">
+                {#if adding.length > 0}
+                  <V3FileGroup>
+                    {#each adding as up (up.name)}
+                      <V3FileRow name={up.name} meta={formatSize(up.size)} state="sending" mark={`${Math.floor(up.percent)}%`} progress={up.percent / 100} />
+                    {/each}
+                  </V3FileGroup>
+                {:else}
+                  <label
+                    class="drop"
+                    class:over={addDragging}
+                    ondragover={(e) => {
+                      e.preventDefault();
+                      addDragging = true;
+                    }}
+                    ondragleave={() => (addDragging = false)}
+                    ondrop={(e) => {
+                      e.preventDefault();
+                      addDragging = false;
+                      void addFiles(e.dataTransfer?.files);
+                    }}
+                  >
+                    <input
+                      type="file"
+                      multiple
+                      class="sr-only"
+                      onchange={(e) => {
+                        void addFiles(e.currentTarget.files);
+                        e.currentTarget.value = "";
+                      }}
+                    />
+                    {t.addHere}
+                  </label>
+                {/if}
+                {#if addError}
+                  <V3Notice kind="bad" title={t.addFailedTitle}>{addError}</V3Notice>
+                {:else}
+                  <V3Notice title={t.addSharedTitle}>{t.addShared}</V3Notice>
+                {/if}
+              </div>
+            {/if}
+            {#if allComplete}
+              <div class="foot two" transition:unfold>
+                <V3Button kind="secondary" size="lg" onclick={downloadAgain}>{t.v3Again}</V3Button>
+                <V3Button kind="primary" size="lg" href={hrefFor("/", locale)}>{t.v3SendOwn}</V3Button>
               </div>
             {:else}
-              <div>
-                {#each files as file, index (file.id)}
-                  <FileRow
-                    name={file.name}
-                    size={formatSize(file.size)}
-                    kind="download"
-                    status={file.status}
-                    percent={file.progress}
-                    trailingHidden={isSingleFile}
-                    errorSub={file.status === "error" ? file.error : undefined}
-                    onDownload={() => downloadFile(index)}
-                    onRetry={() => downloadFile(index)}
-                  />
-                {/each}
+              <div class="foot" transition:unfold>
+                <V3Button kind="primary" size="lg" wide working={downloadAllInProgress} disabled={anyDownloading && !downloadAllInProgress} onclick={downloadAllFiles}>
+                  {downloadAllLabel}
+                </V3Button>
+                <span class="cap">{anyDownloading ? t.v3KeepTab : t.v3Unlocked}</span>
               </div>
             {/if}
           {/if}
-        </div>
-
-        {#if pageStatus === "password_required"}
-          <div class="flex items-center gap-2 px-5 py-4 border-t border-border bg-muted/30">
-            <Button
-              variant="primary"
-              fullWidth={false}
-              class="flex-1"
-              onclick={handlePasswordSubmit}
-              disabled={!password || isVerifyingPassword}
-            >
-              {#if isVerifyingPassword}
-                <Spinner class="size-4" />
-                {t.verifying}
-              {:else}
-                {t.unlock}
-              {/if}
-            </Button>
-          </div>
-        {:else if pageStatus === "ready"}
-          <div class="flex items-center gap-2 px-5 py-4 border-t border-border bg-muted/30">
-            {#if allComplete}
-              <Button variant="primary" fullWidth={false} class="flex-1" disabled>
-                <IconCheckRegular class="size-4" />
-                {t.downloaded}
-              </Button>
-            {:else if downloadAllInProgress || anyDownloading}
-              <Button variant="primary" fullWidth={false} class="flex-1" disabled>
-                <Spinner class="size-4" />
-                {t.downloading}
-              </Button>
-            {:else}
-              <Button variant="primary" fullWidth={false} class="flex-1" onclick={downloadAllFiles}>
-                <IconDownloadRegular class="size-4" />
-                {downloadAllLabel}
-              </Button>
-            {/if}
-          </div>
-        {/if}
-      </aside>
-
-      <div class="space-y-4 sm:text-right sm:max-w-md sm:ml-auto sm:pt-4">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-[1.05] break-words" style="letter-spacing: -0.03em">
-          {pageH1}
-        </h1>
-        <p class="text-base text-muted-foreground leading-relaxed">
-          {pageTagline}
-        </p>
-        {#if allComplete}
-          <!-- Surfaced only once the recipient has watched their own browser
-               decrypt the file. That is the moment the claim is credible. -->
-          <div
-            class="glass-panel px-5 py-4 space-y-3 text-left sm:text-right"
-            in:fly={{ y: 8, duration: 220, easing: cubicOut }}
-          >
-            <p class="text-sm text-foreground leading-relaxed">
-              {t.onYourDevice}
-            </p>
-            <div class="flex sm:justify-end">
-              <Button href={hrefFor("/", locale)} fullWidth={false}>
-                <IconUploadRegular class="size-4" />
-                {t.sendOwn}
-              </Button>
-            </div>
-            <p class="text-xs">
-              <a
-                href={hrefFor("/verify", locale)}
-                class="text-muted-foreground hover:text-foreground transition-colors duration-200 ease-out underline underline-offset-4"
-              >
-                {t.checkClaim}
-              </a>
-            </p>
-          </div>
-        {:else}
-          <p class="text-sm">
-            <a
-              href={hrefFor("/", locale)}
-              class="text-primary underline underline-offset-4"
-            >
-              {t.sendBack}
-            </a>
-          </p>
-        {/if}
+        </V3Sheet>
+        <p class="under">{t.v3Under} <a href={hrefFor("/security", locale)}>{t.v3How}</a></p>
       </div>
-    </div>
-  </div>
-
-  {#if featured}
-    <div class="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-[25rem] sm:translate-x-1/2 bottom-4 z-20 flex flex-col items-center gap-1.5 max-w-[calc(100vw-2rem)]">
-      <button
-        type="button"
-        onclick={() => (imageRevealed = !imageRevealed)}
-        aria-pressed={imageRevealed}
-        aria-label={imageRevealed
-          ? t.hideArt(featured.title)
-          : t.revealArt(featured.title, featured.artist)}
-        class="group inline-flex items-center gap-2 rounded-full bg-background/85 backdrop-blur-md border border-border/70 px-3.5 py-2 text-xs text-foreground hover:bg-background hover:cursor-pointer transition-colors duration-200 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <span class="size-1.5 rounded-full bg-primary"></span>
-        <span class="font-medium">{featured.title}</span>
-        <span class="text-muted-foreground">{t.by} {featured.artist}</span>
-        <span class="text-muted-foreground/60 mx-1" aria-hidden="true">·</span>
-        <span class="min-w-[2.75rem] text-center text-muted-foreground group-hover:text-foreground transition-colors duration-200 ease-out font-medium">
-          {imageRevealed ? t.hide : t.reveal}
-        </span>
-      </button>
-      {#if featured.artistUrl}
-        <a
-          href={featured.artistUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 rounded-full bg-background/85 backdrop-blur-md border border-border/70 px-2.5 py-1 text-[10px] text-muted-foreground hover:text-foreground hover:bg-background transition-colors duration-200 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {t.artist}
-        </a>
-      {/if}
-    </div>
-  {/if}
-</section>
+    </main>
+</div>
 
 <style>
-  /* Featured reveal band - shorter & full-width on mobile, corner crop on desktop. */
-  .featured-reveal {
-    --reveal-top: calc(100% - 13rem);
-    --reveal-left: 0px;
-    --reveal-round: 1.5rem 1.5rem 0 0;
+  .add {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
   }
-  @media (min-width: 640px) {
-    .featured-reveal {
-      --reveal-top: calc(100% - 22rem);
-      --reveal-left: calc(100% - 50rem);
-      --reveal-round: 1.5rem 0 0 0;
+  .drop {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    border: 1px dashed var(--t-hair-2);
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s,
+      background-color 0.15s;
+  }
+  @media (hover: hover) {
+    .drop:hover {
+      color: var(--t-ink);
+      border-color: var(--t-ink-3);
+    }
+  }
+  .drop.over {
+    color: var(--t-ink);
+    border-color: var(--t-blue);
+    background: color-mix(in srgb, var(--t-blue) 6%, transparent);
+  }
+  .drop:focus-within {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+
+  /* The v3 page. */
+  .v3dl {
+    background: var(--t-paper);
+    color: var(--t-ink);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .v3dl main {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    min-height: calc(100svh - var(--header-h, 4.25rem));
+    padding: 1.5rem max(16px, env(safe-area-inset-left, 0px)) 4rem;
+  }
+  .v3dl .col {
+    width: min(34rem, 100%);
+    display: grid;
+    gap: 1.25rem;
+  }
+  .v3dl .gate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+  }
+  .v3dl .words {
+    font-size: 13.5px;
+    color: var(--t-ink);
+  }
+  .v3dl .foot {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+    padding-top: 2px;
+  }
+  .v3dl .foot.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+  .v3dl .cap {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  .v3dl .under {
+    font-size: 13px;
+    color: var(--t-ink-2);
+    text-align: center;
+  }
+  .v3dl .under a {
+    color: var(--t-ink);
+  }
+  @media (max-width: 420px) {
+    .v3dl .foot.two {
+      grid-template-columns: 1fr;
     }
   }
 </style>

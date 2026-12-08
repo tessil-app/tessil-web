@@ -4,14 +4,14 @@
   // encrypted here before anything is sent. The editor shows the same
   // component as a preview.
 
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import EmptyState from "$lib/components/EmptyState.svelte";
-  import FileRow from "$lib/components/FileRow.svelte";
-  import TextLink from "$lib/components/TextLink.svelte";
-  import Textarea from "$lib/components/Textarea.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
-  import * as Frame from "$lib/components/frame";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import FileGroup from "$lib/components/v3/FileGroup.svelte";
+  import FileRow from "$lib/components/v3/FileRow.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import DateField from "$lib/components/v3/DateField.svelte";
+  import Sheet from "$lib/components/v3/Sheet.svelte";
+  import Tick from "$lib/components/v3/Tick.svelte";
   import {
     ANSWER_LONG_MAX,
     ANSWER_SHORT_MAX,
@@ -29,10 +29,7 @@
   import { buildReceiptText, depositReference } from "$lib/portal/receipt";
   import { saveTextFile } from "$lib/download/saveTextFile";
   import { holdWhileUploading } from "$lib/upload/keepAwake";
-  import { cn, formatSize } from "$lib/utils";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconLockRegular from "phosphor-icons-svelte/IconLockRegular.svelte";
-  import IconPaperclipRegular from "phosphor-icons-svelte/IconPaperclipRegular.svelte";
+  import { formatSize } from "$lib/utils";
 
   type Phase = "ready" | "sending" | "done";
   type RowStatus = "idle" | "uploading" | "complete" | "error";
@@ -131,19 +128,20 @@
     fileInput?.click();
   }
 
+  function addFiles(questionId: string, files: FileList | null | undefined) {
+    if (!files || files.length === 0) return;
+    failure = null;
+    rows = [...rows, ...Array.from(files, (file) => ({ file, questionId, status: "idle" as RowStatus, percent: 0 }))];
+  }
+
   function addPicked(e: Event) {
     const input = e.currentTarget as HTMLInputElement;
-    if (input.files && input.files.length > 0 && pickingFor) {
-      const questionId = pickingFor;
-      failure = null;
-      rows = [
-        ...rows,
-        ...Array.from(input.files, (file) => ({ file, questionId, status: "idle" as RowStatus, percent: 0 })),
-      ];
-    }
+    if (pickingFor) addFiles(pickingFor, input.files);
     input.value = "";
     pickingFor = null;
   }
+
+  let dragOver = $state<string | null>(null);
 
   function removeRow(index: number) {
     rows = rows.filter((_, i) => i !== index);
@@ -160,7 +158,9 @@
     if (preview || live !== "ready") return;
     if (missing.length > 0) {
       showMissing = true;
-      document.getElementById(`q-${missing[0].id}`)?.focus();
+      const block = document.getElementById(`qb-${missing[0].id}`);
+      block?.scrollIntoView({ block: "center", behavior: "smooth" });
+      block?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
       return;
     }
     failure = null;
@@ -239,228 +239,382 @@
 
   const shownReference = $derived(preview === "sent" ? "7F3A-91C2" : (sent?.reference ?? null));
   const disabled = $derived(phase === "sending");
-  const choiceClass =
-    "size-4 shrink-0 accent-primary cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  const mood = $derived(
+    phase === "done" ? "sent" : phase === "sending" ? "sending" : failure ? "trouble" : dragOver ? "drag" : "idle",
+  );
 </script>
-
-<header class="mb-8 space-y-2">
-  {#if form.logo}
-    <img src={logoSrc(form.logo)} alt="" class="mb-5 max-h-14 max-w-[220px] object-contain object-left" />
-  {/if}
-  <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground break-words">{form.title}</h1>
-  {#if form.message && phase !== "done"}
-    <p class="pt-1 text-foreground whitespace-pre-line break-words">{form.message}</p>
-  {/if}
-  {#if closingDay && !closedByDate && form.accepting && phase !== "done"}
-    <p class="text-sm text-muted-foreground">{t.openUntil(closingDay)}</p>
-  {/if}
-</header>
-
-{#snippet heading(q: Question, n: number, asLegend: boolean)}
-  {@const content = `${q.label}`}
-  {#if asLegend}
-    <legend id="q-{q.id}-label" class="text-sm font-medium text-foreground break-words">
-      <span class="text-muted-foreground tabular-nums">{n}.</span>
-      {content}
-      {#if q.required}<span class="text-destructive-foreground" aria-label={t.required}>*</span>{/if}
-    </legend>
-  {:else}
-    <label id="q-{q.id}-label" for="q-{q.id}" class="block text-sm font-medium text-foreground break-words">
-      <span class="text-muted-foreground tabular-nums">{n}.</span>
-      {content}
-      {#if q.required}<span class="text-destructive-foreground" aria-label={t.required}>*</span>{/if}
-    </label>
-  {/if}
-  {#if q.hint}
-    <p id="q-{q.id}-hint" class="text-sm text-muted-foreground whitespace-pre-line break-words">{q.hint}</p>
-  {/if}
-{/snippet}
 
 {#snippet problem(q: Question)}
   {#if showMissing && missingIds.has(q.id)}
-    <p id="q-{q.id}-error" role="alert" class="text-xs text-destructive-foreground">{t.missingOne}</p>
+    <p id="q-{q.id}-error" role="alert" class="bad">{t.missingOne}</p>
   {/if}
 {/snippet}
 
-{#if phase === "done"}
-  <EmptyState title={t.sentTitle} announce>
-    {#snippet icon()}
-      <div class="flex size-10 items-center justify-center rounded-full bg-success/15 text-success-foreground">
-        <IconCheckRegular class="size-5" />
+{#snippet words(q: Question)}
+  <span class="lab">{q.label}{#if q.required}<span class="star" aria-hidden="true">*</span><span class="sr-only">, {t.required}</span>{/if}</span>
+  {#if q.hint}<span id="q-{q.id}-hint" class="hint">{q.hint}</span>{/if}
+{/snippet}
+
+<div class="fv">
+  {#if form.logo}
+    <img src={logoSrc(form.logo)} alt="" class="logo" />
+  {/if}
+
+  {#if phase === "done"}
+    <Sheet roomy mood="sent" title={t.sentTitle} sub={t.sentBody(form.title)}>
+      <div role="status" class="stack">
+        {#if form.thanks}
+          <p class="note">{form.thanks}</p>
+        {/if}
+        {#if shownReference}
+          <div class="receipt">
+            <span><small>{d.reference}</small><b>{shownReference}</b></span>
+            <Button kind="secondary" onclick={saveConfirmation}>{d.saveConfirmation}</Button>
+          </div>
+        {/if}
       </div>
-    {/snippet}
-    <p>{t.sentBody(form.title)}</p>
-    {#if form.thanks}
-      <p class="text-foreground whitespace-pre-line break-words">{form.thanks}</p>
-    {/if}
-    {#if shownReference}
-      <p>{d.reference}: <span class="font-mono text-foreground">{shownReference}</span></p>
-    {/if}
-    {#snippet actions()}
-      {#if shownReference}
-        <Button fullWidth={false} onclick={saveConfirmation}>{d.saveConfirmation}</Button>
+      <div class="foot">
+        <Button kind="soft" size="lg" wide onclick={again}>{t.again}</Button>
+      </div>
+    </Sheet>
+  {:else if closedByDate && closingDay}
+    <Sheet roomy mood="gone" title={t.closedOnTitle}>
+      <p class="message">{t.closedOnBody(form.title, closingDay)}</p>
+    </Sheet>
+  {:else if !form.accepting}
+    <Sheet roomy mood="gone" title={t.closedTitle}>
+      <p class="message">{t.closedBody(form.title)}</p>
+    </Sheet>
+  {:else}
+    <input bind:this={fileInput} type="file" multiple hidden onchange={addPicked} {disabled} />
+    <Sheet roomy {mood} title={form.title} sub={closingDay ? t.openUntil(closingDay) : undefined}>
+      {#if form.message}
+        <p class="message">{form.message}</p>
       {/if}
-      <Button variant="secondary" fullWidth={false} onclick={again}>{t.again}</Button>
-    {/snippet}
-  </EmptyState>
-{:else if closedByDate && closingDay}
-  <EmptyState title={t.closedOnTitle}>
-    <p>{t.closedOnBody(form.title, closingDay)}</p>
-  </EmptyState>
-{:else if !form.accepting}
-  <EmptyState title={t.closedTitle}>
-    <p>{t.closedBody(form.title)}</p>
-  </EmptyState>
-{:else}
-  <input bind:this={fileInput} type="file" multiple class="hidden" onchange={addPicked} {disabled} />
-  <Frame.Root>
-    <Frame.Panel>
       <form
-        class="space-y-7"
         novalidate
         onsubmit={(e) => {
           e.preventDefault();
           void send();
         }}
       >
-        {#each form.questions as q, i (q.id)}
+        {#each form.questions as q (q.id)}
           {@const invalid = showMissing && missingIds.has(q.id)}
-          {@const describedBy = [q.hint ? `q-${q.id}-hint` : "", invalid ? `q-${q.id}-error` : ""]
-            .filter(Boolean)
-            .join(" ") || undefined}
-          {#if q.type === "short" || q.type === "long" || q.type === "date"}
-            <div class="space-y-1.5">
-              {@render heading(q, i + 1, false)}
-              {#if q.type === "long"}
-                <Textarea
+          {#if q.type === "date"}
+            <div class="q" id="qb-{q.id}">
+              <label for="q-{q.id}">{@render words(q)}</label>
+              <div class="narrow">
+                <DateField
+                  roomy
+                  hideLabel
                   id="q-{q.id}"
-                  rows={4}
-                  maxlength={ANSWER_LONG_MAX}
-                  value={(draft[q.id] as string | undefined) ?? ""}
-                  oninput={(e) => (draft[q.id] = (e.currentTarget as HTMLTextAreaElement).value)}
-                  aria-invalid={invalid || undefined}
-                  aria-describedby={describedBy}
+                  label={q.label}
+                  lang={HTML_LANG[locale]}
+                  words={t.dateWords}
+                  bind:value={() => (draft[q.id] as string | undefined) ?? "", (v) => (draft[q.id] = v)}
+                  error={invalid ? t.missingOne : undefined}
                   {disabled}
                 />
-              {:else}
-                <TextInput
-                  id="q-{q.id}"
-                  type={q.type === "date" ? "date" : "text"}
-                  maxlength={q.type === "short" ? ANSWER_SHORT_MAX : undefined}
-                  value={(draft[q.id] as string | undefined) ?? ""}
-                  oninput={(e) => (draft[q.id] = (e.currentTarget as HTMLInputElement).value)}
-                  aria-invalid={invalid || undefined}
-                  aria-describedby={describedBy}
-                  class={q.type === "date" ? "max-w-[14rem]" : undefined}
-                  {disabled}
-                />
-              {/if}
-              {@render problem(q)}
+              </div>
             </div>
-          {:else if q.type === "choice" || q.type === "choices" || q.type === "yesno"}
-            {@const options =
-              q.type === "yesno"
-                ? [
-                    { value: true, label: t.yes },
-                    { value: false, label: t.no },
-                  ]
-                : (q.options ?? []).map((o) => ({ value: o, label: o }))}
-            <fieldset class="space-y-1.5" aria-describedby={describedBy}>
-              {@render heading(q, i + 1, true)}
-              <div class={cn("pt-1", q.type === "yesno" ? "flex gap-6" : "space-y-2")}>
-                {#each options as option, j (String(option.value))}
-                  {@const checked =
-                    q.type === "choices"
-                      ? Array.isArray(draft[q.id]) && (draft[q.id] as string[]).includes(option.value as string)
-                      : draft[q.id] === option.value}
-                  <label class="flex items-start gap-3 text-sm text-foreground cursor-pointer">
-                    <input
-                      id={j === 0 ? `q-${q.id}` : undefined}
-                      type={q.type === "choices" ? "checkbox" : "radio"}
+          {:else if q.type === "short" || q.type === "long"}
+            <div class="q" id="qb-{q.id}">
+              <label for="q-{q.id}">{@render words(q)}</label>
+              <div>
+                <Field
+                  roomy
+                  hideLabel
+                  id="q-{q.id}"
+                  label={q.label}
+                  area={q.type === "long"}
+                  rows={4}
+                  type="text"
+                  maxlength={q.type === "short" ? ANSWER_SHORT_MAX : q.type === "long" ? ANSWER_LONG_MAX : undefined}
+                  bind:value={() => (draft[q.id] as string | undefined) ?? "", (v) => (draft[q.id] = v)}
+                  error={invalid ? t.missingOne : undefined}
+                  {disabled}
+                />
+              </div>
+            </div>
+          {:else if q.type === "yesno"}
+            <fieldset class="q" id="qb-{q.id}" {disabled}>
+              <legend>{@render words(q)}</legend>
+              <div class="ticks">
+                <Tick round name="q-{q.id}" value="yes" checked={draft[q.id] === true} onChange={(on) => on && (draft[q.id] = true)} {disabled}>{t.yes}</Tick>
+                <Tick round name="q-{q.id}" value="no" checked={draft[q.id] === false} onChange={(on) => on && (draft[q.id] = false)} {disabled}>{t.no}</Tick>
+              </div>
+              {@render problem(q)}
+            </fieldset>
+          {:else if q.type === "choice" || q.type === "choices"}
+            <fieldset class="q" id="qb-{q.id}" {disabled}>
+              <legend>{@render words(q)}</legend>
+              <div class="ticks">
+                {#each q.options ?? [] as option (option)}
+                  {#if q.type === "choice"}
+                    <Tick
+                      round
                       name="q-{q.id}"
-                      {checked}
-                      onchange={(e) => {
-                        const on = (e.currentTarget as HTMLInputElement).checked;
-                        if (q.type === "choices") toggleChoice(q, option.value as string, on);
-                        else if (on) draft[q.id] = option.value;
-                      }}
-                      class={cn(choiceClass, "mt-0.5")}
-                      {disabled}
-                    />
-                    <span class="break-words">{option.label}</span>
-                  </label>
+                      value={option}
+                      checked={draft[q.id] === option}
+                      onChange={(on) => on && (draft[q.id] = option)}
+                      {disabled}>{option}</Tick
+                    >
+                  {:else}
+                    <Tick
+                      checked={Array.isArray(draft[q.id]) && (draft[q.id] as string[]).includes(option)}
+                      onChange={(on) => toggleChoice(q, option, on)}
+                      {disabled}>{option}</Tick
+                    >
+                  {/if}
                 {/each}
               </div>
               {@render problem(q)}
             </fieldset>
           {:else if q.type === "file"}
             {@const own = rows.map((row, index) => ({ row, index })).filter(({ row }) => row.questionId === q.id)}
-            <fieldset class="space-y-2" aria-describedby={describedBy}>
-              {@render heading(q, i + 1, true)}
+            <fieldset class="q" id="qb-{q.id}">
+              <legend>{@render words(q)}</legend>
               {#if own.length > 0}
-                <ul class="space-y-2">
+                <FileGroup>
                   {#each own as { row, index } (row.file)}
-                    <li>
-                      <FileRow
-                        name={row.file.name}
-                        size={formatSize(row.file.size)}
-                        status={phase === "sending" && row.status === "idle" ? "uploading" : row.status}
-                        kind="upload"
-                        percent={row.percent}
-                        onRemove={phase === "sending" ? undefined : () => removeRow(index)}
-                        removeLabel={d.remove(row.file.name)}
-                      />
-                    </li>
+                    <FileRow
+                      name={row.file.name}
+                      meta={formatSize(row.file.size)}
+                      state={row.status === "complete"
+                        ? "sent"
+                        : row.status === "error"
+                          ? "stopped"
+                          : row.status === "uploading"
+                            ? "sending"
+                            : phase === "sending"
+                              ? "waiting"
+                              : "ready"}
+                      progress={row.percent / 100}
+                      mark={row.status === "uploading" ? `${Math.floor(row.percent)}%` : undefined}
+                    >
+                      {#snippet action()}
+                        {#if phase !== "sending"}
+                          <Button kind="plain" size="sm" icon aria-label={d.remove(row.file.name)} onclick={() => removeRow(index)}>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+                          </Button>
+                        {/if}
+                      {/snippet}
+                    </FileRow>
                   {/each}
-                </ul>
+                </FileGroup>
               {/if}
-              <Button
-                id="q-{q.id}"
+              <button
                 type="button"
-                variant="secondary"
-                fullWidth={false}
+                class="drop"
+                class:over={dragOver === q.id}
                 onclick={() => pickFor(q.id)}
+                ondragover={(e) => {
+                  e.preventDefault();
+                  dragOver = q.id;
+                }}
+                ondragleave={() => (dragOver = null)}
+                ondrop={(e) => {
+                  e.preventDefault();
+                  dragOver = null;
+                  if (!disabled) addFiles(q.id, e.dataTransfer?.files);
+                }}
                 {disabled}
               >
-                <IconPaperclipRegular class="size-4" />
-                {own.length > 0 ? t.addFiles : t.chooseFiles}
-              </Button>
+                {own.length > 0 ? t.addFiles : t.dropFiles}
+              </button>
               {@render problem(q)}
             </fieldset>
           {/if}
         {/each}
 
         {#if showMissing && missing.length > 0}
-          <Alert tone="warning">{t.missing(missing.length)}</Alert>
+          <Notice kind="warn" title={t.missing(missing.length)} />
         {/if}
         {#if errorMessage}
-          <Alert tone="destructive">{errorMessage}</Alert>
+          <Notice kind="bad" title={errorMessage} />
         {/if}
         {#if phase === "sending" && stalled}
-          <Alert tone="warning">{d.reconnecting}</Alert>
+          <Notice kind="warn" title={d.reconnecting} />
         {/if}
 
-        {#if phase === "sending"}
-          <div class="flex flex-wrap items-center gap-3">
-            <Button type="button" fullWidth={false} disabled>{t.sending}</Button>
-            {#if rows.length > 0}
-              <Button type="button" variant="ghost" fullWidth={false} onclick={() => controller?.abort()}>
-                {d.cancel}
-              </Button>
-            {/if}
-          </div>
-        {:else}
-          <Button type="submit" fullWidth={false}>{t.send}</Button>
-        {/if}
+        <div class="foot">
+          <Button kind="primary" size="lg" wide type="submit" working={phase === "sending"}>
+            {phase === "sending" ? t.sending : t.send}
+          </Button>
+          {#if phase === "sending" && rows.length > 0}
+            <Button kind="plain" wide onclick={() => controller?.abort()}>{d.cancel}</Button>
+          {/if}
+          <p class="cap">{t.footnote(form.title)} <a href="/security">{d.howItWorks}</a></p>
+        </div>
       </form>
-    </Frame.Panel>
-  </Frame.Root>
+    </Sheet>
+  {/if}
+</div>
 
-  <p class="mt-6 flex items-start gap-2 text-xs text-muted-foreground">
-    <IconLockRegular class="size-4 shrink-0" />
-    <span>
-      {t.footnote(form.title)}
-      <TextLink href="/security">{d.howItWorks}</TextLink>
-    </span>
-  </p>
-{/if}
+<style>
+  .fv {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+    color: var(--t-ink);
+  }
+  .logo {
+    max-height: 56px;
+    max-width: 220px;
+    object-fit: contain;
+    object-position: left;
+  }
+  .message {
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  form {
+    display: grid;
+    gap: 24px;
+  }
+  .q {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .q legend {
+    padding: 0;
+    margin-bottom: 10px;
+  }
+  .lab {
+    display: block;
+    font-size: 16px;
+    font-weight: 520;
+    overflow-wrap: anywhere;
+  }
+  .star {
+    margin-left: 3px;
+    color: var(--t-red);
+  }
+  .hint {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--t-ink-2);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .narrow {
+    max-width: 14rem;
+  }
+  .bad {
+    font-size: 13.5px;
+    color: var(--t-red);
+  }
+  .ticks {
+    display: grid;
+    gap: 11px;
+  }
+  .ticks :global(.tick) {
+    font-size: 16px;
+    gap: 11px;
+  }
+  .ticks :global(.tick input) {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+  }
+  .q :global(.seg) {
+    border-radius: 11px;
+  }
+  .q :global(.seg button) {
+    height: 34px;
+    padding: 0 18px;
+    font-size: 14.5px;
+    border-radius: 9px;
+  }
+  .q :global(.seg .thumb) {
+    border-radius: 9px;
+  }
+  .drop {
+    width: 100%;
+    min-height: 6.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1px dashed var(--t-hair-2);
+    border-radius: 12px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--t-ink-2);
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  .drop.over {
+    border-color: var(--t-blue);
+    background: color-mix(in srgb, var(--t-blue) 6%, transparent);
+  }
+  .drop:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .drop:disabled {
+    cursor: not-allowed;
+    color: var(--t-ink-3);
+  }
+  .foot {
+    display: grid;
+    gap: 10px;
+  }
+  .foot :global(.btn.lg) {
+    height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .cap {
+    font-size: 13px;
+    color: var(--t-ink-2);
+    text-align: center;
+  }
+  .cap a {
+    color: var(--t-ink);
+  }
+  .stack {
+    display: grid;
+    gap: 12px;
+  }
+  .note {
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: var(--t-sink);
+    font-size: 15.5px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .receipt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--t-hair);
+    border-radius: 11px;
+  }
+  .receipt small {
+    display: block;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .receipt b {
+    font-size: 14.5px;
+    font-weight: 560;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

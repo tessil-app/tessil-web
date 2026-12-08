@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { isPaid } from "$lib/config/plans";
   import { afterNavigate, goto } from "$app/navigation";
   import { page } from "$app/stores";
   import { ModeWatcher, setMode } from "mode-watcher";
@@ -26,15 +27,8 @@
   import Button from "$lib/components/Button.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
   import Alert from "$lib/components/Alert.svelte";
-  import IconGearRegular from "phosphor-icons-svelte/IconGearRegular.svelte";
   import IconListRegular from "phosphor-icons-svelte/IconListRegular.svelte";
-  import IconTrayRegular from "phosphor-icons-svelte/IconTrayRegular.svelte";
-  import IconClipboardTextRegular from "phosphor-icons-svelte/IconClipboardTextRegular.svelte";
-  import IconUploadRegular from "phosphor-icons-svelte/IconUploadRegular.svelte";
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
-  import IconLockRegular from "phosphor-icons-svelte/IconLockRegular.svelte";
-  import IconLockOpenRegular from "phosphor-icons-svelte/IconLockOpenRegular.svelte";
-  import IconSignOutRegular from "phosphor-icons-svelte/IconSignOutRegular.svelte";
   import LanguageSuggestion from "$lib/components/LanguageSuggestion.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
   import { readChosenLocale, rememberLocale, uiLocale } from "$lib/i18n/app.svelte";
@@ -82,23 +76,6 @@ import { hrefFor } from "$lib/i18n/paths";
   // A vault can exist without a password. Then the dialog offers the
   // passkey and the recovery phrase, and no password field.
   let hasVaultPassword = $state(true);
-  // A free account has no portals of its own but can be given one.
-  let hasSharedPortals = $state(false);
-  let sharedCheckedFor: string | null = null;
-  $effect(() => {
-    const user = auth.user;
-    if (!user) {
-      hasSharedPortals = false;
-      sharedCheckedFor = null;
-      return;
-    }
-    if (user.tier === "pro" || user.tier === "max" || sharedCheckedFor === user.id) return;
-    sharedCheckedFor = user.id;
-    api
-      .listPortals()
-      .then((res) => (hasSharedPortals = res.portals.length > 0))
-      .catch(() => {});
-  });
 
   $effect(() => {
     if (!unlockOpen) return;
@@ -129,15 +106,12 @@ import { hrefFor } from "$lib/i18n/paths";
   });
 
   // For plans that include portals, and accounts someone shared one with.
-  const showPortals = $derived(
-    auth.user?.tier === "pro" || auth.user?.tier === "max" || hasSharedPortals,
-  );
-  const showForms = $derived(FORMS_ANNOUNCED && showPortals);
+  // Receive is there for every account; without the plan the page says what it needs.
+  const showForms = FORMS_ANNOUNCED;
 
   // Signed-out visitors get the pages that help them decide. Signed-in
   // people get their own pages instead; these stay in the footer for them.
   const publicLinks = $derived([
-    ...(PORTALS_ANNOUNCED ? [{ href: hrefFor("/portals", locale), label: c.portals }] : []),
     ...(FORMS_ANNOUNCED ? [{ href: hrefFor("/forms", locale), label: c.forms }] : []),
     ...(ACCESS_KEYS_ANNOUNCED ? [{ href: hrefFor("/cli", locale), label: c.cli }] : []),
     { href: hrefFor("/pricing", locale), label: c.pricing },
@@ -147,6 +121,11 @@ import { hrefFor } from "$lib/i18n/paths";
   // Header links are plain text; the current page is the darker one.
   const navLinkBase =
     "px-3 py-2 rounded-md transition-colors duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  // Signed in: the pages sit beside the logo and the current one is filled.
+  const appLinkBase =
+    "hidden sm:inline-flex items-center h-7 px-2.5 rounded-[7px] text-[13.5px] transition-colors duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  const appLinkInactive = "text-muted-foreground hover:text-foreground";
+  const appLinkActive = "bg-secondary text-foreground font-medium";
   const navLinkInactive = "text-muted-foreground hover:text-foreground";
   const navLinkActive = "text-foreground font-medium";
 
@@ -285,9 +264,16 @@ import { hrefFor } from "$lib/i18n/paths";
         : unlockPhrase.trim().length > 0),
   );
 
-  function userInitial(email: string): string {
-    return email.trim().charAt(0).toUpperCase() || "?";
+  // "lotte.noord@..." gives LN, "lotte@..." gives L.
+  function userInitials(email: string): string {
+    const parts = email.trim().split("@")[0].split(/[._-]+/).filter(Boolean);
+    return (parts.slice(0, 2).map((s) => s.charAt(0)).join("") || "?").toUpperCase();
   }
+
+  const planName = $derived(
+    isPaid(auth.user?.tier) ? "Pro" : c.planFree,
+  );
+  const signedIn = $derived(auth.loaded && auth.isAuthenticated && !!auth.user);
 </script>
 
 <!-- og:site_name / og:type / twitter:card / the default title all live statically
@@ -309,22 +295,20 @@ import { hrefFor } from "$lib/i18n/paths";
   <header
     bind:this={headerEl}
     bind:offsetHeight={headerHeight}
-    class={cn(
-      "sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200 ease-out",
-      // On a dark page the bar is invisible until something scrolls under
-      // it. A blur at the very top would pull in the light page edge and
-      // show as a pale strip.
-      isDarkTop
-        ? atTop
-          ? "dark border-transparent bg-transparent"
-          : "dark border-white/10 bg-[#07080d]/55 backdrop-blur-2xl backdrop-saturate-150"
-        : "border-border/40 bg-background/40 supports-[backdrop-filter]:bg-background/30 backdrop-blur-2xl backdrop-saturate-150",
-    )}
+    class="sticky top-0 z-40 pointer-events-none"
   >
+    <!-- A floating bar: the same panel, hairline and radius as the lists,
+         lined up with the page's content. Flat until something scrolls under it. -->
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-2.5">
     <div
       class={cn(
-        "mx-auto py-3 flex items-center justify-between gap-4",
-        "max-w-6xl px-4 sm:px-6",
+        "pointer-events-auto flex items-center justify-between gap-4 rounded-[14px] border py-1.5 pl-4 pr-2",
+        "backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-200 ease-out",
+        isDarkTop
+          ? "dark border-white/10 bg-[#0d0e10]/60 text-foreground"
+          : "border-border/60 bg-card/70",
+        !atTop && "shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
+        !atTop && !isDarkTop && "border-border",
       )}
     >
       <a
@@ -334,57 +318,57 @@ import { hrefFor } from "$lib/i18n/paths";
       >
         <Wordmark layout="horizontal" markSize={22} />
       </a>
+      {#if signedIn}
+        <nav class="flex flex-1 items-center gap-0.5" aria-label={c.pagesNav}>
+          <a
+            href="/dashboard"
+            aria-current={(isActive("/dashboard", true) || isActive("/dashboard/new")) ? "page" : undefined}
+            class={cn(appLinkBase, (isActive("/dashboard", true) || isActive("/dashboard/new")) ? appLinkActive : appLinkInactive)}
+          >
+            {c.send}
+          </a>
+          {#if showForms}
+            <a
+              href="/dashboard/forms"
+              aria-current={isActive("/dashboard/forms") ? "page" : undefined}
+              class={cn(appLinkBase, isActive("/dashboard/forms") ? appLinkActive : appLinkInactive)}
+            >
+              {c.receive}
+            </a>
+          {/if}
+        </nav>
+      {/if}
       <nav class="flex items-center gap-2 text-sm" aria-label={c.accountNav}>
         {#if auth.loaded}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
-            <a
-              href="/dashboard"
-              aria-current={(isActive("/dashboard", true) || isActive("/dashboard/new")) ? "page" : undefined}
-              class={cn(navLinkBase, "hidden sm:inline-flex", (isActive("/dashboard", true) || isActive("/dashboard/new")) ? navLinkActive : navLinkInactive)}
-            >
-              {c.transfers}
-            </a>
-            {#if showPortals}
-              <a
-                href="/dashboard/portals"
-                aria-current={isActive("/dashboard/portals") ? "page" : undefined}
-                class={cn(navLinkBase, "hidden sm:inline-flex", isActive("/dashboard/portals") ? navLinkActive : navLinkInactive)}
-              >
-                {c.portals}
-              </a>
-            {/if}
-            {#if showForms}
-              <a
-                href="/dashboard/forms"
-                aria-current={isActive("/dashboard/forms") ? "page" : undefined}
-                class={cn(navLinkBase, "hidden sm:inline-flex", isActive("/dashboard/forms") ? navLinkActive : navLinkInactive)}
-              >
-                {c.forms}
-              </a>
-            {/if}
-            <LanguageSwitch class="mx-1" />
             <DropdownMenu
               align="end"
               label={c.accountMenu}
-              triggerClass="p-1 hover:bg-accent text-muted-foreground hover:text-foreground"
+              menuClass="min-w-[15rem]"
+              triggerClass="rounded-[8px]"
             >
               {#snippet trigger()}
                 <span
-                  class="inline-flex items-center justify-center size-8 rounded-full bg-secondary text-secondary-foreground font-medium text-xs"
+                  class="inline-flex items-center justify-center size-7 rounded-[8px] bg-foreground text-background font-semibold text-[11px] tracking-[0.02em] transition-opacity duration-150 hover:opacity-85"
                   aria-hidden="true"
                 >
-                  {userInitial(email)}
+                  {userInitials(email)}
                 </span>
               {/snippet}
               {#snippet children(close)}
-                <div
-                  class="px-3 py-2 border-b border-border mb-1"
-                >
-                  <p class="text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {c.signedInAs}
-                  </p>
-                  <p class="text-sm text-foreground truncate" title={email}>{email}</p>
+                <div class="flex items-center justify-between gap-3 px-2 pt-1.5 pb-2 mb-1 border-b border-border">
+                  <p class="text-[12.5px] text-muted-foreground truncate" title={email}>{email}</p>
+                  <span
+                    class={cn(
+                      "shrink-0 rounded-[5px] px-1.5 py-px text-[11px] font-semibold",
+                      isPaid(auth.user?.tier)
+                        ? "bg-primary text-white"
+                        : "bg-secondary text-muted-foreground",
+                    )}
+                  >
+                    {planName}
+                  </span>
                 </div>
                 <!-- On a phone the page links live here; there is no room for them beside the logo. -->
                 <DropdownMenuItem
@@ -392,7 +376,6 @@ import { hrefFor } from "$lib/i18n/paths";
                   onSelect={() => { goto("/dashboard/new"); close(); }}
                   class="sm:hidden"
                 >
-                  <IconUploadRegular class="size-4 opacity-70" />
                   {c.newTransfer}
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -400,27 +383,15 @@ import { hrefFor } from "$lib/i18n/paths";
                   onSelect={() => { goto("/dashboard"); close(); }}
                   class={cn("sm:hidden", (isActive("/dashboard", true) || isActive("/dashboard/new")) && "bg-accent")}
                 >
-                  <IconListRegular class="size-4 opacity-70" />
-                  {c.transfers}
+                  {c.send}
                 </DropdownMenuItem>
-                {#if showPortals}
-                  <DropdownMenuItem
-                    href="/dashboard/portals"
-                    onSelect={() => { goto("/dashboard/portals"); close(); }}
-                    class={cn("sm:hidden", isActive("/dashboard/portals") && "bg-accent")}
-                  >
-                    <IconTrayRegular class="size-4 opacity-70" />
-                    {c.portals}
-                  </DropdownMenuItem>
-                {/if}
                 {#if showForms}
                   <DropdownMenuItem
                     href="/dashboard/forms"
                     onSelect={() => { goto("/dashboard/forms"); close(); }}
                     class={cn("sm:hidden", isActive("/dashboard/forms") && "bg-accent")}
                   >
-                    <IconClipboardTextRegular class="size-4 opacity-70" />
-                    {c.forms}
+                    {c.receive}
                   </DropdownMenuItem>
                 {/if}
                 <div class="my-1 h-px bg-border sm:hidden" role="separator"></div>
@@ -429,37 +400,36 @@ import { hrefFor } from "$lib/i18n/paths";
                   onSelect={() => { goto("/dashboard/settings/account"); close(); }}
                   class={isActive("/dashboard/settings") ? "bg-accent" : ""}
                 >
-                  <IconGearRegular class="size-4 opacity-70" />
                   {c.settings}
                 </DropdownMenuItem>
                 {#if auth.needsVaultSetup}
                   <DropdownMenuItem
                     onSelect={() => { goto("/setup/vault"); close(); }}
                   >
-                    <IconLockRegular class="size-4 opacity-70" />
                     {c.setUpVault}
                   </DropdownMenuItem>
                 {:else if vaultUnlocked}
                   <DropdownMenuItem
                     onSelect={() => { handleLock(); close(); }}
                   >
-                    <IconLockOpenRegular class="size-4 opacity-70" />
                     {c.lockVault}
                   </DropdownMenuItem>
                 {:else}
                   <DropdownMenuItem
                     onSelect={() => { close(); openUnlock(); }}
                   >
-                    <IconLockRegular class="size-4 opacity-70" />
                     {c.unlockVault}
                   </DropdownMenuItem>
                 {/if}
+                <div class="flex items-center justify-between gap-3 px-2 py-1 text-[13.5px] text-foreground">
+                  {c.language}
+                  <LanguageSwitch />
+                </div>
                 <div class="my-1 h-px bg-border" role="separator"></div>
                 <DropdownMenuItem
                   variant="destructive"
                   onSelect={() => { close(); handleLogout(); }}
                 >
-                  <IconSignOutRegular class="size-4 opacity-70" />
                   {c.signOut}
                 </DropdownMenuItem>
               {/snippet}
@@ -510,6 +480,7 @@ import { hrefFor } from "$lib/i18n/paths";
           {/if}
         {/if}
       </nav>
+    </div>
     </div>
   </header>
   <LanguageSuggestion />

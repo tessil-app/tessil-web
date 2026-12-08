@@ -3,25 +3,20 @@
   // form's private key from the member's vault.
 
   import { page } from "$app/stores";
-  import Alert from "$lib/components/Alert.svelte";
-  import BackLink from "$lib/components/BackLink.svelte";
-  import Badge from "$lib/components/Badge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import EmptyState from "$lib/components/EmptyState.svelte";
-  import FilterChips from "$lib/components/FilterChips.svelte";
-  import IconButton from "$lib/components/IconButton.svelte";
-  import Modal from "$lib/components/Modal.svelte";
-  import Notice from "$lib/components/Notice.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import PortalSharingDrawer from "$lib/components/PortalSharingDrawer.svelte";
-  import SearchField from "$lib/components/SearchField.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import * as Table from "$lib/components/table";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import List from "$lib/components/v3/List.svelte";
+  import ListRow from "$lib/components/v3/ListRow.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
   import ResponseDrawer from "$lib/components/form/ResponseDrawer.svelte";
   import ResponseSummary from "$lib/components/form/ResponseSummary.svelte";
-  import Tabs from "$lib/components/Tabs.svelte";
   import { api } from "$lib/api/client";
   import { saveDecryptedFile, StreamInterruptedError } from "$lib/download/saveFile";
   import { saveTextFile } from "$lib/download/saveTextFile";
@@ -35,10 +30,6 @@
   import { formatSize } from "$lib/utils";
   import { subscribeToVaultState } from "$lib/vault/client";
   import { unlockPrompt } from "$lib/vault/prompt.svelte";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconDownloadRegular from "phosphor-icons-svelte/IconDownloadRegular.svelte";
-  import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte";
-  import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte";
   import { onDestroy } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { formsAppMessages } from "$lib/i18n/messages/formsApp";
@@ -373,12 +364,6 @@
     }
   }
 
-  const cols = $derived(
-    hasFileQuestions
-      ? "grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,0.9fr)_minmax(0,0.8fr)]"
-      : "grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,0.8fr)]",
-  );
-
   const shortFmt = $derived(
     new Intl.DateTimeFormat(locale === "nl" ? "nl-NL" : undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }),
   );
@@ -393,261 +378,210 @@
 <Seo title={t.seoTitle(form?.title ?? null)} robots="noindex" />
 
 <PageLayout width="5xl">
-  {#if phase !== "ready"}
-    <BackLink href="/dashboard/forms" label={t.allForms} />
-  {/if}
+  <a class="back" href="/dashboard/forms">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" /></svg>
+    {t.allForms}
+  </a>
 
   {#if phase === "loading"}
-    <div role="status" aria-live="polite" class="flex flex-col items-center gap-4 py-16 text-info">
-      <Spinner class="size-8" aria-hidden="true" />
-      <p class="text-muted-foreground">{d.loading}</p>
-    </div>
+    <p class="quiet" role="status" aria-live="polite">{d.loading}</p>
   {:else if phase === "locked"}
-    <EmptyState title={auth.needsVaultSetup ? d.needsVault : d.vaultLocked} level={1}>
-      <p>{t.lockedBody}</p>
-      {#snippet actions()}
+    <Notice title={auth.needsVaultSetup ? d.needsVault : d.vaultLocked}>
+      {t.lockedBody}
+      {#snippet action()}
         {#if auth.needsVaultSetup}
-          <Button fullWidth={false} href="/setup/vault">{d.setUpVault}</Button>
+          <Button kind="plain" size="sm" href="/setup/vault">{d.setUpVault}</Button>
         {:else}
-          <Button fullWidth={false} onclick={() => unlockPrompt.request()}>{d.unlockVault}</Button>
+          <Button kind="plain" size="sm" onclick={() => unlockPrompt.request()}>{d.unlockVault}</Button>
         {/if}
       {/snippet}
-    </EmptyState>
+    </Notice>
   {:else if phase === "missing" || phase === "unreadable"}
-    <EmptyState title={phase === "missing" ? t.notFound : t.cantOpen} level={1}>
-      <p>
-        {phase === "missing"
-          ? t.notFoundBody
-          : d.cantOpenBody}
-      </p>
-      {#if errorMessage}
-        <Alert tone="destructive">{errorMessage}</Alert>
-      {/if}
-    </EmptyState>
+    <Notice kind={errorMessage ? "bad" : "plain"} title={phase === "missing" ? t.notFound : t.cantOpen}>
+      {errorMessage ?? (phase === "missing" ? t.notFoundBody : d.cantOpenBody)}
+    </Notice>
   {:else if form}
-    <PageHeader
-      title={form.title}
-      tagline={form.role === "member"
-        ? t.taglineMember
-        : t.taglineOwner}
-      back={{ href: "/dashboard/forms", label: t.allForms }}
-      align="left"
-    >
-      {#snippet badge()}
-        <Badge tone={form?.isDisabled || hasClosed(form?.closesAt) ? "muted" : "success"}>
-          {form?.isDisabled ? d.off : hasClosed(form?.closesAt) ? d.closed : t.open}
-        </Badge>
-      {/snippet}
-      {#snippet actions()}
-        {#if form?.role === "owner"}
-          <Button variant="secondary" fullWidth={false} class="whitespace-nowrap" href="/dashboard/forms/{form.id}/settings">
-            {t.editForm}
-          </Button>
-          <Button variant="secondary" fullWidth={false} class="whitespace-nowrap" onclick={() => (sharingOpen = true)}>
-            {sharingLabel}
-          </Button>
+    {@const over = form.isDisabled || hasClosed(form.closesAt)}
+    <header class="top">
+      <div class="what">
+        <div class="h">
+          <h1>{form.title}</h1>
+          <Status kind={over ? "off" : "ok"}>{form.isDisabled ? d.off : hasClosed(form.closesAt) ? d.closed : t.open}</Status>
+        </div>
+        <p class="quiet">{form.role === "member" ? t.taglineMember : t.taglineOwner}</p>
+      </div>
+      <div class="acts">
+        {#if form.role === "owner"}
+          <Button kind="plain" href="/dashboard/forms/{form.id}/settings">{t.editForm}</Button>
+          <Button kind="plain" onclick={() => (sharingOpen = true)}>{sharingLabel}</Button>
         {/if}
-        <Button fullWidth={false} class="whitespace-nowrap" onclick={copyLink}>
-          {copied ? d.copied : d.copyLink}
+        <Button kind="primary" onclick={copyLink}>
+          {#key copied}<span class="t-in">{copied ? d.copied : d.copyLink}</span>{/key}
         </Button>
-      {/snippet}
-    </PageHeader>
+      </div>
+    </header>
 
-    <div class="space-y-4">
+    <div class="stack">
       {#if errorMessage}
-        <Alert tone="destructive">{errorMessage}</Alert>
+        <Notice kind="bad" title={errorMessage} />
       {/if}
 
       {#if exportNote}
-        <Alert tone="warning" onClose={() => (exportNote = null)}>{exportNote}</Alert>
+        <Notice kind="warn" title={exportNote}>
+          {#snippet action()}
+            <Button kind="plain" size="sm" onclick={() => (exportNote = null)}>{t.gotIt}</Button>
+          {/snippet}
+        </Notice>
       {/if}
 
       {#if readyInvite}
-        <Notice>
-          {t.readyInvite(readyInvite.email)}
+        <Notice title={t.readyInvite(readyInvite.email)}>
           {#snippet action()}
-            <Button variant="secondary" fullWidth={false} onclick={() => (sharingOpen = true)}>{d.giveAccess}</Button>
+            <Button kind="plain" size="sm" onclick={() => (sharingOpen = true)}>{d.giveAccess}</Button>
           {/snippet}
         </Notice>
       {/if}
 
       {#if unreadable > 0}
-        <Alert tone="warning">
-          {t.unreadable(unreadable)}
-        </Alert>
+        <Notice kind="warn" title={t.unreadable(unreadable)} />
       {/if}
 
       {#if responses.length === 0}
-        <EmptyState title={t.emptyTitle}>
+        <div class="none first">
+          <Ghost state="asleep" size={56} />
+          <strong>{t.emptyTitle}</strong>
           <p>{t.emptyBody}</p>
-        </EmptyState>
+          <Button onclick={copyLink}>{copied ? d.copied : d.copyLink}</Button>
+        </div>
       {:else}
-        <Tabs
-          label={t.view}
-          value={view}
-          onChange={(v) => (v === "summary" ? void showSummary() : (view = v))}
-          tabs={[
-            { value: "responses", label: t.tabResponses },
-            { value: "summary", label: t.tabSummary },
-          ]}
-        />
-      {/if}
-
-      {#if responses.length > 0 && view === "summary"}
-        {#if loadingAll}
-          <p class="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Spinner aria-hidden="true" />
-            {t.loadingAll(responses.length)}
-          </p>
-        {:else if nextCursor}
-          <Alert tone="warning">
-            {t.newestOnly(responses.length)}
-          </Alert>
-        {/if}
-        {#if unreadAnswers > 0}
-          <Alert tone="warning">
-            {t.unreadAnswers(unreadAnswers)}
-          </Alert>
-        {/if}
-        <ResponseSummary {summaries} total={responses.length} onPick={pick} onOpen={(id) => (openId = id)} />
-      {:else if responses.length > 0}
-        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-          <SearchField
-            bind:value={query}
-            label={t.search}
-            placeholder={t.searchPlaceholder}
-            class="sm:w-80"
+        <div class="bar">
+          <Segmented
+            size="sm"
+            label={t.view}
+            value={view}
+            onChange={(v) => (v === "summary" ? void showSummary() : (view = v))}
+            options={[
+              { value: "responses", label: t.tabResponses },
+              { value: "summary", label: t.tabSummary },
+            ]}
           />
-          <FilterChips
-            label={d.show}
-            options={filters.map((f) => ({ value: f.id, label: f.label, count: counts[f.id] }))}
-            value={filter}
-            onChange={(v) => (filter = v)}
-          />
-          <Button
-            variant="secondary"
-            fullWidth={false}
-            class="py-2 px-3 text-sm whitespace-nowrap sm:ml-auto"
-            onclick={exportCsv}
-            disabled={exporting}
-          >
-            {exporting ? t.exporting : t.exportCsv}
-          </Button>
+          {#if view === "responses"}
+            <div class="search">
+              <Field label={t.search} hideLabel type="search" placeholder={t.searchPlaceholder} bind:value={query}>
+                {#snippet lead()}
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+                {/snippet}
+              </Field>
+            </div>
+            <Segmented
+              size="sm"
+              label={d.show}
+              bind:value={filter}
+              options={filters.map((f) => ({ value: f.id, label: counts[f.id] > 0 && f.id !== "all" ? `${f.label} ${counts[f.id]}` : f.label }))}
+            />
+            <span class="grow"></span>
+            <Button onclick={exportCsv} working={exporting}>{t.exportCsv}</Button>
+          {/if}
         </div>
 
-        {#if picked}
-          <div class="flex items-center gap-2 text-sm">
-            <span class="shrink-0 text-muted-foreground">{t.answered}</span>
-            <span class="inline-flex min-w-0 items-center gap-1 rounded-full bg-secondary py-1 pl-3 pr-1 text-foreground">
-              <span class="truncate">{picked.label}</span>
-              <button
-                type="button"
-                aria-label={t.showAll}
-                onclick={() => (picked = null)}
-                class="shrink-0 rounded-full p-1 text-muted-foreground transition-colors duration-150 ease-out hover:cursor-pointer hover:bg-accent hover:text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <IconXRegular class="size-3.5" />
-              </button>
-            </span>
-          </div>
-        {/if}
-
-        {#if visible.length === 0}
-          <div class="rounded-lg bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-            {t.noMatch}
-          </div>
+        {#if view === "summary"}
+          {#if loadingAll}
+            <p class="quiet" role="status">{t.loadingAll(responses.length)}</p>
+          {:else if nextCursor}
+            <Notice kind="warn" title={t.newestOnly(responses.length)} />
+          {/if}
+          {#if unreadAnswers > 0}
+            <Notice kind="warn" title={t.unreadAnswers(unreadAnswers)} />
+          {/if}
+          <ResponseSummary {summaries} total={responses.length} onPick={pick} onOpen={(id) => (openId = id)} />
         {:else}
-          {#snippet who(row: (typeof rows)[number])}
-            <div class="flex min-w-0 items-center gap-2 font-medium text-foreground {row.lead ? '' : 'font-mono'}">
-              <span class="truncate">{row.lead ?? row.response.reference}</span>
-              {#if row.isNew}
-                <Badge tone="info" class="font-sans">{d.newBadge}</Badge>
+          {#if picked}
+            <p class="chip">
+              <span class="quiet">{t.answered}</span>
+              <span class="tag">
+                <span>{picked.label}</span>
+                <button type="button" aria-label={t.showAll} onclick={() => (picked = null)}>
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+                </button>
+              </span>
+            </p>
+          {/if}
+
+          <div>
+            <List cols={hasFileQuestions ? "minmax(0, 1fr) 8.5rem 8rem 6.5rem" : "minmax(0, 1fr) 8.5rem 6.5rem"} actions="4rem">
+              {#snippet head()}
+                <span>{t.colResponse}</span>
+                <span class="r">{d.colReceived}</span>
+                {#if hasFileQuestions}<span class="r">{d.colFiles}</span>{/if}
+                <span class="r">{d.colDeleted}</span>
+              {/snippet}
+
+              {#each visible as row (row.response.id)}
+                {@const response = row.response}
+                <ListRow
+                  name={row.lead ?? response.reference}
+                  sub={[row.lead ? response.reference : null, row.second, response.answersUnreadable ? t.answersUnreadable : null]
+                    .filter(Boolean)
+                    .join(", ")}
+                  mark={row.isNew ? d.newBadge : undefined}
+                  current={openId === response.id}
+                  onOpen={() => (openId = response.id)}
+                >
+                  {#snippet cells()}
+                    <span class="num r wide">{shortFmt.format(new Date(response.createdAt))}</span>
+                    {#if hasFileQuestions}
+                      <span class="num r wide">
+                        {response.files.length > 0 ? `${response.files.length}, ${formatSize(response.totalBytes)}` : t.none}
+                      </span>
+                    {/if}
+                    <span class="num r" class:soon={row.soon}>{daysLeft(response.expiresAt)}</span>
+                  {/snippet}
+                  {#snippet actions()}
+                    {#if response.files.length > 0}
+                      <Button
+                        kind="plain"
+                        size="sm"
+                        icon
+                        aria-label={t.downloadFilesOf(response.reference)}
+                        onclick={() => downloadAll(response)}
+                        disabled={downloadingAll !== null && downloadingAll !== response.id}
+                        working={downloadingAll === response.id}
+                      >
+                        {#if allSaved(response)}
+                          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                        {:else}
+                          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M3 13.5h10" /></svg>
+                        {/if}
+                      </Button>
+                    {/if}
+                    <Button kind="plain" size="sm" icon aria-label={d.deleteRef(response.reference)} onclick={() => (confirmDeleteId = response.id)}>
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.6 8.5h5.8l.6-8.5" /></svg>
+                    </Button>
+                  {/snippet}
+                </ListRow>
+              {:else}
+                <div class="none">
+                  <strong>{t.noMatchTitle}</strong>
+                  <p>{t.noMatch}</p>
+                  <Button
+                    onclick={() => {
+                      query = "";
+                      filter = "all";
+                      picked = null;
+                    }}
+                  >
+                    {t.showAll}
+                  </Button>
+                </div>
+              {/each}
+            </List>
+
+            <div class="foot">
+              <span role="status">{t.showing(visible.length, responses.length, nextCursor !== null)}</span>
+              {#if nextCursor}
+                <Button size="sm" onclick={loadMore} working={isLoadingMore}>{d.showOlder}</Button>
               {/if}
             </div>
-            <div class="truncate text-xs text-muted-foreground">
-              {#if row.lead}<span class="font-mono">{row.response.reference}</span>{/if}
-              {#if row.lead && row.second}<span aria-hidden="true"> · </span>{/if}
-              {row.second ?? ""}
-              {#if row.response.answersUnreadable}
-                <span class="text-warning-foreground">{t.answersUnreadable}</span>
-              {/if}
-            </div>
-          {/snippet}
-
-          <Table.Root {cols} actions="sm">
-            {#snippet header()}
-              <div>{t.colResponse}</div>
-              <div>{d.colReceived}</div>
-              {#if hasFileQuestions}
-                <div>{d.colFiles}</div>
-              {/if}
-              <div>{d.colDeleted}</div>
-            {/snippet}
-
-            {#each visible as row (row.response.id)}
-              {@const response = row.response}
-              <Table.Row onclick={() => (openId = response.id)}>
-                {#snippet cells()}
-                  <div class="min-w-0">{@render who(row)}</div>
-                  <div class="text-muted-foreground">{shortFmt.format(new Date(response.createdAt))}</div>
-                  {#if hasFileQuestions}
-                    <div class="text-muted-foreground">
-                      {response.files.length > 0 ? `${response.files.length} · ${formatSize(response.totalBytes)}` : t.none}
-                    </div>
-                  {/if}
-                  <div class={row.soon ? "text-destructive-foreground" : "text-muted-foreground"}>
-                    {daysLeft(response.expiresAt)}
-                  </div>
-                {/snippet}
-
-                {#snippet stacked()}
-                  <div class="space-y-2">
-                    <div class="min-w-0">{@render who(row)}</div>
-                    <p class="text-xs text-muted-foreground">
-                      {shortFmt.format(new Date(response.createdAt))}
-                      {#if response.files.length > 0}
-                        · {d.files(response.files.length)}
-                      {/if}
-                      ·
-                      <span class={row.soon ? "text-destructive-foreground" : ""}>{d.deletedWhen(daysLeft(response.expiresAt))}</span>
-                    </p>
-                  </div>
-                {/snippet}
-
-                {#snippet actions()}
-                  {#if response.files.length > 0}
-                    <IconButton
-                      label={t.downloadFilesOf(response.reference)}
-                      onclick={() => downloadAll(response)}
-                      disabled={downloadingAll !== null}
-                    >
-                      {#if downloadingAll === response.id}
-                        <Spinner class="size-4" aria-hidden="true" />
-                      {:else if allSaved(response)}
-                        <IconCheckRegular class="size-4 text-success-foreground" />
-                      {:else}
-                        <IconDownloadRegular class="size-4" />
-                      {/if}
-                    </IconButton>
-                  {/if}
-                  <IconButton label={d.deleteRef(response.reference)} tone="destructive" onclick={() => (confirmDeleteId = response.id)}>
-                    <IconTrashRegular class="size-4" />
-                  </IconButton>
-                {/snippet}
-              </Table.Row>
-            {/each}
-          </Table.Root>
-        {/if}
-
-        <p class="text-xs text-muted-foreground" role="status">
-          {t.showing(visible.length, responses.length, nextCursor !== null)}
-        </p>
-
-        {#if nextCursor}
-          <div class="flex justify-center">
-            <Button variant="secondary" fullWidth={false} onclick={loadMore} disabled={isLoadingMore}>
-              {isLoadingMore ? d.loading : d.showOlder}
-            </Button>
           </div>
         {/if}
       {/if}
@@ -680,23 +614,193 @@
   />
 {/if}
 
-<Modal
-  open={confirmDeleteId !== null}
-  title={t.deleteTitle}
-  description={t.deleteBody}
-  onClose={() => (confirmDeleteId = null)}
->
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (confirmDeleteId = null)} disabled={isDeleting}>
-      {l.keep}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmDelete} disabled={isDeleting}>
-      {#if isDeleting}
-        <Spinner aria-hidden="true" />
-        {d.deleting}
-      {:else}
-        {t.deleteResponse}
-      {/if}
-    </Button>
+<Dialog open={confirmDeleteId !== null} title={t.deleteTitle} onClose={() => (confirmDeleteId = null)}>
+  {t.deleteBody}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (confirmDeleteId = null)} disabled={isDeleting}>{l.keep}</Button>
+    <Button kind="final" onclick={confirmDelete} working={isDeleting}>{t.deleteResponse}</Button>
   {/snippet}
-</Modal>
+</Dialog>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+    border-radius: 6px;
+  }
+  .back svg {
+    width: 14px;
+    height: 14px;
+  }
+  @media (hover: hover) {
+    .back:hover {
+      color: var(--t-ink);
+    }
+  }
+  .back:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-bottom: 22px;
+  }
+  .what {
+    min-width: 0;
+    display: grid;
+    gap: 5px;
+  }
+  .h {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    min-width: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .stack {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+  .search {
+    width: 17rem;
+    max-width: 100%;
+  }
+  .search svg {
+    width: 14px;
+    height: 14px;
+    color: var(--t-ink-3);
+    flex: none;
+  }
+  .grow {
+    flex: 1;
+  }
+  .chip {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 3px 0 10px;
+    border-radius: 7px;
+    background: var(--t-sink);
+    font-size: 13px;
+    color: var(--t-ink);
+  }
+  .tag span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag button {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    color: var(--t-ink-2);
+    cursor: pointer;
+  }
+  .tag svg {
+    width: 13px;
+    height: 13px;
+  }
+  @media (hover: hover) {
+    .tag button:hover {
+      color: var(--t-ink);
+      background: var(--t-sink);
+    }
+  }
+  .tag button:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 1px;
+  }
+  .soon {
+    color: var(--t-amber) !important;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 26px;
+    padding-top: 10px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .none {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 26px 16px;
+    color: var(--t-ink);
+  }
+  .none strong {
+    font-size: 15px;
+    font-weight: 560;
+  }
+  .none p {
+    max-width: 30rem;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .none.first {
+    padding: 56px 16px;
+  }
+  .none.first strong {
+    margin-top: 10px;
+  }
+  @media (max-width: 560px) {
+    .search {
+      width: 100%;
+    }
+  }
+</style>

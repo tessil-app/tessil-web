@@ -53,7 +53,7 @@
   <h2 class="text-lg font-semibold text-foreground">Wat wij kunnen zien</h2>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>Versleutelde bestanden, versleutelde bestandsnamen en de versleutelde titel van een transfer (als die er is)</li>
-    <li>Gegevens over een transfer: grootte, verloopdatum, tijdstippen</li>
+    <li>Gegevens over een transfer: hoeveel bestanden, de grootte van elk en het type dat je browser ervoor opgeeft (zoals PDF of JPEG), verloopdatum, tijdstippen en het aantal downloads</li>
     <li>Gegevens die nodig zijn om misbruik te behandelen en verkeer te begrenzen</li>
   </ul>
 </section>
@@ -65,6 +65,20 @@
     <li>De oorspronkelijke bestandsnamen</li>
     <li>De leesbare titel van een transfer</li>
     <li>Je sleutel</li>
+  </ul>
+</section>
+
+<section class="space-y-3" id="trust">
+  <h2 class="text-lg font-semibold text-foreground">Waar je nog op moet vertrouwen</h2>
+  <p class="text-muted-foreground">
+    Versleuteling in de browser maakt dat je ons niet hoeft te vertrouwen met je bestanden. Ze neemt
+    niet elke vorm van vertrouwen weg, en hier blijft die over.
+  </p>
+  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+    <li><strong>De pagina zelf.</strong> De versleuteling draait in code die onze site bij elk bezoek naar je browser stuurt. Wie die pagina aflevert, wij of Cloudflare, dat voor de site staat, zou een gewijzigde versie kunnen afleveren die je sleutel wegstuurt. Niets in het ontwerp maakt dat onmogelijk</li>
+    <li><strong>Wat het beperkt.</strong> De code is open source, de controles op de <a href={hrefFor("/verify", "nl")} class="text-primary underline underline-offset-2">controlepagina</a> kan iedereen op elk moment uitvoeren, en het programma voor de opdrachtregel draait code die je één keer installeerde in plaats van code die per bezoek wordt afgeleverd. Daardoor is knoeien te ontdekken en te vermijden. Het bewijst niet dat de pagina die één bezoeker kreeg de gepubliceerde was</li>
+    <li><strong>De link.</strong> De link is de sleutel. Wie hem in handen krijgt, kan de bestanden openen</li>
+    <li><strong>Nog geen onafhankelijke audit.</strong> Niemand buiten het project heeft de cryptografie beoordeeld</li>
   </ul>
 </section>
 
@@ -201,33 +215,31 @@
 </section>
 
 {#if PORTALS_ANNOUNCED}
-  <section class="space-y-3" id="portals">
-    <h2 class="text-lg font-semibold text-foreground">Portalen</h2>
+  <section class="space-y-3" id="two-way">
+    <h2 class="text-lg font-semibold text-foreground">Transfers waar anderen aan kunnen toevoegen</h2>
     <p class="text-muted-foreground">
-      Een portaal is een link waarmee anderen jou bestanden sturen. Het werkt als een transfer, maar
-      omgekeerd: de browser van de afzender versleutelt, en alleen jouw browser kan ontsleutelen.
+      Met het betaalde abonnement kan een afzender mensen met de link van een transfer er bestanden
+      aan laten toevoegen. Aan de versleuteling verandert niets: er is nog steeds één sleutel, en die
+      staat nog steeds alleen in de link.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Elk portaal heeft een eigen sleutelpaar, gemaakt in je browser. De privésleutel staat in je kluis en komt nooit leesbaar bij ons</li>
-      <li>De portaallink draagt een tweede sleutel in het fragment. Die opent in de browser van de afzender de naam van het portaal, de lijst met gevraagde documenten en de publieke sleutel. Wij bewaren die alleen op slot, dus we kunnen ze niet lezen en de publieke sleutel niet vervangen door een van onszelf</li>
-      <li>De browser van een afzender versleutelt elk bestand, de naam en de optionele notitie met een nieuwe sleutel, en sluit die zo op dat alleen de privésleutel van het portaal hem opent. De afzender kan zijn eigen levering daarna niet teruglezen, en andere afzenders ook niet</li>
-      <li>Afzenders hebben geen account nodig. We vragen niet wie ze zijn</li>
-      <li>Leveringen worden automatisch verwijderd na de periode die je abonnement bepaalt, en eerder als je ze verwijdert</li>
+      <li>Een toegevoegd bestand wordt in de browser van wie het toevoegt versleuteld met de sleutel van de transfer zelf, die in de link staat. Iedereen met de link kan het dus openen, en wij niet</li>
+      <li>Om te laten zien dat iemand die een bestand toevoegt de link heeft en niet alleen het adres van de transfer, leidt zijn browser een token af van de sleutel en stuurt dat mee. Het is niet terug te rekenen naar de sleutel, en wij bewaren er alleen een versleutelde vorm van</li>
+      <li>Wie de link heeft kan bestanden toevoegen. Wat er al staat veranderen of weghalen kan hij niet; alleen de eigenaar kan een bestand weghalen</li>
+      <li>Wie bestanden toevoegt heeft geen account nodig. We vragen niet wie het is</li>
+      <li>Toegevoegde bestanden worden met de transfer verwijderd, en eerder als de eigenaar ze weghaalt</li>
     </ul>
     <p class="text-muted-foreground">
-      <strong>Een portaal delen.</strong> Je kunt één ander account toegang geven. Je browser geeft
-      dat account de sleutels van het portaal, opgesloten voor zijn publieke sleutel en ondertekend
-      met de jouwe, zodat zijn browser ze alleen aanneemt als ze van jou komen. Wat wij niet voor je
-      kunnen bewijzen, is dat een publieke sleutel echt van de bedoelde persoon is. Daarvoor zijn de
-      twee korte codes op het deelscherm: zien jullie allebei dezelfde codes, dan heeft niemand
-      onderweg een sleutel vervangen. Sla je die vergelijking over, dan vertrouw je voor die ene stap
-      op onze server.
+      <strong>Waar dit niet tegen beschermt.</strong> Een link waarmee mensen bestanden kunnen
+      toevoegen is een gedeelde sleutel. Iedereen die hem heeft kan een bestand voorleggen aan alle
+      anderen die hem hebben, en wij kunnen niet controleren wat er wordt toegevoegd. Behandel een
+      bestand uit zo'n transfer zoals een bestand uit een gedeelde map, en geef de link alleen aan
+      mensen met wie je een map zou delen.
     </p>
     <p class="text-muted-foreground">
-      <strong>Wat wij van een portaal kunnen zien:</strong> dat het bestaat en van wie het is, of het
-      aan staat, wanneer er leveringen binnenkomen, hoeveel bestanden ze bevatten en hoe groot die
-      zijn, het e-mailadres dat je uitnodigt, en wanneer je het voor het laatst opende. Niet de naam,
-      niet wat je vraagt, niet de notities, de bestandsnamen of de bestanden.
+      <strong>Wat wij van zo'n transfer kunnen zien:</strong> dat hij toegevoegde bestanden aanneemt,
+      hoeveel er zijn toegevoegd, hoe groot ze zijn en wanneer ze binnenkwamen, en of de eigenaar er
+      een e-mail over wil. Niet wie ze toevoegde, niet hun namen, niet wat erin staat.
     </p>
   </section>
 {/if}
@@ -236,12 +248,14 @@
   <section class="space-y-3" id="forms">
     <h2 class="text-lg font-semibold text-foreground">Formulieren</h2>
     <p class="text-muted-foreground">
-      Een formulier is een link waarmee anderen jouw vragen beantwoorden. Eronder zit een portaal:
-      hetzelfde sleutelpaar in je kluis, dezelfde tweede sleutel in de link, en hetzelfde delen met
-      één ander account.
+      Een formulier is een link waarmee anderen jouw vragen beantwoorden en je bestanden sturen. Het
+      werkt als een transfer, maar omgekeerd: de browser van de bezoeker versleutelt, en alleen jouw
+      browser kan ontsleutelen.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Je vragen, hun opties en je teksten worden in je browser versleuteld en alleen op slot bewaard. De sleutel die ze voor een bezoeker opent staat in het fragment van de link, dat nooit bij ons komt</li>
+      <li>Elk formulier heeft een eigen sleutelpaar, gemaakt in je browser. De privésleutel staat in je kluis en komt nooit leesbaar bij ons</li>
+      <li>Je vragen, hun opties en je teksten worden in je browser versleuteld en alleen op slot bewaard, samen met de publieke sleutel van het formulier. De sleutel die ze voor een bezoeker opent staat in het fragment van de link, dat nooit bij ons komt, dus we kunnen ze niet lezen en de publieke sleutel niet vervangen door een van onszelf</li>
+      <li>Een bezoeker kan zijn eigen reactie daarna niet teruglezen, en andere bezoekers ook niet</li>
       <li>De browser van de bezoeker zet de antwoorden in één klein bestand en versleutelt dat met een nieuwe sleutel, zo opgesloten dat alleen de privésleutel van het formulier het opent. Bestanden die als antwoord worden meegestuurd, worden net zo versleuteld</li>
       <li>Het antwoordbestand wordt aangevuld tot een veelvoud van 1 KiB, zodat de grootte weinig zegt over hoeveel er geschreven is</li>
       <li>Wie antwoordt heeft geen account nodig. We vragen niet wie het is</li>
@@ -257,10 +271,20 @@
       antwoord waarvan de formulering afwijkt.
     </p>
     <p class="text-muted-foreground">
-      <strong>Wat wij van een formulier kunnen zien:</strong> dat het een formulier is en van wie, of
+      <strong>Een formulier delen.</strong> Je kunt één ander account toegang geven. Je browser geeft
+      dat account de sleutels van het formulier, opgesloten voor zijn publieke sleutel en ondertekend
+      met de jouwe, zodat zijn browser ze alleen aanneemt als ze van jou komen. Wat wij niet voor je
+      kunnen bewijzen, is dat een publieke sleutel echt van de bedoelde persoon is. Daarvoor zijn de
+      twee korte codes op het deelscherm: zien jullie allebei dezelfde codes, dan heeft niemand
+      onderweg een sleutel vervangen. Sla je die vergelijking over, dan vertrouw je voor die ene stap
+      op onze server.
+    </p>
+    <p class="text-muted-foreground">
+      <strong>Wat wij van een formulier kunnen zien:</strong> dat het bestaat en van wie het is, of
       het aan staat, de sluitingsdatum als die er is, wanneer er reacties binnenkomen, hoeveel
-      bestanden ze bevatten en hoe groot die zijn. Niet de naam, niet de vragen of hun opties, niet
-      de antwoorden, de bestandsnamen of de bestanden.
+      bestanden ze bevatten en hoe groot die zijn, het e-mailadres dat je uitnodigt, en wanneer je
+      het voor het laatst opende. Niet de naam, niet de vragen of hun opties, niet de antwoorden, de
+      bestandsnamen of de bestanden.
     </p>
   </section>
 {/if}

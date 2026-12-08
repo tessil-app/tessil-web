@@ -1,11 +1,10 @@
-import { error } from "@sveltejs/kit";
-import { PORTALS_ANNOUNCED } from "$lib/config/launch";
+import { error, redirect } from "@sveltejs/kit";
+import { FORMS_ANNOUNCED } from "$lib/config/launch";
 
-// Real HTML at build time, like the other public pages, once it is announced.
-export const ssr = true;
-export const prerender = PORTALS_ANNOUNCED;
+// Portals are no longer offered (ADR-0018). Old links land on forms.
+export const prerender = FORMS_ANNOUNCED;
 
-// The page exists only once portals are announced.
 export const load = () => {
-  if (!PORTALS_ANNOUNCED) error(404, "Not found");
+  if (!FORMS_ANNOUNCED) error(404, "Not found");
+  redirect(308, "/forms");
 };

@@ -23,7 +23,6 @@ function pages({ portals, forms }: Shown): { path: string; sources: string[] }[]
   const msg = (name: string) => `src/lib/i18n/messages/${name}.ts`;
   return [
     { path: "/", sources: ["src/routes/+page.svelte", msg("home"), msg("send")] },
-    ...(portals ? [{ path: "/portals", sources: ["src/routes/portals", msg("portals")] }] : []),
     ...(forms ? [{ path: "/forms", sources: ["src/routes/forms/+page.svelte", msg("forms")] }] : []),
     { path: "/pricing", sources: ["src/routes/pricing", msg("pricing"), "src/lib/config/plans.ts"] },
     { path: "/what-we-store", sources: ["src/routes/what-we-store", msg("whatWeStore")] },

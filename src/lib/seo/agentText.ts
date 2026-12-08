@@ -9,7 +9,7 @@ import { LAST_VERIFIED, LAST_VERIFIED_ISO, comparisons, type Cell, type Comparis
 import { LAST_VERIFIED_NL, comparisonsNl } from "$lib/compare/comparisons.nl";
 import { RECEIVING_VERIFIED_ISO } from "$lib/compare/receiving";
 import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
-import { PLANS } from "$lib/config/plans";
+import { euro, PLANS } from "$lib/config/plans";
 import { SITE_URL } from "$lib/config/site";
 import type { Locale } from "$lib/i18n/locale";
 import { ROUNDUP_SLUG, ROUNDUP_SLUG_NL, roundupMarkdown, roundupText } from "$lib/compare/roundup";
@@ -120,7 +120,7 @@ export function allComparisonDocs() {
 
 function planLines(): string[] {
   return PLANS.map((p) => {
-    const price = p.price ? `€${p.price.monthly} a month or €${p.price.annual} a year` : "free";
+    const price = p.price ? `€${euro(p.price.monthly)} a month or €${euro(p.price.annual)} a year` : "free";
     return `- **${p.name}** (${price}): ${p.features.join("; ")}.`;
   });
 }
@@ -139,17 +139,17 @@ const ABOUT = [
   "- Built in the Netherlands. The site is in English and Dutch.",
   ...(PORTALS_ANNOUNCED
     ? [
-        "- Portals (paid plans): a lasting link where clients send you files, encrypted in their browser to a key only the portal's members hold. Optional checklist, closing date, password, logo, and files sent back. Senders need no account.",
+        "- Two-way transfers (any account): the sender can let people with the link add files to a transfer. Added files use the transfer's own key, so everyone with the link can open them.",
       ]
     : []),
   ...(FORMS_ANNOUNCED
     ? [
-        "- Forms (paid plans): questions people answer through a link; questions and answers are encrypted end to end, including file answers. Summary and CSV export are made in the owner's browser.",
+        "- Forms (Pro): questions people answer through a link; questions and answers are encrypted end to end, including file answers. Summary and CSV export are made in the owner's browser.",
       ]
     : []),
   "- A command-line tool and MCP server (`npx tessil`) send and fetch files without a browser; it never gives an AI assistant the link.",
   "",
-  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on paid plans; uploads must finish within 4 hours.",
+  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on Pro; uploads must finish within 4 hours.",
 ];
 
 const PAGES: { title: string; path: string; about: string }[] = [
@@ -158,7 +158,6 @@ const PAGES: { title: string; path: string; about: string }[] = [
   { title: "Verify it yourself", path: "/verify", about: "how to check the claims in the browser and the source" },
   { title: "What we store", path: "/what-we-store", about: "every piece of data an account or transfer leaves on the server" },
   { title: "Pricing", path: "/pricing", about: "plans, limits and cancelling" },
-  ...(PORTALS_ANNOUNCED ? [{ title: "Portals", path: "/portals", about: "receiving files from clients" }] : []),
   ...(FORMS_ANNOUNCED ? [{ title: "Forms", path: "/forms", about: "end-to-end encrypted forms" }] : []),
   { title: "Command-line tool", path: "/cli", about: "the CLI and MCP server" },
   { title: "Privacy policy", path: "/privacy", about: "" },

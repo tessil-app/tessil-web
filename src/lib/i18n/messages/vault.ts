@@ -77,6 +77,22 @@ const en = {
 
   setup: {
     seoTitle: "Set up your vault - Tessil",
+    loading: "One moment…",
+    step: (n: number) => `Step ${n} of 2`,
+    why: "The vault is a key that only you hold. With it, this account can:",
+    gets: [
+      "Show the names of what you sent",
+      "Copy a transfer's link again, and add files to it later",
+      "Open answers to your forms",
+    ],
+    show: "Show",
+    hide: "Hide",
+    strengthLabel: "Password strength",
+    noReset: "This password never leaves your browser, so we cannot reset it. The next step gives you 12 words as the way back in.",
+    passkeyFailedTitle: "The passkey did not work.",
+    tick: "I saved these 12 words",
+    tickHelp: "We will not show them again, and we cannot recover them for you.",
+    finish: "Finish",
     title: "Set up your vault",
     phraseTitle: "Save your recovery phrase",
     taglinePhrasePasskey:
@@ -98,7 +114,7 @@ const en = {
     or: "or",
     usePassword: "Use a password instead",
     notNow: "Not now",
-    later: "you can send without a vault and set one up later.",
+    later: "without a vault you can send, but not see names or add files to a transfer later.",
     vaultPassword: "Vault password",
     confirmPassword: "Confirm password",
     setupFailed: "Setup failed",
@@ -197,6 +213,22 @@ const nl: typeof en = {
 
   setup: {
     seoTitle: "Je kluis instellen - Tessil",
+    loading: "Een ogenblik…",
+    step: (n: number) => `Stap ${n} van 2`,
+    why: "De kluis is een sleutel die alleen jij hebt. Daarmee kan dit account:",
+    gets: [
+      "De namen tonen van wat je verstuurde",
+      "De link van een transfer opnieuw kopiëren, en er later bestanden aan toevoegen",
+      "Antwoorden op je formulieren openen",
+    ],
+    show: "Tonen",
+    hide: "Verbergen",
+    strengthLabel: "Sterkte van het wachtwoord",
+    noReset: "Dit wachtwoord verlaat je browser nooit, dus wij kunnen het niet resetten. In de volgende stap krijg je 12 woorden als weg terug.",
+    passkeyFailedTitle: "De passkey werkte niet.",
+    tick: "Ik heb deze 12 woorden bewaard",
+    tickHelp: "We tonen ze niet opnieuw, en wij kunnen ze niet voor je terughalen.",
+    finish: "Afronden",
     title: "Je kluis instellen",
     phraseTitle: "Bewaar je herstelzin",
     taglinePhrasePasskey:
@@ -219,7 +251,7 @@ const nl: typeof en = {
     or: "of",
     usePassword: "Gebruik een wachtwoord",
     notNow: "Niet nu",
-    later: "je kunt zonder kluis versturen en er later een instellen.",
+    later: "zonder kluis kun je versturen, maar geen namen zien of later bestanden aan een transfer toevoegen.",
     vaultPassword: "Kluiswachtwoord",
     confirmPassword: "Herhaal wachtwoord",
     setupFailed: "Instellen mislukt",

@@ -55,12 +55,12 @@
   aria-label={label}
   tabindex="-1"
   {onkeydown}
-  class={cn("relative inline-flex items-center rounded-lg bg-secondary p-1", className)}
+  class={cn("relative inline-flex items-center rounded-[9px] bg-secondary p-0.5", className)}
 >
   <span
     aria-hidden="true"
     class={cn(
-      "absolute inset-y-1 left-0 rounded-md bg-background shadow-sm ring-1 ring-border/60",
+      "absolute inset-y-0.5 left-0 rounded-[7px] bg-card shadow-[inset_0_0_0_1px_var(--input)]",
       ready && "transition-[transform,width] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none",
     )}
     style:width="{box.w}px"
@@ -76,7 +76,7 @@
       tabindex={on ? 0 : -1}
       onclick={() => onChange(tab.value)}
       class={cn(
-        "relative z-10 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ease-out hover:cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:active:scale-100 [transition-property:color,transform]",
+        "relative z-10 inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ease-out hover:cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:active:scale-100 [transition-property:color,transform]",
         on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
       )}
     >

@@ -25,7 +25,7 @@
   const interactive = $derived(href !== undefined || onclick !== undefined);
 
   const main =
-    "block min-w-0 flex-1 px-4 py-3 text-left text-sm rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
+    "block min-w-0 flex-1 px-4 py-2.5 text-left text-sm rounded-lg focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring";
 </script>
 
 {#snippet body()}

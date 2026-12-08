@@ -25,10 +25,10 @@
 
   const toneClasses: Record<Tone, string> = {
     destructive:
-      "bg-destructive/10 border-destructive/30 text-destructive-foreground",
-    success: "bg-success/10 border-success/30 text-success-foreground",
-    info: "bg-info/10 border-info/30 text-info-foreground",
-    warning: "bg-warning/10 border-warning/30 text-warning-foreground",
+      "bg-destructive/10 text-foreground",
+    success: "bg-success/10 text-foreground",
+    info: "bg-secondary text-foreground",
+    warning: "bg-warning/10 text-foreground",
   };
 
   const role = $derived(tone === "destructive" ? "alert" : "status");
@@ -39,7 +39,7 @@
   {role}
   aria-live={ariaLive}
   class={cn(
-    "rounded-md border p-4 space-y-2",
+    "rounded-md px-3 py-2.5 space-y-2",
     toneClasses[tone],
     className
   )}

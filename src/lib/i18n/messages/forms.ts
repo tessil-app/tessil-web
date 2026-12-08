@@ -12,6 +12,7 @@ const en = {
   tryEditor: "Try the editor",
   yourForms: "Open your forms",
   plans: "See the plans",
+  partOfPro: (eur: string) => `Part of Pro, €${eur} a month. Trying the editor is free.`,
 
   filmLabel: "The form editor: two questions are added, then the form is filled in and sent.",
   filmCaption: "The editor, recorded as it is. Add questions, try the form as a visitor, send.",
@@ -96,24 +97,22 @@ const en = {
       about: "Pick the language of the page. Visitors can switch to the other one themselves.",
     },
     {
-      name: "Your logo",
-      about: "Above the name, so the page looks like yours and not like ours.",
-      max: true,
-    },
-    {
       name: "A password",
       about: "The page shows nothing until it is entered. Change it whenever you like; the link stays.",
-      max: true,
     },
-  ] as { name: string; about: string; max?: boolean }[],
+    {
+      name: "Templates",
+      about: "Save a form's setup, sealed in your vault, and start the next one from it.",
+    },
+  ] as { name: string; about: string }[],
   optionsNote:
-    "People who answer need no account. Responses are deleted after 30 days, or 90 on Max, so export what you want to keep.",
+    "People who answer need no account. Responses are deleted after 90 days, so export what you want to keep.",
 
   askAway: "Ask away.",
-  askAwayBody:
-    "Build one now, without an account. Publishing it needs a paid plan: 3 forms of up to 15 questions on Pro, 10 forms of up to 50 on Max.",
+  askAwayBody: (eur: string) =>
+    `Build one now, without an account. Publishing it is part of Pro, €${eur} a month: 10 forms of up to 50 questions each.`,
   onlyFiles: "Only need files from people?",
-  seePortals: "Have a look at portals",
+  justFiles: "Start a form with \"Just files\": one question, nothing else.",
 };
 
 const nl: typeof en = {
@@ -125,6 +124,7 @@ const nl: typeof en = {
   tryEditor: "Probeer de editor",
   yourForms: "Open je formulieren",
   plans: "Bekijk de abonnementen",
+  partOfPro: (eur: string) => `Onderdeel van Pro, € ${eur} per maand. De editor proberen is gratis.`,
 
   filmLabel: "De formuliereditor: er worden twee vragen toegevoegd, daarna wordt het formulier ingevuld en verstuurd.",
   filmCaption: "De editor, opgenomen zoals hij is. Vragen toevoegen, het formulier proberen als bezoeker, versturen.",
@@ -209,24 +209,22 @@ const nl: typeof en = {
       about: "Kies de taal van de pagina. Bezoekers kunnen zelf naar de andere overschakelen.",
     },
     {
-      name: "Je logo",
-      about: "Boven de naam, zodat de pagina eruitziet als die van jou en niet als die van ons.",
-      max: true,
-    },
-    {
       name: "Een wachtwoord",
       about: "De pagina toont niets tot het is ingevuld. Wijzig het wanneer je wilt; de link blijft.",
-      max: true,
+    },
+    {
+      name: "Sjablonen",
+      about: "Bewaar de opzet van een formulier, verzegeld in je kluis, en begin het volgende ermee.",
     },
   ],
   optionsNote:
-    "Wie antwoordt heeft geen account nodig. Reacties worden verwijderd na 30 dagen, of 90 bij Max, dus exporteer wat je wilt bewaren.",
+    "Wie antwoordt heeft geen account nodig. Reacties worden verwijderd na 90 dagen, dus exporteer wat je wilt bewaren.",
 
   askAway: "Vraag maar raak.",
-  askAwayBody:
-    "Bouw er nu een, zonder account. Publiceren vraagt een betaald abonnement: 3 formulieren van maximaal 15 vragen bij Pro, 10 formulieren van maximaal 50 bij Max.",
+  askAwayBody: (eur: string) =>
+    `Bouw er nu een, zonder account. Publiceren hoort bij Pro, € ${eur} per maand: 10 formulieren van elk maximaal 50 vragen.`,
   onlyFiles: "Heb je alleen bestanden van mensen nodig?",
-  seePortals: "Bekijk portalen",
+  justFiles: "Begin een formulier met \"Alleen bestanden\": één vraag, verder niets.",
 };
 
 export const formsMessages: Record<Locale, typeof en> = { en, nl };

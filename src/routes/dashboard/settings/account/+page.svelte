@@ -70,6 +70,17 @@
   }
 </script>
 
+<!-- One group, so the rows keep their shared lines. -->
+<div>
+{#if auth.user}
+  {@const email = auth.user.email}
+  <DividerRow title={t.emailTitle} body={t.emailBody}>
+    {#snippet actions()}
+      <span class="text-[13px] text-muted-foreground">{email}</span>
+    {/snippet}
+  </DividerRow>
+{/if}
+
 <PlanRow />
 
 <LanguageRow />
@@ -114,7 +125,7 @@
 >
   {#snippet actions()}
     {#if !confirming}
-      <Button variant="ghost" fullWidth={false} onclick={startConfirm}>
+      <Button variant="destructive" fullWidth={false} onclick={startConfirm}>
         {t.deleteAccount}
       </Button>
     {/if}
@@ -161,3 +172,4 @@
     {/if}
   {/snippet}
 </DividerRow>
+</div>

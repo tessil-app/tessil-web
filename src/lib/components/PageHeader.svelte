@@ -37,7 +37,7 @@
   <div class={cn(!isCenter && "flex flex-wrap items-end justify-between gap-x-4 gap-y-4")}>
     <div class={cn("flex flex-col gap-2 min-w-0", isCenter && "items-center")}>
       <div class={cn("flex flex-wrap items-center gap-x-3 gap-y-2", isCenter && "justify-center")}>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground break-words min-w-0">
+        <h1 class="text-[26px] leading-[1.1] font-[520] tracking-[-0.03em] text-foreground break-words min-w-0">
           {title}
         </h1>
         {#if badge}

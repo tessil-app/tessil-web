@@ -15,15 +15,15 @@
 
 <section
   class={cn(
-    "flex flex-col border-t border-border py-6 px-1 last:pb-2",
+    "flex flex-col border-t border-border py-3 last:border-b",
     className
   )}
 >
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div class="flex-1 basis-64 min-w-0">
-      <h3 class="text-sm font-medium text-foreground">{title}</h3>
+      <h3 class="text-[13.5px] font-medium text-foreground">{title}</h3>
       {#if body}
-        <p class="mt-0.5 text-xs text-muted-foreground text-pretty">
+        <p class="text-[12.5px] leading-snug text-muted-foreground text-pretty">
           {body}
         </p>
       {/if}
@@ -36,7 +36,7 @@
   </div>
 
   {#if expanded}
-    <div class="w-full mt-4 flex flex-col gap-3">
+    <div class="w-full mt-3 flex flex-col gap-3 [&:not(:has(*))]:hidden">
       {@render expanded()}
     </div>
   {/if}

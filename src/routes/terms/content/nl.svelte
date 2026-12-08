@@ -11,6 +11,11 @@
     Door Tessil ("de Dienst") te gebruiken, ga je akkoord met deze voorwaarden. Ga je niet akkoord,
     gebruik de Dienst dan niet.
   </p>
+  <p class="text-muted-foreground">
+    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland, als
+    nevenproject en niet als geregistreerd bedrijf. Deze voorwaarden zijn een overeenkomst met hem.
+    Komt er een bedrijf voor Tessil, dan komen de naam en het registratienummer hier te staan.
+  </p>
 </section>
 
 <section class="space-y-3">
@@ -24,8 +29,8 @@
       je verstuurde, en transfers die langer geldig blijven.
     </p>
     <p class="text-muted-foreground">
-      Betaalde abonnementen voegen portalen toe: links waarmee anderen jou bestanden sturen. Wat een
-      abonnement bevat en kost, staat op de
+      Het betaalde abonnement voegt formulieren toe, waarmee anderen jou antwoorden en bestanden
+      sturen, en meer ruimte. Wat het abonnement bevat en kost, staat op de
       <a href={hrefFor("/pricing", "nl")} class="text-primary underline underline-offset-2">prijspagina</a>.
     </p>
   {:else}
@@ -39,22 +44,22 @@
 
 {#if PORTALS_ANNOUNCED}
   <section class="space-y-3">
-    <h2 class="text-xl font-semibold text-foreground">Portalen</h2>
+    <h2 class="text-xl font-semibold text-foreground">Transfers waar anderen aan kunnen toevoegen</h2>
     <p class="text-muted-foreground">
-      Heb je een portaal, dan bepaal jij wie de link krijgt, wat je mensen vraagt te sturen, en wat
-      je doet met wat binnenkomt. Jij bent verantwoordelijk voor een rechtmatige grond om het te
-      verzamelen en voor het informeren van de afzenders over hoe je het gebruikt. Wij bewaren het
-      voor je in een vorm die wij niet kunnen lezen.
+      Laat je mensen met de link van een transfer er bestanden aan toevoegen, dan bepaal jij wie die
+      link krijgt. Iedereen met de link kan alles in de transfer openen, ook wat anderen toevoegen.
+      Jij bent verantwoordelijk voor wat je mensen vraagt toe te voegen en voor het vertellen wie het
+      verder kan zien.
     </p>
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-      <li>Leveringen worden automatisch verwijderd na de periode die je abonnement bepaalt. Download wat je wilt bewaren; daarna kunnen wij het niet terughalen</li>
-      <li>Raak je elke manier kwijt om je kluis te openen, dan kunnen wij je portalen niet voor je openen</li>
-      <li>Gebruik een portaal niet om inhoud te verzamelen die deze voorwaarden verbieden. We kunnen een portaal uitzetten dat voor misbruik is gemeld</li>
-      <li>Eindigt je abonnement, dan nemen je portalen geen bestanden meer aan. Wat er al in staat, blijft tot het verloopt</li>
+      <li>Toegevoegde bestanden worden verwijderd wanneer de transfer wordt verwijderd. Je kunt er een eerder weghalen, en je kunt het toevoegen op elk moment stopzetten</li>
+      <li>Wie een bestand toevoegt, kan het niet zelf terugnemen. Alleen de eigenaar van de transfer kan het weghalen</li>
+      <li>Gebruik zo'n transfer niet om inhoud te verzamelen of te verspreiden die deze voorwaarden verbieden. We kunnen een transfer verwijderen die voor misbruik is gemeld</li>
+      <li>Eindigt je abonnement, dan nemen je transfers geen toegevoegde bestanden meer aan. Wat er al in staat, blijft tot het verloopt</li>
     </ul>
     <p class="text-muted-foreground">
-      Stuur je bestanden via iemands portaal, dan stuur je ze naar die persoon, niet naar ons. Vragen
-      over wat ermee gebeurt, stel je aan wie je de link gaf.
+      Voeg je bestanden toe aan iemands transfer, dan deel je ze met iedereen die de link heeft, niet
+      met ons. Vragen over wat ermee gebeurt, stel je aan wie je de link gaf.
     </p>
   </section>
 
@@ -92,7 +97,7 @@
     <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
       <li><strong>Verlenging.</strong> Een abonnement wordt vooraf betaald, per maand of per jaar, en verlengt automatisch tot je opzegt</li>
       <li><strong>Opzeggen.</strong> Je kunt op elk moment opzeggen in je accountinstellingen. Het abonnement loopt dan tot het eind van de periode die je hebt betaald en wordt niet verlengd</li>
-      <li><strong>Na afloop van een abonnement.</strong> Je account gaat terug naar het gratis abonnement. Je portalen nemen geen bestanden meer aan; wat er al in staat, blijft voor je beschikbaar tot het verloopt. Versturen blijft werken zoals altijd</li>
+      <li><strong>Na afloop van een abonnement.</strong> Je account gaat terug naar het gratis abonnement. Je formulieren nemen geen reacties meer aan en je transfers geen toegevoegde bestanden; wat er al in staat, blijft voor je beschikbaar tot het verloopt. Versturen blijft werken zoals altijd</li>
       <li><strong>Terugbetaling.</strong> Bedenk je je binnen 14 dagen na je eerste betaling, mail dan naar <a href="mailto:hello@tessil.app" class="text-primary underline underline-offset-2">hello@tessil.app</a> en je krijgt het volledig terug. Daarna wordt een begonnen periode niet terugbetaald, behalve waar de wet je dat recht geeft</li>
       <li><strong>Mislukte betalingen.</strong> Kan een verlenging niet worden geïnd, dan probeert Polar het opnieuw. Mislukt het dan nog, dan eindigt het abonnement</li>
       <li><strong>Prijswijzigingen.</strong> We laten het je minstens 30 dagen voordat een nieuwe prijs voor je verlenging geldt per e-mail weten, zodat je eerst kunt opzeggen</li>

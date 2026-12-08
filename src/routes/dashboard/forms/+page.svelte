@@ -3,28 +3,24 @@
   // delete. Titles and links are decrypted in the browser, so they need an
   // unlocked vault. A form is a portal underneath (ADR-0016).
 
-  import TextLink from "$lib/components/TextLink.svelte";
   import { goto } from "$app/navigation";
-  import Alert from "$lib/components/Alert.svelte";
-  import Badge from "$lib/components/Badge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DetailItem from "$lib/components/DetailItem.svelte";
-  import DetailList from "$lib/components/DetailList.svelte";
-  import DropdownMenu from "$lib/components/DropdownMenu.svelte";
-  import DropdownMenuItem from "$lib/components/DropdownMenuItem.svelte";
-  import EmptyState from "$lib/components/EmptyState.svelte";
-  import Modal from "$lib/components/Modal.svelte";
-  import Notice from "$lib/components/Notice.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import * as Table from "$lib/components/table";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import List from "$lib/components/v3/List.svelte";
+  import ListRow from "$lib/components/v3/ListRow.svelte";
+  import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
+  import { toast } from "$lib/components/v3/toast.svelte";
   import { api } from "$lib/api/client";
   import { ApiError } from "$lib/api/client";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import { PRO_PRICE, euro } from "$lib/config/plans";
   import { saveTemplate, TEMPLATE_NAME_MAX } from "$lib/form/templates";
-  import { DEFAULT_LOCALE } from "$lib/i18n/locale";
+  import { DEFAULT_LOCALE, HTML_LANG } from "$lib/i18n/locale";
   import { loadMyPortals, type MyPortal } from "$lib/portal/client";
   import { openMemberPortal } from "$lib/portal/deposits";
   import { hasClosed } from "$lib/portal/keys";
@@ -33,7 +29,6 @@
   import { formatSize } from "$lib/utils";
   import { isUnlocked, subscribeToVaultState } from "$lib/vault/client";
   import { unlockPrompt } from "$lib/vault/prompt.svelte";
-  import IconDotsThreeRegular from "phosphor-icons-svelte/IconDotsThreeRegular.svelte";
   import { onDestroy } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { hrefFor } from "$lib/i18n/paths";
@@ -51,7 +46,6 @@
   let errorMessage = $state<string | null>(null);
   let vaultUnlocked = $state(false);
 
-  let copiedId = $state<string | null>(null);
   let busyId = $state<string | null>(null);
   let confirmDeleteId = $state<string | null>(null);
   let isDeleting = $state(false);
@@ -100,10 +94,6 @@
     if (!portal.link) return;
     try {
       await navigator.clipboard.writeText(portal.link);
-      copiedId = portal.id;
-      setTimeout(() => {
-        if (copiedId === portal.id) copiedId = null;
-      }, 2000);
     } catch {
       errorMessage = l.errors.copy;
     }
@@ -118,6 +108,7 @@
       portals = portals.map((p) =>
         p.id === portal.id ? { ...p, isDisabled: !portal.isDisabled } : p,
       );
+      toast.say(portal.isDisabled ? t.switchedOn : t.switchedOff);
     } catch (err) {
       errorMessage = err instanceof Error ? err.message : t.errors.update;
     } finally {
@@ -209,7 +200,6 @@
   let templateName = $state("");
   let savingTemplate = $state(false);
   let templateError = $state<string | null>(null);
-  let templateSaved = $state<string | null>(null);
 
   function askTemplate(portal: MyPortal) {
     templateOf = portal;
@@ -243,7 +233,7 @@
         templateError = l.errors.locked;
         return;
       }
-      templateSaved = templateName.trim();
+      toast.say(t.templateSaved(templateName.trim()));
       templateOf = null;
     } catch (err) {
       templateError =
@@ -258,398 +248,333 @@
   }
 
   const dateFmt = $derived(
-    new Intl.DateTimeFormat(locale === "nl" ? "nl-NL" : undefined, { year: "numeric", month: "short", day: "numeric" }),
+    new Intl.DateTimeFormat(HTML_LANG[locale], { year: "numeric", month: "short", day: "numeric" }),
   );
+
+  function nameOf(portal: MyPortal): string {
+    if (portal.state === "open") return portal.title ?? "";
+    if (portal.state === "invited") return t.from(portal.sharedBy?.email ?? l.someone);
+    return portal.state === "locked" ? t.locked : t.unreadable;
+  }
+
+  function subOf(portal: MyPortal): string {
+    if (portal.state === "unreadable") return t.unreadableNote(portal.role === "owner");
+    if (portal.state === "invited") return l.invitedNote;
+    const made = l.created(dateFmt.format(new Date(portal.createdAt)));
+    return portal.role === "member" ? `${made}, ${l.sharedBy(portal.sharedBy?.email ?? l.someoneElse)}` : made;
+  }
+
+  function statusOf(portal: MyPortal): { label: string; kind: "ok" | "new" | "off" } {
+    if (portal.state === "invited") return { label: l.waiting, kind: "new" };
+    if (portal.isDisabled) return { label: l.off, kind: "off" };
+    if (hasClosed(portal.closesAt)) return { label: l.closed, kind: "off" };
+    return { label: t.open, kind: "ok" };
+  }
+
+  function openRow(portal: MyPortal) {
+    if (portal.state === "open") void goto(`/dashboard/forms/${portal.id}`);
+    else if (portal.state === "invited") void openAccept(portal);
+    else if (portal.state === "locked") unlockPrompt.request();
+  }
+
+  type MoreItem = { label: string; onSelect: () => void; careful?: boolean; disabled?: boolean };
+
+  function moreOf(portal: MyPortal): MoreItem[] {
+    const busy = busyId === portal.id;
+    const items: MoreItem[] = [];
+    if (portal.link) items.push({ label: l.copyLink, onSelect: () => void copyLink(portal) });
+    if (portal.role === "member") {
+      items.push({
+        label: portal.state === "invited" ? l.decline : l.leave,
+        careful: true,
+        disabled: busy,
+        onSelect: () => (leaveId = portal.id),
+      });
+    }
+    if (portal.role === "owner") {
+      if (portal.state === "open") {
+        items.push(
+          { label: t.edit, onSelect: () => void goto(`/dashboard/forms/${portal.id}/settings`) },
+          { label: l.duplicate, onSelect: () => void goto(`/dashboard/forms/new?from=${portal.id}`) },
+          { label: t.saveAsTemplate, onSelect: () => askTemplate(portal) },
+        );
+      }
+      items.push(
+        { label: portal.isDisabled ? l.switchOn : l.switchOff, disabled: busy, onSelect: () => void toggleDisabled(portal) },
+        { label: l.delete, careful: true, disabled: busy, onSelect: () => (confirmDeleteId = portal.id) },
+      );
+    }
+    return items;
+  }
 </script>
 
 <Seo title={t.seoTitle} robots="noindex" />
 
 <PageLayout width="5xl">
   {#if !auth.loaded || (auth.user && isLoading)}
-    <div role="status" aria-live="polite" class="flex flex-col items-center gap-4 py-16 text-info">
-      <Spinner class="size-8" aria-hidden="true" />
-      <p class="text-muted-foreground">{l.loading}</p>
-    </div>
+    <p class="quiet" role="status" aria-live="polite">{l.loading}</p>
   {:else if auth.user}
-    <PageHeader
-      title={t.title}
-      tagline={t.tagline}
-      align="left"
-    >
-      {#snippet actions()}
-        <!-- The empty state has its own button; two would be one too many. -->
-        {#if maxForms > 0 && portals.length > 0}
-          <Button fullWidth={false} class="whitespace-nowrap" href="/dashboard/forms/new">{t.newForm}</Button>
-        {/if}
-      {/snippet}
-    </PageHeader>
-
-    <div class="space-y-6">
-      {#if errorMessage}
-        <Alert tone="destructive">{errorMessage}</Alert>
+    <header class="top">
+      <div class="what">
+        <h1>{t.title}</h1>
+        <p class="quiet">{t.tagline}</p>
+      </div>
+      <!-- The empty state has its own button; two would be one too many. -->
+      {#if maxForms > 0 && portals.length > 0}
+        <Button kind="primary" href="/dashboard/forms/new">{t.newForm}</Button>
       {/if}
-      {#if templateSaved}
-        <Alert tone="success" onClose={() => (templateSaved = null)}>
-          {t.templateSaved(templateSaved)}
-        </Alert>
+    </header>
+
+    <div class="stack">
+      {#if errorMessage}
+        <Notice kind="bad" title={errorMessage} />
       {/if}
 
       {#if auth.needsVaultSetup && maxForms > 0}
-        <Notice>
-          {t.needsVault}
+        <Notice title={t.needsVaultTitle}>
+          {t.needsVaultNote}
           {#snippet action()}
-            <Button variant="secondary" fullWidth={false} href="/setup/vault">{l.setUpVault}</Button>
+            <Button kind="plain" size="sm" href="/setup/vault">{l.setUpVault}</Button>
           {/snippet}
         </Notice>
       {:else if !vaultUnlocked && maxForms > 0}
-        <Notice>
-          {t.vaultLocked}
+        <Notice title={t.lockedTitle}>
+          {t.lockedNote}
           {#snippet action()}
-            <Button variant="secondary" fullWidth={false} onclick={() => unlockPrompt.request()}>
-              {l.unlockVault}
-            </Button>
+            <Button kind="plain" size="sm" onclick={() => unlockPrompt.request()}>{l.unlockVault}</Button>
           {/snippet}
         </Notice>
       {/if}
 
       {#if maxForms === 0 && portals.length === 0}
-        <EmptyState title={t.paidTitle}>
+        <div class="none">
+          <Ghost state="idle" size={56} />
+          <strong>{t.paidTitle}</strong>
           <p>{t.paidBody}</p>
-          {#snippet actions()}
-            <Button href={hrefFor("/pricing", locale)} fullWidth={false}>{l.seePlans}</Button>
-          {/snippet}
-        </EmptyState>
+          <Button kind="primary" href={hrefFor("/pricing", locale)}>{t.seePro(euro(PRO_PRICE.monthly, locale))}</Button>
+        </div>
       {:else if portals.length === 0}
-        <EmptyState title={t.emptyTitle}>
+        <div class="none">
+          <Ghost state="asleep" size={56} />
+          <strong>{t.emptyTitle}</strong>
           <p>{t.emptyBody}</p>
-          {#snippet actions()}
-            <Button fullWidth={false} href="/dashboard/forms/new">{t.createFirst}</Button>
-          {/snippet}
-        </EmptyState>
+          <Button kind="primary" href="/dashboard/forms/new">{t.createFirst}</Button>
+        </div>
       {:else}
-        {#snippet nameCell(portal: MyPortal)}
-          <div class="min-w-0 flex-1">
-            <div class="font-medium text-foreground truncate">
-              {#if portal.state === "open"}
-                {portal.title}
-              {:else if portal.state === "invited"}
-                {t.from(portal.sharedBy?.email ?? l.someone)}
-              {:else if portal.state === "locked"}
-                {t.locked}
-              {:else}
-                {t.unreadable}
-              {/if}
-            </div>
-            <div class="text-xs text-muted-foreground">
-              {#if portal.state === "unreadable"}
-                {t.unreadableNote(portal.role === "owner")}
-              {:else if portal.state === "invited"}
-                {l.invitedNote}
-              {:else}
-                {l.created(dateFmt.format(new Date(portal.createdAt)))}
-                {#if portal.role === "member"}
-                  · {l.sharedBy(portal.sharedBy?.email ?? l.someoneElse)}
-                {/if}
-                <span class="sm:hidden">
-                  · {t.responses(portal.deliveries)}{portal.unseen > 0
-                    ? `, ${l.newCount(portal.unseen)}`
-                    : ""}
-                </span>
-              {/if}
-            </div>
-          </div>
-        {/snippet}
-        {#snippet statusBadge(portal: MyPortal)}
-          {@const closed = hasClosed(portal.closesAt)}
-          <Badge
-            tone={portal.state === "invited" ? "info" : portal.isDisabled || closed ? "muted" : "success"}
-          >
-            {portal.state === "invited"
-              ? l.waiting
-              : portal.isDisabled
-                ? l.off
-                : closed
-                  ? l.closed
-                  : t.open}
-          </Badge>
-        {/snippet}
+        <div>
+          <List cols="minmax(0, 1fr) 5.5rem 7.5rem 5rem 8.5rem" actions="7.5rem">
+            {#snippet head()}
+              <span>{t.colForm}</span>
+              <span class="r">{t.colResponses}</span>
+              <span class="r">{t.colLast}</span>
+              <span class="r">{l.colStored}</span>
+              <span>{l.colStatus}</span>
+            {/snippet}
 
-        <Table.Root
-          cols="grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_9rem]"
-          actions="md"
-        >
-          {#snippet header()}
-            <div>{t.colForm}</div>
-            <div>{t.colResponses}</div>
-            <div>{t.colLast}</div>
-            <div>{l.colStored}</div>
-            <div>{l.colStatus}</div>
-          {/snippet}
-
-          {#each portals as portal (portal.id)}
-            <Table.Row
-              href={portal.state === "open" ? `/dashboard/forms/${portal.id}` : undefined}
-              actionsOnPhone
-            >
-              {#snippet cells()}
-                {@render nameCell(portal)}
-                <div class="flex items-center gap-2 text-muted-foreground">
-                  {portal.deliveries}
-                  {#if portal.unseen > 0}
-                    <Badge tone="info">{l.newCount(portal.unseen)}</Badge>
-                  {/if}
-                </div>
-                <div class="text-muted-foreground">
-                  {portal.lastDeliveryAt ? dateFmt.format(new Date(portal.lastDeliveryAt)) : l.noneYet}
-                </div>
-                <div class="text-muted-foreground">
-                  {portal.storedBytes > 0 ? formatSize(portal.storedBytes) : "0"}
-                </div>
-                <div>{@render statusBadge(portal)}</div>
-              {/snippet}
-              {#snippet stacked()}
-                <div class="flex items-center justify-between gap-3">
-                  {@render nameCell(portal)}
-                  {@render statusBadge(portal)}
-                </div>
-              {/snippet}
-              {#snippet actions()}
-                {#if portal.state === "invited"}
-                  <Button
-                    variant="secondary"
-                    fullWidth={false}
-                    class="py-2 px-3 text-sm"
-                    onclick={() => openAccept(portal)}
-                  >
-                    {l.accept}
-                  </Button>
-                {/if}
-                {#if portal.link}
-                  <button
-                    type="button"
-                    onclick={() => copyLink(portal)}
-                    aria-label={l.copyLinkFor(portal.title ?? "")}
-                    class="hidden sm:inline-flex text-xs font-medium px-2 py-2 rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:cursor-pointer hover:text-foreground hover:bg-background focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    {copiedId === portal.id ? l.copied : l.copyLink}
-                  </button>
-                {/if}
-                {#if portal.link || portal.role === "owner" || portal.role === "member"}
-                  <DropdownMenu
-                    label={t.moreFor(portal.title)}
-                    triggerClass="p-2 text-muted-foreground hover:text-foreground hover:bg-background"
-                  >
-                    {#snippet trigger()}
-                      <IconDotsThreeRegular class="size-5" />
-                    {/snippet}
-                    {#snippet children(close)}
-                      {#if portal.link}
-                        <DropdownMenuItem
-                          onSelect={() => {
-                            close();
-                            void copyLink(portal);
-                          }}
-                        >
-                          {l.copyLink}
-                        </DropdownMenuItem>
-                      {/if}
-                      {#if portal.role === "member"}
-                        <DropdownMenuItem
-                          variant="destructive"
-                          disabled={busyId === portal.id}
-                          onSelect={() => {
-                            close();
-                            leaveId = portal.id;
-                          }}
-                        >
-                          {portal.state === "invited" ? l.decline : l.leave}
-                        </DropdownMenuItem>
-                      {/if}
-                      {#if portal.role === "owner"}
-                        {#if portal.state === "open"}
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              close();
-                              void goto(`/dashboard/forms/${portal.id}/settings`);
-                            }}
-                          >
-                            {l.settings}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              close();
-                              void goto(`/dashboard/forms/new?from=${portal.id}`);
-                            }}
-                          >
-                            {l.duplicate}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() => {
-                              close();
-                              askTemplate(portal);
-                            }}
-                          >
-                            {t.saveAsTemplate}
-                          </DropdownMenuItem>
-                        {/if}
-                        <DropdownMenuItem
-                          disabled={busyId === portal.id}
-                          onSelect={() => {
-                            close();
-                            void toggleDisabled(portal);
-                          }}
-                        >
-                          {portal.isDisabled ? l.switchOn : l.switchOff}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          variant="destructive"
-                          disabled={busyId === portal.id}
-                          onSelect={() => {
-                            close();
-                            confirmDeleteId = portal.id;
-                          }}
-                        >
-                          {l.delete}
-                        </DropdownMenuItem>
-                      {/if}
-                    {/snippet}
-                  </DropdownMenu>
-                {/if}
-              {/snippet}
-            </Table.Row>
-          {/each}
-        </Table.Root>
-
-        {#if maxForms > 0}
-          <p class="text-xs text-muted-foreground">
-            {t.onPlan(ownedCount, maxForms)}
-            {#if storage}
-              {l.storage(formatSize(storage.usedBytes), formatSize(storage.quotaBytes))}
-              <TextLink
-                href="/dashboard/settings/usage"
+            {#each portals as portal (portal.id)}
+              {@const status = statusOf(portal)}
+              {@const more = moreOf(portal)}
+              <ListRow
+                name={nameOf(portal)}
+                sub={subOf(portal)}
+                mark={portal.unseen > 0 ? l.newCount(portal.unseen) : undefined}
+                gone={status.kind === "off"}
+                onOpen={() => openRow(portal)}
               >
-                {l.details}
-              </TextLink>
-            {/if}
-          </p>
-        {/if}
+                {#snippet cells()}
+                  <span class="num r wide">{portal.deliveries}</span>
+                  <span class="num r wide">
+                    {portal.lastDeliveryAt ? dateFmt.format(new Date(portal.lastDeliveryAt)) : l.noneYet}
+                  </span>
+                  <span class="num r wide">{portal.storedBytes > 0 ? formatSize(portal.storedBytes) : "0"}</span>
+                  <Status kind={status.kind}>{status.label}</Status>
+                {/snippet}
+                {#snippet actions()}
+                  {#if portal.state === "invited"}
+                    <Button kind="plain" size="sm" onclick={() => openAccept(portal)}>{l.accept}</Button>
+                  {:else if portal.link}
+                    <Button kind="plain" size="sm" class="wide" aria-label={l.copyLinkFor(portal.title ?? "")} onclick={() => copyLink(portal)}>
+                      {l.copyLink}
+                    </Button>
+                  {/if}
+                  {#if more.length > 0}
+                    <MoreMenu label={t.moreFor(portal.title)} items={more} />
+                  {/if}
+                {/snippet}
+              </ListRow>
+            {/each}
+          </List>
+
+          {#if maxForms > 0}
+            <p class="foot">
+              {t.onPlan(ownedCount, maxForms)}
+              {#if storage}
+                {l.storage(formatSize(storage.usedBytes), formatSize(storage.quotaBytes))}
+                <a href="/dashboard/settings/usage">{l.details}</a>
+              {/if}
+            </p>
+          {/if}
+        </div>
       {/if}
     </div>
   {/if}
 </PageLayout>
 
-<Modal
-  open={confirmDeletePortal !== null}
-  title={t.deleteTitle}
-  description={t.deleteBody}
-  onClose={() => (confirmDeleteId = null)}
->
-  {#snippet footer()}
-    <Button
-      type="button"
-      variant="ghost"
-      fullWidth={false}
-      onclick={() => (confirmDeleteId = null)}
-      disabled={isDeleting}
-    >
-      {l.keep}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmDelete} disabled={isDeleting}>
-      {#if isDeleting}
-        <Spinner aria-hidden="true" />
-        {l.deleting}
-      {:else}
-        {t.deleteForm}
-      {/if}
-    </Button>
+<Dialog open={confirmDeletePortal !== null} title={t.deleteTitle} onClose={() => (confirmDeleteId = null)}>
+  {t.deleteBody}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (confirmDeleteId = null)} disabled={isDeleting}>{l.keep}</Button>
+    <Button kind="final" onclick={confirmDelete} working={isDeleting}>{t.deleteForm}</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
-<Modal
+<Dialog
   open={templateOf !== null}
   title={t.templateTitle}
-  description={t.templateBody}
   onClose={() => {
     if (!savingTemplate) templateOf = null;
   }}
 >
-  <form id="save-template" onsubmit={confirmTemplate} class="space-y-3" novalidate>
-    <TextInput
-      id="template-name"
+  <form id="save-template" class="dform" onsubmit={confirmTemplate} novalidate>
+    <p>{t.templateBody}</p>
+    <Field
       label={t.templateName}
       maxlength={TEMPLATE_NAME_MAX}
       autocomplete="off"
       bind:value={templateName}
       disabled={savingTemplate}
+      error={templateError ?? undefined}
     />
-    {#if templateError}
-      <Alert tone="destructive">{templateError}</Alert>
-    {/if}
   </form>
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (templateOf = null)} disabled={savingTemplate}>
-      {l.cancel}
-    </Button>
-    <Button type="submit" form="save-template" fullWidth={false} disabled={savingTemplate || !templateName.trim()}>
-      {#if savingTemplate}
-        <Spinner aria-hidden="true" />
-        {t.saving}
-      {:else}
-        {t.saveTemplate}
-      {/if}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (templateOf = null)} disabled={savingTemplate}>{l.cancel}</Button>
+    <Button kind="strong" type="submit" form="save-template" disabled={!templateName.trim()} working={savingTemplate}>
+      {t.saveTemplate}
     </Button>
   {/snippet}
-</Modal>
+</Dialog>
 
-<Modal
-  open={acceptPortal !== null}
-  title={t.acceptTitle}
-  description={t.acceptBody(acceptPortal?.sharedBy?.email ?? null)}
-  onClose={() => (acceptId = null)}
->
-  <div class="space-y-3">
-    <DetailList>
-      <DetailItem label={l.theirKey}>
-        <span class="font-mono text-xs">{acceptPortal?.sharedBy?.fingerprint ?? l.unknown}</span>
-      </DetailItem>
-      <DetailItem label={l.yourKey}>
-        <span class="font-mono text-xs">{ownFingerprint ?? l.unknown}</span>
-      </DetailItem>
-    </DetailList>
-    <p class="text-xs text-muted-foreground">
-      {l.compare}
-    </p>
+<Dialog open={acceptPortal !== null} title={t.acceptTitle} onClose={() => (acceptId = null)}>
+  <div class="dform">
+    <p>{t.acceptBody(acceptPortal?.sharedBy?.email ?? null)}</p>
+    <dl>
+      <div><dt>{l.theirKey}</dt><dd>{acceptPortal?.sharedBy?.fingerprint ?? l.unknown}</dd></div>
+      <div><dt>{l.yourKey}</dt><dd>{ownFingerprint ?? l.unknown}</dd></div>
+    </dl>
+    <p>{l.compare}</p>
     {#if acceptError}
-      <Alert tone="destructive">{acceptError}</Alert>
+      <Notice kind="bad" title={acceptError} />
     {/if}
   </div>
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (acceptId = null)} disabled={isAccepting}>
-      {l.notNow}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmAccept} disabled={isAccepting}>
-      {#if isAccepting}
-        <Spinner aria-hidden="true" />
-        {l.accepting2}
-      {:else}
-        {l.accept}
-      {/if}
-    </Button>
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (acceptId = null)} disabled={isAccepting}>{l.notNow}</Button>
+    <Button kind="strong" onclick={confirmAccept} working={isAccepting}>{l.accept}</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
-<Modal
+<Dialog
   open={leavePortal !== null}
   title={leavePortal?.state === "invited" ? t.declineTitle : t.leaveTitle}
-  description={t.leaveBody}
   onClose={() => (leaveId = null)}
 >
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (leaveId = null)} disabled={isLeaving}>
-      {l.cancel}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmLeave} disabled={isLeaving}>
-      {isLeaving ? l.leaving : leavePortal?.state === "invited" ? l.decline : l.leave}
+  {t.leaveBody}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (leaveId = null)} disabled={isLeaving}>{l.cancel}</Button>
+    <Button kind="final" onclick={confirmLeave} working={isLeaving}>
+      {leavePortal?.state === "invited" ? l.decline : l.leave}
     </Button>
   {/snippet}
-</Modal>
+</Dialog>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 18px;
+  }
+  .what {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+    color: var(--t-ink);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .stack {
+    display: grid;
+    gap: 14px;
+  }
+  .foot {
+    margin: 0;
+    padding-top: 10px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .foot a {
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--t-hair-2);
+    text-underline-offset: 3px;
+    border-radius: 3px;
+  }
+  .foot a:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .none {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 56px 16px;
+    color: var(--t-ink);
+  }
+  .none strong {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 560;
+  }
+  .none p {
+    max-width: 30rem;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .dform {
+    display: grid;
+    gap: 10px;
+  }
+  .dform p {
+    margin: 0;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+  dt {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  dd {
+    margin: 0;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+</style>

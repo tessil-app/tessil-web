@@ -15,6 +15,8 @@ const en = {
   tiers: { free: "Free", pro: "Pro", max: "Max" } as Record<string, string>,
 
   account: {
+    emailTitle: "Email",
+    emailBody: "Where sign-in links and notices go.",
     dataTitle: "Your data",
     dataBody:
       "Export everything we have on you as JSON: your account, transfers, and recent sign-in activity. File contents aren't included: we never had them.",
@@ -227,19 +229,17 @@ const en = {
   planRow: {
     title: "Plan",
     given: (plan: string) => `${plan}. Given to your account. Nothing is billed.`,
-    free: "Free. A plan adds portals: links where other people send you files.",
+    free: "Free. A plan adds forms, and transfers that others can add files to.",
     pastDue: (plan: string) => `${plan}. The last payment did not go through. Update your card to keep it.`,
     ends: (plan: string, date: string) => `${plan}. Ends on ${date} and does not renew.`,
     renews: (plan: string, date: string) =>
-      `${plan}. Renews on ${date}. Changing plan, updating your card and cancelling happen at Polar, our payment provider.`,
-    upgradeTo: (plan: string) => `Upgrade to ${plan}`,
-    downgradeTo: (plan: string) => `Downgrade to ${plan}`,
+      `${plan}. Renews on ${date}. Updating your card and cancelling happen at Polar, our payment provider.`,
     manage: "Manage plan",
     seePlans: "See plans",
     upgrade: "Upgrade",
     waiting: "Payment received. Switching your plan on.",
     active: (plan: string) => `You are on ${plan}. Thank you.`,
-    createPortal: "Create a portal",
+    createPortal: "Make a form",
     slow:
       "Your payment went through, but the plan is not switched on here yet. This can take a minute: reload the page. If it stays like this, write to",
     openFailed: "Couldn't open your plan settings. Try again in a moment.",
@@ -259,6 +259,8 @@ const nl: typeof en = {
   tiers: { free: "Gratis", pro: "Pro", max: "Max" },
 
   account: {
+    emailTitle: "E-mailadres",
+    emailBody: "Hier komen inloglinks en meldingen aan.",
     dataTitle: "Je gegevens",
     dataBody:
       "Exporteer alles wat we over je hebben als JSON: je account, je transfers en je recente inlogactiviteit. De inhoud van bestanden zit er niet bij: die hadden we nooit.",
@@ -471,19 +473,17 @@ const nl: typeof en = {
   planRow: {
     title: "Abonnement",
     given: (plan: string) => `${plan}. Aan je account gegeven. Er wordt niets gefactureerd.`,
-    free: "Gratis. Een abonnement voegt portalen toe: links waarmee anderen jou bestanden sturen.",
+    free: "Gratis. Een abonnement voegt formulieren toe, en transfers waar anderen bestanden aan kunnen toevoegen.",
     pastDue: (plan: string) => `${plan}. De laatste betaling is niet gelukt. Werk je kaart bij om het te houden.`,
     ends: (plan: string, date: string) => `${plan}. Eindigt op ${date} en wordt niet verlengd.`,
     renews: (plan: string, date: string) =>
-      `${plan}. Wordt verlengd op ${date}. Van abonnement wisselen, je kaart bijwerken en opzeggen gaat via Polar, onze betaalprovider.`,
-    upgradeTo: (plan: string) => `Overstappen naar ${plan}`,
-    downgradeTo: (plan: string) => `Terug naar ${plan}`,
+      `${plan}. Wordt verlengd op ${date}. Je kaart bijwerken en opzeggen gaat via Polar, onze betaalprovider.`,
     manage: "Abonnement beheren",
     seePlans: "Bekijk abonnementen",
     upgrade: "Upgraden",
     waiting: "Betaling ontvangen. Je abonnement wordt aangezet.",
     active: (plan: string) => `Je hebt nu ${plan}. Dank je wel.`,
-    createPortal: "Maak een portaal",
+    createPortal: "Maak een formulier",
     slow:
       "Je betaling is gelukt, maar het abonnement staat hier nog niet aan. Dat kan een minuut duren: laad de pagina opnieuw. Blijft het zo, mail dan naar",
     openFailed: "Je abonnementsinstellingen konden niet worden geopend. Probeer het zo nog eens.",
