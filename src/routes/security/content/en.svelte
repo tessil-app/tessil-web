@@ -114,7 +114,7 @@
     <li>Your plan</li>
     <li>A hashed session token for as long as you stay signed in</li>
     <li>The browser user-agent at sign-in time, for context in your sign-in email</li>
-    <li>Authentication events (sign-in requests, successes, sign-outs) - kept for 90 days then automatically deleted</li>
+    <li>Authentication events (sign-in requests, successes, sign-outs) - kept for 30 days then automatically deleted</li>
   </ul>
   <p class="text-muted-foreground">
     <strong>We don't store IP addresses.</strong> For sign-in events

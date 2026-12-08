@@ -177,7 +177,7 @@
     </li>
     <li>
       Controlegebeurtenissen rond inloggen (inlogaanvragen, gelukte inlogpogingen, ingetrokken
-      sessies, verwijderde transfers en verwijderde accounts), tot 90 dagen bewaard
+      sessies, verwijderde transfers en verwijderde accounts), tot 30 dagen bewaard
     </li>
     <li>
       Logs van de webserver. Gewone aanvragen aan tessil.app worden niet gelogd. De server logt wel
@@ -273,7 +273,7 @@
       opschoning verwijderd.
     </li>
     <li>
-      <strong>Controlegebeurtenissen rond inloggen:</strong> 90 dagen bewaard, daarna automatisch
+      <strong>Controlegebeurtenissen rond inloggen:</strong> 30 dagen bewaard, daarna automatisch
       verwijderd.
     </li>
     <li><strong>Gegevens voor het begrenzen van verkeer:</strong> Verlopen automatisch na de periode van de grens (tot 30 dagen)</li>
@@ -349,7 +349,10 @@
       <li>
         <strong>Polar:</strong> Verkoopt de betaalde abonnementen als merchant of record. Koop je een
         abonnement, dan ontvangt Polar je e-mailadres en je betaalgegevens en maakt het je factuur.
-        Wij ontvangen alleen of er een abonnement is en wanneer het verlengt of eindigt.
+        Polar laat ons weten dat er een abonnement is en wanneer het verlengt of eindigt. In die
+        berichten staat ook je e-mailadres, dat we alleen gebruiken om de aankoop aan je account te
+        koppelen. Van elk bericht bewaren we 90 dagen een korte aantekening (wat er gebeurde en
+        wanneer, zonder je gegevens).
       </li>
     {/if}
     <li>
