@@ -22,7 +22,7 @@ await rm(work, { recursive: true, force: true });
 await mkdir(`${work}/frames`, { recursive: true });
 
 const chrome = Bun.spawn(
-  [CHROME, "--headless=new", "--remote-debugging-port=9335", `--user-data-dir=${work}/profile`, "--hide-scrollbars", "about:blank"],
+  [CHROME, "--headless=new", "--remote-debugging-port=9335", `--user-data-dir=${work}/profile`, "--hide-scrollbars", "--disable-gpu", "about:blank"],
   { stdout: "ignore", stderr: "ignore" },
 );
 await Bun.sleep(1500);
@@ -50,7 +50,14 @@ let frames = 0;
 async function frame(count = 1) {
   for (let i = 0; i < count; i++) {
     const started = Date.now();
-    const shot = await send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
+    // Headless Chrome answers a capture with its next painted frame, and a
+    // still page paints none. Nudge it until the capture comes back.
+    const capture = send("Page.captureScreenshot", { format: "jpeg", quality: 92 });
+    let shot: any = null;
+    for (let nudge = 0; !shot; nudge++) {
+      shot = await Promise.race([capture, Bun.sleep(120).then(() => null)]);
+      if (!shot) void js(`document.documentElement.style.outlineOffset = "${nudge % 2}px"`);
+    }
     await Bun.write(`${work}/frames/${String(frames++).padStart(5, "0")}.jpg`, Buffer.from(shot.data, "base64"));
     // Real time passes between frames, so the page's own transitions show.
     await Bun.sleep(Math.max(0, 1000 / FPS - (Date.now() - started)));
@@ -110,7 +117,7 @@ async function type(text: string) {
   await frame(5);
 }
 const button = (label: string, scope = "document") =>
-  `[...${scope}.querySelectorAll("button,[role=menuitem],a")].find((b) => (b.getAttribute("aria-label") || b.textContent || "").trim().startsWith(${JSON.stringify(label)}) && b.getClientRects().length > 0)`;
+  `[...${scope}.querySelectorAll("button,[role=menuitem],a")].find((b) => (b.getAttribute("aria-label") || b.textContent || "").trim().startsWith(${JSON.stringify(label)}) && b.getClientRects().length > 0 && getComputedStyle(b).visibility !== "hidden")`;
 
 // ─── the film ───────────────────────────────────────────────────────────────
 
