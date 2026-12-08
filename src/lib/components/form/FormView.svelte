@@ -9,7 +9,7 @@
   import FileGroup from "$lib/components/v3/FileGroup.svelte";
   import FileRow from "$lib/components/v3/FileRow.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
-  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import DateField from "$lib/components/v3/DateField.svelte";
   import Sheet from "$lib/components/v3/Sheet.svelte";
   import Tick from "$lib/components/v3/Tick.svelte";
   import {
@@ -251,7 +251,7 @@
 {/snippet}
 
 {#snippet words(q: Question)}
-  <span class="lab">{q.label}{#if !q.required}<small>{t.optional}</small>{/if}</span>
+  <span class="lab">{q.label}{#if q.required}<span class="star" aria-hidden="true">*</span><span class="sr-only">, {t.required}</span>{/if}</span>
   {#if q.hint}<span id="q-{q.id}-hint" class="hint">{q.hint}</span>{/if}
 {/snippet}
 
@@ -300,10 +300,27 @@
       >
         {#each form.questions as q (q.id)}
           {@const invalid = showMissing && missingIds.has(q.id)}
-          {#if q.type === "short" || q.type === "long" || q.type === "date"}
+          {#if q.type === "date"}
             <div class="q" id="qb-{q.id}">
               <label for="q-{q.id}">{@render words(q)}</label>
-              <div class={q.type === "date" ? "narrow" : ""}>
+              <div class="narrow">
+                <DateField
+                  roomy
+                  hideLabel
+                  id="q-{q.id}"
+                  label={q.label}
+                  lang={HTML_LANG[locale]}
+                  words={t.dateWords}
+                  bind:value={() => (draft[q.id] as string | undefined) ?? "", (v) => (draft[q.id] = v)}
+                  error={invalid ? t.missingOne : undefined}
+                  {disabled}
+                />
+              </div>
+            </div>
+          {:else if q.type === "short" || q.type === "long"}
+            <div class="q" id="qb-{q.id}">
+              <label for="q-{q.id}">{@render words(q)}</label>
+              <div>
                 <Field
                   roomy
                   hideLabel
@@ -311,7 +328,7 @@
                   label={q.label}
                   area={q.type === "long"}
                   rows={4}
-                  type={q.type === "date" ? "date" : "text"}
+                  type="text"
                   maxlength={q.type === "short" ? ANSWER_SHORT_MAX : q.type === "long" ? ANSWER_LONG_MAX : undefined}
                   bind:value={() => (draft[q.id] as string | undefined) ?? "", (v) => (draft[q.id] = v)}
                   error={invalid ? t.missingOne : undefined}
@@ -320,17 +337,12 @@
               </div>
             </div>
           {:else if q.type === "yesno"}
-            <fieldset class="q row" id="qb-{q.id}" {disabled}>
+            <fieldset class="q" id="qb-{q.id}" {disabled}>
               <legend>{@render words(q)}</legend>
-              <Segmented
-                label={q.label}
-                value={draft[q.id] === true ? "yes" : draft[q.id] === false ? "no" : ""}
-                onChange={(v) => (draft[q.id] = v === "yes")}
-                options={[
-                  { value: "yes", label: t.yes, disabled },
-                  { value: "no", label: t.no, disabled },
-                ]}
-              />
+              <div class="ticks">
+                <Tick round name="q-{q.id}" value="yes" checked={draft[q.id] === true} onChange={(on) => on && (draft[q.id] = true)} {disabled}>{t.yes}</Tick>
+                <Tick round name="q-{q.id}" value="no" checked={draft[q.id] === false} onChange={(on) => on && (draft[q.id] = false)} {disabled}>{t.no}</Tick>
+              </div>
               {@render problem(q)}
             </fieldset>
           {:else if q.type === "choice" || q.type === "choices"}
@@ -472,24 +484,9 @@
     padding: 0;
     border: 0;
   }
-  .q.row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  /* A legend takes no part in a grid, so it floats to fill the first cell. */
-  .q.row legend {
-    float: left;
-    padding: 0;
-  }
-  .q.row :global(.bad) {
-    grid-column: 1 / -1;
-  }
   .q legend {
     padding: 0;
     margin-bottom: 10px;
-  }
-  .q.row legend {
-    margin-bottom: 0;
   }
   .lab {
     display: block;
@@ -497,11 +494,9 @@
     font-weight: 520;
     overflow-wrap: anywhere;
   }
-  .lab small {
-    margin-left: 6px;
-    font-size: 13.5px;
-    font-weight: 400;
-    color: var(--t-ink-3);
+  .star {
+    margin-left: 3px;
+    color: var(--t-red);
   }
   .hint {
     display: block;

@@ -369,6 +369,7 @@ export interface FormStrings {
   opening: string;
   optional: string;
   required: string;
+  dateWords: { choose: string; previous: string; next: string; clear: string };
   yes: string;
   no: string;
   choosePlaceholder: string;
@@ -403,6 +404,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Opening form…",
     optional: "optional",
     required: "required",
+    dateWords: { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear" },
     yes: "Yes",
     no: "No",
     choosePlaceholder: "Choose…",
@@ -440,6 +442,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Formulier openen…",
     optional: "optioneel",
     required: "verplicht",
+    dateWords: { choose: "Kies een datum", previous: "Vorige maand", next: "Volgende maand", clear: "Wissen" },
     yes: "Ja",
     no: "Nee",
     choosePlaceholder: "Kies…",

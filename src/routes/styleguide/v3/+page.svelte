@@ -12,6 +12,7 @@
   import type { GhostState } from "$lib/components/v3/ghost";
   import List from "$lib/components/v3/List.svelte";
   import ListRow from "$lib/components/v3/ListRow.svelte";
+  import DateField from "$lib/components/v3/DateField.svelte";
   import ListSort from "$lib/components/v3/ListSort.svelte";
   import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
   import Menu from "$lib/components/v3/Menu.svelte";
@@ -72,6 +73,7 @@
   const emailError = $derived(
     email && !/\.[a-z]{2,}$/i.test(email) ? "That address is missing its ending, like .nl or .com." : "",
   );
+  let day = $state("");
 </script>
 
 <Seo title="Components v3 - Tessil" robots="noindex" />
@@ -124,6 +126,11 @@
         <Field label="Not available" value="lotte@studio-noord.example" disabled hint="Change it under Settings, Account." />
         <Field label="Your name" roomy placeholder="As on your passport" hint="The larger size, for forms people fill in." />
       </div>
+    </section>
+
+    <section>
+      <header><h2>Date field</h2><p>One day, picked from a month. Our own calendar, so it looks the same in every browser.</p></header>
+      <div style="max-width: 14rem"><DateField label="Last day" bind:value={day} /></div>
     </section>
 
     <section>

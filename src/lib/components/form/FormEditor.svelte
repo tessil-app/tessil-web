@@ -5,6 +5,7 @@
 
   import { beforeNavigate } from "$app/navigation";
   import Button from "$lib/components/v3/Button.svelte";
+  import DateField from "$lib/components/v3/DateField.svelte";
   import Field from "$lib/components/v3/Field.svelte";
   import Menu from "$lib/components/v3/Menu.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
@@ -23,8 +24,8 @@
     hasOptions,
     type QuestionType,
   } from "$lib/form/questions";
-  import { LOCALES } from "$lib/i18n/locale";
-  import { depositStrings } from "$lib/i18n/messages";
+  import { HTML_LANG, LOCALES } from "$lib/i18n/locale";
+  import { depositStrings, formStrings } from "$lib/i18n/messages";
   import { formsAppMessages } from "$lib/i18n/messages/formsApp";
   import { formsMessages } from "$lib/i18n/messages/forms";
   import {
@@ -463,7 +464,13 @@
               <Switch checked={d.closeOn} onChange={(v) => d.setClose(v)} labelledby="s-close" disabled={d.isSaving} />
               {#if d.closeOn}
                 <div class="more t-in">
-                  <Field type="date" label={ui.lastDay} min={d.today} bind:value={d.closeDay} />
+                  <DateField
+                    label={ui.lastDay}
+                    min={d.today}
+                    lang={HTML_LANG[props.uiLocale ?? "en"]}
+                    words={formStrings[props.uiLocale ?? "en"].dateWords}
+                    bind:value={d.closeDay}
+                  />
                 </div>
               {/if}
             </div>
