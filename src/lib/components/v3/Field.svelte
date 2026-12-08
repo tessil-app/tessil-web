@@ -162,6 +162,15 @@
   input:disabled {
     cursor: not-allowed;
   }
+  /* The browser's autofill tint never gets to show. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: var(--t-ink);
+    caret-color: var(--t-ink);
+    transition: background-color 99999s 99999s;
+  }
   .box :global(svg) {
     width: 15px;
     height: 15px;
