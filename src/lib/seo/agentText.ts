@@ -9,7 +9,7 @@ import { LAST_VERIFIED, LAST_VERIFIED_ISO, comparisons, type Cell, type Comparis
 import { LAST_VERIFIED_NL, comparisonsNl } from "$lib/compare/comparisons.nl";
 import { RECEIVING_VERIFIED_ISO } from "$lib/compare/receiving";
 import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
-import { PLANS } from "$lib/config/plans";
+import { euro, PLANS } from "$lib/config/plans";
 import { SITE_URL } from "$lib/config/site";
 import type { Locale } from "$lib/i18n/locale";
 import { ROUNDUP_SLUG, ROUNDUP_SLUG_NL, roundupMarkdown, roundupText } from "$lib/compare/roundup";
@@ -120,7 +120,7 @@ export function allComparisonDocs() {
 
 function planLines(): string[] {
   return PLANS.map((p) => {
-    const price = p.price ? `€${p.price.monthly} a month or €${p.price.annual} a year` : "free";
+    const price = p.price ? `€${euro(p.price.monthly)} a month or €${euro(p.price.annual)} a year` : "free";
     return `- **${p.name}** (${price}): ${p.features.join("; ")}.`;
   });
 }

@@ -13,7 +13,7 @@
   import Segmented from "$lib/components/v3/Segmented.svelte";
   import { api, ApiError } from "$lib/api/client";
   import { FORMS_ANNOUNCED } from "$lib/config/launch";
-  import { comparisonFor, metersFor, PLAN_IDS, planOf, plansFor, PRO_PRICE, type Cycle } from "$lib/config/plans";
+  import { comparisonFor, metersFor, PLAN_IDS, planOf, plansFor, PRO_PRICE, euro, type Cycle } from "$lib/config/plans";
   import { SUPPORT_EMAIL } from "$lib/config/support";
   import { localeFromPath } from "$lib/i18n/locale";
   import { pricingMessages } from "$lib/i18n/messages/pricing";
@@ -31,8 +31,9 @@
 
   let cycle = $state<Cycle>("annual");
   const yearly = $derived(cycle === "annual");
-  const fullYear = PRO_PRICE.monthly * 12;
-  const perMonthYearly = (PRO_PRICE.annual / 12).toFixed(2).replace(/\.00$/, "");
+  const fullYear = Math.round(PRO_PRICE.monthly * 1200) / 100;
+  const saved = Math.round((fullYear - PRO_PRICE.annual) * 100) / 100;
+  const perMonthYearly = Math.round((PRO_PRICE.annual / 12) * 100) / 100;
 
   // Arriving from the try-out editor with a form to publish. Read in the
   // browser only: this page is prerendered, where an address has no query.
@@ -135,7 +136,7 @@
           <span class="save">{t.twoFree}</span>
         </span>
         {#key cycle}
-          <small class="t-in">{yearly ? t.noteYearly(PRO_PRICE.annual, fullYear) : t.noteMonthly(PRO_PRICE.annual)}</small>
+          <small class="t-in">{yearly ? t.noteYearly(euro(PRO_PRICE.annual, locale), euro(fullYear, locale)) : t.noteMonthly(euro(PRO_PRICE.annual, locale))}</small>
         {/key}
       </div>
     </section>
@@ -158,13 +159,13 @@
             {#if plan.id === "pro"}
               {#key cycle}
                 <span class="eur t-in">
-                  {#if yearly}<s>€{PRO_PRICE.monthly}</s>{/if}€{yearly ? perMonthYearly : PRO_PRICE.monthly}
+                  {#if yearly}<s>€{euro(PRO_PRICE.monthly, locale)}</s>{/if}€{euro(yearly ? perMonthYearly : PRO_PRICE.monthly, locale)}
                   <small>{t.perMonth}</small>
                 </span>
                 <small class="t-in">
                   {#if yearly}
-                    {t.billedYearly(PRO_PRICE.annual)}
-                    <span class="save">{t.youSave(fullYear - PRO_PRICE.annual)}</span>
+                    {t.billedYearly(euro(PRO_PRICE.annual, locale))}
+                    <span class="save">{t.youSave(euro(saved, locale))}</span>
                   {:else}
                     {t.billedMonthly}
                   {/if}

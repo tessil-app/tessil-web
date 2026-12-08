@@ -12,7 +12,7 @@ const en = {
   tryEditor: "Try the editor",
   yourForms: "Open your forms",
   plans: "See the plans",
-  partOfPro: (eur: number) => `Part of Pro, €${eur} a month. Trying the editor is free.`,
+  partOfPro: (eur: string) => `Part of Pro, €${eur} a month. Trying the editor is free.`,
 
   filmLabel: "The form editor: two questions are added, then the form is filled in and sent.",
   filmCaption: "The editor, recorded as it is. Add questions, try the form as a visitor, send.",
@@ -109,7 +109,7 @@ const en = {
     "People who answer need no account. Responses are deleted after 90 days, so export what you want to keep.",
 
   askAway: "Ask away.",
-  askAwayBody: (eur: number) =>
+  askAwayBody: (eur: string) =>
     `Build one now, without an account. Publishing it is part of Pro, €${eur} a month: 10 forms of up to 50 questions each.`,
   onlyFiles: "Only need files from people?",
   justFiles: "Start a form with \"Just files\": one question, nothing else.",
@@ -124,7 +124,7 @@ const nl: typeof en = {
   tryEditor: "Probeer de editor",
   yourForms: "Open je formulieren",
   plans: "Bekijk de abonnementen",
-  partOfPro: (eur: number) => `Onderdeel van Pro, € ${eur} per maand. De editor proberen is gratis.`,
+  partOfPro: (eur: string) => `Onderdeel van Pro, € ${eur} per maand. De editor proberen is gratis.`,
 
   filmLabel: "De formuliereditor: er worden twee vragen toegevoegd, daarna wordt het formulier ingevuld en verstuurd.",
   filmCaption: "De editor, opgenomen zoals hij is. Vragen toevoegen, het formulier proberen als bezoeker, versturen.",
@@ -221,7 +221,7 @@ const nl: typeof en = {
     "Wie antwoordt heeft geen account nodig. Reacties worden verwijderd na 90 dagen, dus exporteer wat je wilt bewaren.",
 
   askAway: "Vraag maar raak.",
-  askAwayBody: (eur: number) =>
+  askAwayBody: (eur: string) =>
     `Bouw er nu een, zonder account. Publiceren hoort bij Pro, € ${eur} per maand: 10 formulieren van elk maximaal 50 vragen.`,
   onlyFiles: "Heb je alleen bestanden van mensen nodig?",
   justFiles: "Begin een formulier met \"Alleen bestanden\": één vraag, verder niets.",

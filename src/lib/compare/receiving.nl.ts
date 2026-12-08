@@ -9,7 +9,7 @@ const PORTAAL = {
   e2e: true,
   noAccount: "Ja, en we vragen niets over hen",
   openSource: "Ja (AGPL-3.0)",
-  price: "€9 per maand voor 10 formulieren, niet per gebruiker",
+  price: "€4,99 per maand voor 10 formulieren, niet per gebruiker",
   checklist: true,
   deleted: "Na 90 dagen",
 };
@@ -19,7 +19,7 @@ const FORMULIER = {
   noAccount: true,
   openSource: "Ja (AGPL-3.0)",
   hosting: "EU (Duitsland + Nederland)",
-  price: "€9 per maand voor 10 formulieren",
+  price: "€4,99 per maand voor 10 formulieren",
   deleted: "Na 90 dagen",
 };
 

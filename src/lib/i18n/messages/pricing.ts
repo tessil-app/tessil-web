@@ -4,7 +4,7 @@
 import type { Locale } from "../locale";
 
 const en = {
-  title: "Pricing: free encrypted sending, Pro for €9 - Tessil",
+  title: "Pricing: free encrypted sending, Pro for €4.99 - Tessil",
   description:
     "Sending files is free and encrypted, with or without an account. Pro adds forms for receiving and far more room. You never pay for privacy.",
   heading: "Free to send.",
@@ -15,10 +15,10 @@ const en = {
   yearly: "Yearly",
   twoFree: "2 months free",
   perMonth: "a month",
-  noteYearly: (year: number, full: number) => `Pro for €${year} a year instead of €${full}.`,
-  noteMonthly: (year: number) => `Yearly is €${year}, two months free.`,
-  billedYearly: (year: number) => `Billed €${year} a year`,
-  youSave: (saved: number) => `You save €${saved}`,
+  noteYearly: (year: string, full: string) => `Pro for €${year} a year instead of €${full}.`,
+  noteMonthly: (year: string) => `Yearly is €${year}, two months free.`,
+  billedYearly: (year: string) => `Billed €${year} a year`,
+  youSave: (saved: string) => `You save €${saved}`,
   billedMonthly: "Billed monthly. Pay yearly and get 2 months free.",
   tax: "Prices include tax where it applies.",
 
@@ -96,7 +96,7 @@ const en = {
 };
 
 const nl: typeof en = {
-  title: "Prijzen: gratis versleuteld versturen, Pro voor €9 - Tessil",
+  title: "Prijzen: gratis versleuteld versturen, Pro voor €4,99 - Tessil",
   description:
     "Bestanden versturen is gratis en versleuteld, met of zonder account. Pro voegt formulieren toe om te ontvangen en veel meer ruimte. Voor privacy betaal je nooit.",
   heading: "Gratis versturen.",
@@ -107,10 +107,10 @@ const nl: typeof en = {
   yearly: "Jaarlijks",
   twoFree: "2 maanden gratis",
   perMonth: "per maand",
-  noteYearly: (year: number, full: number) => `Pro voor €${year} per jaar in plaats van €${full}.`,
-  noteMonthly: (year: number) => `Jaarlijks is €${year}, twee maanden gratis.`,
-  billedYearly: (year: number) => `€${year} per jaar gefactureerd`,
-  youSave: (saved: number) => `Je bespaart €${saved}`,
+  noteYearly: (year: string, full: string) => `Pro voor €${year} per jaar in plaats van €${full}.`,
+  noteMonthly: (year: string) => `Jaarlijks is €${year}, twee maanden gratis.`,
+  billedYearly: (year: string) => `€${year} per jaar gefactureerd`,
+  youSave: (saved: string) => `Je bespaart €${saved}`,
   billedMonthly: "Per maand gefactureerd. Betaal per jaar en krijg 2 maanden gratis.",
   tax: "Prijzen zijn inclusief btw waar die geldt.",
 

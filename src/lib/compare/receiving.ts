@@ -13,7 +13,7 @@ const PORTAL = {
   noAccount: "Yes, and we ask nothing about them",
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
-  price: "€9 a month for 10 forms, not per user",
+  price: "€4.99 a month for 10 forms, not per user",
   checklist: true,
   deleted: "After 90 days",
 };
@@ -23,7 +23,7 @@ const FORM = {
   noAccount: true,
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
-  price: "€9 a month for 10 forms",
+  price: "€4.99 a month for 10 forms",
   deleted: "After 90 days",
 };
 

@@ -13,7 +13,13 @@ export type Cycle = "monthly" | "annual";
 export const PLAN_IDS: PlanId[] = ["none", "free", "pro"];
 
 /** Euros. */
-export const PRO_PRICE: Record<Cycle, number> = { monthly: 9, annual: 90 };
+export const PRO_PRICE: Record<Cycle, number> = { monthly: 4.99, annual: 49.9 };
+
+/** "4.99", "4,99" in Dutch, "9" for a round amount. No currency sign. */
+export function euro(amount: number, locale: Locale = "en"): string {
+  const text = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
+  return locale === "nl" ? text.replace(".", ",") : text;
+}
 
 /** The column an account's tier belongs to. "max" was a second paid plan until 2026-12. */
 export function planOf(tier: string | null | undefined): PlanId {

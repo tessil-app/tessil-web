@@ -4,7 +4,7 @@
   // as you type. The claims are the same ones /security makes.
 
   import Button from "$lib/components/v3/Button.svelte";
-  import { PRO_PRICE } from "$lib/config/plans";
+  import { PRO_PRICE, euro } from "$lib/config/plans";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import CompareLinks from "$lib/components/CompareLinks.svelte";
@@ -118,7 +118,7 @@
         {:else}
           <Button href={href("/pricing")} kind="secondary" size="lg">{t.plans}</Button>
         {/if}
-        <p class="basis-full text-sm text-muted-foreground lg:text-right">{t.partOfPro(PRO_PRICE.monthly)}</p>
+        <p class="basis-full text-sm text-muted-foreground lg:text-right">{t.partOfPro(euro(PRO_PRICE.monthly, locale))}</p>
       </div>
     </div>
 
@@ -324,7 +324,7 @@
         {t.askAway}
       </h2>
       <p class="max-w-lg text-lg text-muted-foreground">
-        {t.askAwayBody(PRO_PRICE.monthly)}
+        {t.askAwayBody(euro(PRO_PRICE.monthly, locale))}
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
         <Button kind="primary" size="lg" href="/forms/try">{t.tryEditor}</Button>

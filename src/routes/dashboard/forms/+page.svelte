@@ -18,7 +18,7 @@
   import { toast } from "$lib/components/v3/toast.svelte";
   import { api } from "$lib/api/client";
   import { ApiError } from "$lib/api/client";
-  import { PRO_PRICE } from "$lib/config/plans";
+  import { PRO_PRICE, euro } from "$lib/config/plans";
   import { saveTemplate, TEMPLATE_NAME_MAX } from "$lib/form/templates";
   import { DEFAULT_LOCALE, HTML_LANG } from "$lib/i18n/locale";
   import { loadMyPortals, type MyPortal } from "$lib/portal/client";
@@ -351,7 +351,7 @@
           <Ghost state="idle" size={56} />
           <strong>{t.paidTitle}</strong>
           <p>{t.paidBody}</p>
-          <Button kind="primary" href={hrefFor("/pricing", locale)}>{t.seePro(PRO_PRICE.monthly)}</Button>
+          <Button kind="primary" href={hrefFor("/pricing", locale)}>{t.seePro(euro(PRO_PRICE.monthly, locale))}</Button>
         </div>
       {:else if portals.length === 0}
         <div class="none">
