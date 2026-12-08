@@ -15,14 +15,14 @@
       "description": "What data Tessil handles, how long, and your GDPR rights. End-to-end encrypted file transfer.",
       "title": "Privacy Policy",
       "tagline": "End-to-end encrypted file transfer.",
-      "updated": "December 5, 2026"
+      "updated": "December 8, 2026"
     },
     "nl": {
       "seoTitle": "Privacybeleid - Tessil",
       "description": "Welke gegevens Tessil verwerkt, hoe lang, en je rechten onder de AVG. End-to-end versleuteld bestanden versturen.",
       "title": "Privacybeleid",
       "tagline": "End-to-end versleuteld bestanden versturen.",
-      "updated": "5 december 2026"
+      "updated": "8 december 2026"
     }
   };
   const m = $derived(meta[locale]);
