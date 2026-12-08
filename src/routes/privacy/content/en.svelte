@@ -172,7 +172,7 @@
     </li>
     <li>
       Authentication audit events (sign-in requests, sign-in successes, session revocations, transfer
-      deletions, and account deletions) - stored for up to 90 days
+      deletions, and account deletions) - stored for up to 30 days
     </li>
     <li>
       Web server logs. Ordinary requests to tessil.app are not logged. The server does log requests
@@ -262,7 +262,7 @@
       first sign-in. Revoked sessions are deleted on next cleanup.
     </li>
     <li>
-      <strong>Authentication audit events:</strong> Retained for 90 days, then automatically deleted.
+      <strong>Authentication audit events:</strong> Retained for 30 days, then automatically deleted.
     </li>
     <li><strong>Rate limit data:</strong> Automatically expires after the rate limit window (up to 30 days)</li>
     <li><strong>Server logs (including IP addresses):</strong> Retained for up to 7 days, then automatically deleted</li>
@@ -337,7 +337,10 @@
       <li>
         <strong>Polar:</strong> Sells the paid plans as merchant of record. If you buy a
         plan, Polar receives your email address and your payment details and issues your
-        invoice. We receive only whether a subscription exists and when it renews or ends.
+        invoice. Polar tells us that a subscription exists and when it renews or ends. Its messages
+        to us also carry your email address, which we use only to match the purchase to your
+        account. We keep a short record of each message (what happened and when, without your
+        details) for 90 days.
       </li>
     {/if}
     <li>

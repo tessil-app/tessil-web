@@ -108,7 +108,7 @@
     <li>Je abonnement</li>
     <li>Een gehashte sessiecode, zolang je ingelogd blijft</li>
     <li>De browser waarmee je inlogde, als context in je inlogmail</li>
-    <li>Inloggebeurtenissen (aanvragen, gelukte inlogpogingen, uitloggen), 90 dagen bewaard en daarna automatisch verwijderd</li>
+    <li>Inloggebeurtenissen (aanvragen, gelukte inlogpogingen, uitloggen), 30 dagen bewaard en daarna automatisch verwijderd</li>
   </ul>
   <p class="text-muted-foreground">
     <strong>We bewaren geen IP-adressen.</strong> Bij inloggebeurtenissen leggen we het land en de
