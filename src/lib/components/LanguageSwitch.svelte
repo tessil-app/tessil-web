@@ -8,7 +8,6 @@
   import { HTML_LANG, LANGUAGE_NAME, LOCALES, type Locale } from "$lib/i18n/locale";
 import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   import { cn } from "$lib/utils";
-  import IconGlobeSimpleRegular from "phosphor-icons-svelte/IconGlobeSimpleRegular.svelte";
 
   interface Props {
     class?: string;
@@ -25,11 +24,12 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   );
   const visible = $derived(app || targets.filter((t) => t.path).length > 1);
 
-  // A small segmented control: the language being read is the filled segment.
+  // Two flat squares, the size of the account button. The language being
+  // read is the filled one.
   const itemClass =
-    "inline-flex h-6 min-w-8 items-center justify-center rounded-full px-2 text-xs font-medium uppercase tracking-wide transition-[background-color,color,box-shadow] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
-  const onClass = "bg-background text-foreground shadow-sm ring-1 ring-border";
-  const offClass = "text-muted-foreground hover:text-foreground";
+    "inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-1.5 text-[12px] font-medium uppercase tracking-[0.02em] transition-[background-color,color] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+  const onClass = "bg-secondary text-foreground";
+  const offClass = "text-muted-foreground hover:bg-accent hover:text-foreground";
 
   async function pick(locale: Locale) {
     if (locale !== current) await chooseLocale(locale).catch(() => {});
@@ -38,13 +38,10 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
 
 {#if visible}
   <div
-    class={cn("inline-flex items-center gap-0.5 rounded-full border border-border bg-card/70 p-0.5", className)}
+    class={cn("inline-flex items-center gap-0.5", className)}
     role="group"
     aria-label="Language / Taal"
   >
-    <span class="hidden pl-1.5 pr-0.5 text-muted-foreground sm:inline-flex" aria-hidden="true">
-      <IconGlobeSimpleRegular class="size-3.5" />
-    </span>
     {#each LOCALES as locale (locale)}
       {@const on = locale === current}
       {#if app}

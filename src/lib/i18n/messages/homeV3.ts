@@ -7,6 +7,8 @@ const en = {
   headlineRest: "only the receiver can open.",
   lead: "They are locked in your browser before they leave. We cannot read them, and the link runs out when you say.",
   facts: ["No account needed", "Deleted when it runs out"],
+  newsTag: "New",
+  news: (eur: string) => `Pro is now €${eur} a month, forms included`,
   whereFiles: "where the files are",
   whereKey: "the key, stays in the link",
 
@@ -37,6 +39,8 @@ const nl: typeof en = {
   headlineRest: "die alleen de ontvanger kan openen.",
   lead: "Ze worden in je browser versleuteld voordat ze vertrekken. Wij kunnen ze niet lezen, en de link verloopt wanneer jij dat wilt.",
   facts: ["Geen account nodig", "Verwijderd zodra de link verloopt"],
+  newsTag: "Nieuw",
+  news: (eur) => `Pro kost nu €${eur} per maand, formulieren inbegrepen`,
   whereFiles: "waar de bestanden staan",
   whereKey: "de sleutel, blijft in de link",
 
