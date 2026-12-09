@@ -342,6 +342,7 @@ import { hrefFor } from "$lib/i18n/paths";
         {#if auth.loaded}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
+            <LanguageSwitch />
             <DropdownMenu
               align="end"
               label={c.accountMenu}
@@ -421,10 +422,6 @@ import { hrefFor } from "$lib/i18n/paths";
                     {c.unlockVault}
                   </DropdownMenuItem>
                 {/if}
-                <div class="flex items-center justify-between gap-3 px-2 py-1 text-[13.5px] text-foreground">
-                  {c.language}
-                  <LanguageSwitch />
-                </div>
                 <div class="my-1 h-px bg-border" role="separator"></div>
                 <DropdownMenuItem
                   variant="destructive"

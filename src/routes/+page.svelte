@@ -8,6 +8,7 @@
   import FeatureGrid from "$lib/components/v3/home/FeatureGrid.svelte";
   import Status from "$lib/components/v3/Status.svelte";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
+  import { euro, PRO_PRICE } from "$lib/config/plans";
   import { SITE_URL } from "$lib/config/site";
   import { page } from "$app/state";
   import { localeFromPath } from "$lib/i18n/locale";
@@ -68,6 +69,13 @@
     <main class="duo">
       <div class="col">
         <div class="info">
+          {#if PORTALS_ANNOUNCED && FORMS_ANNOUNCED}
+            <a class="news" href={href("/pricing")}>
+              <b>{v.newsTag}</b>
+              {v.news(euro(PRO_PRICE.monthly, locale))}
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            </a>
+          {/if}
           <h1>{v.headline} <em>{v.headlineRest}</em></h1>
           <p class="lead">{v.lead}</p>
           <div class="facts">{#each v.facts as fact (fact)}<Status>{fact}</Status>{/each}</div>
@@ -174,6 +182,47 @@
     display: grid;
     gap: 1.25rem;
     min-width: 0;
+  }
+  .news {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 9px;
+    background: var(--t-panel);
+    box-shadow: 0 0 0 1px var(--t-hair-2);
+    font-size: 13px;
+    color: var(--t-ink);
+    text-decoration: none;
+    transition: box-shadow 0.15s;
+  }
+  .news b {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--t-blue);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .news svg {
+    width: 12px;
+    height: 12px;
+    color: var(--t-ink-3);
+    transition: transform 0.15s;
+  }
+  @media (hover: hover) {
+    .news:hover {
+      box-shadow: 0 0 0 1px var(--t-ink-3);
+    }
+    .news:hover svg {
+      transform: translateX(2px);
+    }
+  }
+  .news:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
   }
   h1 {
     font-size: clamp(2rem, 4.2vw, 3.3rem);
@@ -359,6 +408,9 @@
     .col:first-child,
     .info {
       display: contents;
+    }
+    .news {
+      order: -4;
     }
     h1 {
       order: -3;
