@@ -8,6 +8,7 @@
   import { HTML_LANG, LANGUAGE_NAME, LOCALES, type Locale } from "$lib/i18n/locale";
 import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   import { cn } from "$lib/utils";
+  import IconGlobeSimpleRegular from "phosphor-icons-svelte/IconGlobeSimpleRegular.svelte";
 
   interface Props {
     class?: string;
@@ -28,7 +29,7 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   // read is the filled one.
   const itemClass =
     "inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-1.5 text-[12px] font-medium uppercase tracking-[0.02em] transition-[background-color,color] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
-  const onClass = "bg-secondary text-foreground";
+  const onClass = "bg-primary/10 text-primary";
   const offClass = "text-muted-foreground hover:bg-accent hover:text-foreground";
 
   async function pick(locale: Locale) {
@@ -42,6 +43,9 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
     role="group"
     aria-label="Language / Taal"
   >
+    <span class="inline-flex pr-1 text-muted-foreground" aria-hidden="true">
+      <IconGlobeSimpleRegular class="size-4" />
+    </span>
     {#each LOCALES as locale (locale)}
       {@const on = locale === current}
       {#if app}
