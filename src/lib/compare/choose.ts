@@ -296,7 +296,7 @@ export const CHOOSE: Record<string, Record<Locale, Choose>> = {
       ],
       tessil: [
         "Senders should not have to give an email address.",
-        "You want a checklist of the documents you still need.",
+        "You want a question for each document you still need.",
         "You want open-source code and a price that does not depend on storage.",
       ],
     },
@@ -307,7 +307,7 @@ export const CHOOSE: Record<string, Record<Locale, Choose>> = {
       ],
       tessil: [
         "Afzenders hoeven geen e-mailadres op te geven.",
-        "Je wilt een checklist van de documenten die je nog nodig hebt.",
+        "Je wilt een vraag voor elk document dat je nog nodig hebt.",
         "Je wilt open-source code en een prijs die niet van opslag afhangt.",
       ],
     },

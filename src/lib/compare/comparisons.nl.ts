@@ -15,7 +15,7 @@ export type LocalizedComparison = Comparison & {
 };
 
 /** Shown on every page so competitor facts are dated, not eternal truth. */
-export const LAST_VERIFIED_NL = "november 2026";
+export const LAST_VERIFIED_NL = "december 2026";
 
 const TESSIL_NL = {
   e2e: true,
@@ -24,7 +24,7 @@ const TESSIL_NL = {
   openSource: "Ja (AGPL-3.0)",
   hosting: "EU (Duitsland + Nederland)",
   tracking: "Geen",
-  price: "Gratis",
+  price: "Gratis; Pro €4,99 per maand",
   expiry: true,
   password: true,
 };
@@ -42,14 +42,14 @@ const sendComparisonsNl: LocalizedComparison[] = [
     summary:
       "Een end-to-end versleuteld alternatief voor WeTransfer. Je bestanden zijn voor ons onleesbaar: niet als instelling, maar als ontwerp.",
     intro: [
-      "WeTransfer is voor de meeste mensen de standaardmanier om grote bestanden te versturen: slepen, link delen, klaar. Handig, maar op de gratis en gewone abonnementen niet end-to-end versleuteld. WeTransfer beheert zelf de sleutels, dus de dienst (en wie de dienst daartoe kan dwingen) kan in principe bij wat je uploadt. End-to-end versleuteling noemt WeTransfer alleen bij het Enterprise-abonnement, vanaf 50 gebruikers. De gratis versie staat 3 GB of 10 transfers per 30 dagen toe, met links die 3 dagen werken, en je krijgt er advertenties en analytics bij, en in 2025 ontstond er kritiek op voorwaarden die vergaande rechten op geüploade bestanden leken te claimen, later herzien.",
+      "WeTransfer is voor de meeste mensen de standaardmanier om grote bestanden te versturen: slepen, link delen, klaar. Handig, al heb je voor versturen inmiddels een gratis account nodig, en op de gratis en gewone abonnementen niet end-to-end versleuteld. WeTransfer beheert zelf de sleutels, dus de dienst (en wie de dienst daartoe kan dwingen) kan in principe bij wat je uploadt. End-to-end versleuteling noemt WeTransfer alleen bij het Enterprise-abonnement, vanaf 50 gebruikers. De gratis versie staat 3 GB of 10 transfers per 30 dagen toe, met links die 3 dagen werken, en je krijgt er advertenties en analytics bij, en in 2025 ontstond er kritiek op voorwaarden die vergaande rechten op geüploade bestanden leken te claimen, later herzien.",
       "Tessil is gebouwd voor het geval dat dit wel uitmaakt. Bestanden worden in je browser versleuteld met AES-GCM voordat ze je apparaat verlaten, en de ontsleutelsleutel staat in het URL-fragment van de deellink: het deel na de # dat browsers nooit naar een server sturen. Wij bewaren alleen versleutelde data die we zelf niet kunnen lezen.",
       "Tessil is open source (AGPL-3.0), volledig gehost in de EU, gratis, en je hebt geen account nodig om iets te versturen.",
     ],
     rows: [
-      { label: "End-to-end versleuteld", tessil: TESSIL_NL.e2e, competitor: "Alleen bij Enterprise (50+ gebruikers)" },
+      { label: "End-to-end versleuteld", tessil: TESSIL_NL.e2e, competitor: "Alleen bij Enterprise (50+ gebruikers), op aanvraag" },
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: "Niet op gratis of gewone abonnementen" },
-      { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
+      { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: "Nee; versturen vraagt een gratis account" },
       { label: "Gratis limieten", tessil: "1 GB per transfer, 2 GB per maand, links tot 7 dagen", competitor: "3 GB of 10 transfers per 30 dagen, links 3 dagen" },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
       {
@@ -67,7 +67,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Wachtwoordbeveiliging", tessil: TESSIL_NL.password, competitor: true },
     ],
     verdict: [
-      "Wil je gewoon snel een bestand naar iemand sturen en speelt privacy geen rol, dan is WeTransfer prima en wrijvingsloos. Wil je dat de dienst je bestanden simpelweg niet kán lezen, voor klantwerk, documenten of wat dan ook dat gevoelig ligt, dan geeft Tessil je dat zonder dat je de simpele link-flow opgeeft.",
+      "Wil je gewoon snel een bestand naar iemand sturen en speelt privacy geen rol, dan is WeTransfer prima zodra je een account hebt. Wil je dat de dienst je bestanden simpelweg niet kán lezen, voor klantwerk, documenten of wat dan ook dat gevoelig ligt, dan geeft Tessil je dat zonder dat je de simpele link-flow opgeeft.",
       "De gratis limieten liggen inmiddels dicht bij elkaar: WeTransfer staat 3 GB per 30 dagen toe, Tessil 1 GB per transfer en 2 GB per maand. De betaalde abonnementen van WeTransfer versturen veel grotere bestanden; daar staat bij Tessil end-to-end versleuteling op elk abonnement tegenover, ook het gratis, en geen advertenties.",
     ],
     faq: [
@@ -81,7 +81,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Heb ik een account nodig om Tessil te gebruiken?",
-        a: "Nee, je kunt anoniem versturen. Een optioneel gratis account geeft je een overzicht van de transfers die je aanmaakt. Het verandert niets aan de manier waarop bestanden versleuteld worden.",
+        a: "Nee, je kunt anoniem versturen. Een optioneel gratis account geeft je een overzicht van de transfers die je aanmaakt, waar je bestanden kunt toevoegen of weghalen en mensen met de link de hunne kunt laten toevoegen. Het verandert niets aan de manier waarop bestanden versleuteld worden.",
       },
     ],
   },
@@ -107,7 +107,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Gegevens in de EU (op Cloudflare)" },
-      { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen (advertentievrij)" },
+      { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen advertenties; analytics alleen met toestemming" },
       { label: "Prijs", tessil: TESSIL_NL.price, competitor: "Gratis + betaald (ongeveer € 6,99 per maand)" },
       { label: "Vervaltermijn en downloadlimieten", tessil: TESSIL_NL.expiry, competitor: true },
       { label: "Wachtwoordbeveiliging", tessil: TESSIL_NL.password, competitor: "Alleen betaald" },
@@ -156,7 +156,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen" },
       { label: "Gemaakt voor", tessil: "Losse versleutelde transfers", competitor: "Versleutelde cloudopslag" },
       { label: "Prijs", tessil: TESSIL_NL.price, competitor: "Gratis versie + betaald" },
-      { label: "Vervaltermijn en downloadlimieten", tessil: TESSIL_NL.expiry, competitor: true },
+      { label: "Vervaltermijn en downloadlimieten", tessil: TESSIL_NL.expiry, competitor: "Vervaldatum; geen downloadlimiet" },
       { label: "Wachtwoordbeveiliging", tessil: TESSIL_NL.password, competitor: true },
     ],
     verdict: [
@@ -170,7 +170,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Heb ik voor Tessil een account nodig, zoals bij Proton?",
-        a: "Nee. Tessil werkt volledig anoniem. Een account is optioneel en voegt alleen een lijst toe met de transfers die je maakt, waar je ze kunt beheren.",
+        a: "Nee. Tessil werkt volledig anoniem. Een account is optioneel. Het voegt een lijst toe met de transfers die je maakt, waar je bestanden kunt toevoegen of weghalen en mensen met de link de hunne kunt laten toevoegen.",
       },
       {
         q: "Zijn ze allebei end-to-end versleuteld?",
@@ -200,7 +200,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
       { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "5 GB" },
-      { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Zwitserland (Tresorit / Swiss Post)" },
+      { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Zwitsers bedrijf (onderdeel van Swiss Post)" },
       { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen" },
       { label: "Prijs", tessil: TESSIL_NL.price, competitor: "Send gratis + betaalde Tresorit" },
       { label: "Vervaltermijn en downloadlimieten", tessil: TESSIL_NL.expiry, competitor: true },
@@ -213,7 +213,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
     faq: [
       {
         q: "Wat is het verschil tussen Tessil en Tresorit Send?",
-        a: "Ze lijken erg op elkaar: beide zijn end-to-end versleuteld, werken met een link en vragen geen account om te versturen. Tessil is open source (AGPL-3.0) en gehost in de EU; Tresorit Send heeft gesloten broncode en wordt in Zwitserland gehost.",
+        a: "Ze lijken erg op elkaar: beide zijn end-to-end versleuteld, werken met een link en vragen geen account om te versturen. Tessil is open source (AGPL-3.0) en gehost in de EU; Tresorit Send heeft gesloten broncode en komt van een Zwitsers bedrijf.",
       },
       {
         q: "Is Tessil echt gratis?",
@@ -238,19 +238,19 @@ const sendComparisonsNl: LocalizedComparison[] = [
       "Hetzelfde model met de sleutel in de link als Wormhole, plus open source, hosting in de EU en optionele accounts.",
     intro: [
       "Wormhole (wormhole.app) maakte de strakke, moderne vorm van versleuteld versturen populair: bestanden worden in de browser versleuteld en de sleutel staat in de link, dus de dienst kan ze niet lezen. Transfers verlopen snel vanzelf. Een mooie dienst, en het dichtst bij Tessil in opzet.",
-      "Tessil gebruikt hetzelfde kernidee (versleuteling in de browser, sleutel in het fragment van de URL) en verschilt in wat eromheen zit. Het is open source onder AGPL-3.0, gehost in de EU in plaats van de VS, en biedt een optioneel gratis account met een lijst van je transfers, zodat je ze kunt beheren en opnieuw delen in plaats van dat elke verzending vluchtig is.",
-      "Je kiest ook zelf hoe lang een link geldig blijft, in plaats van vast te zitten aan één korte levensduur.",
+      "Tessil gebruikt hetzelfde kernidee (versleuteling in de browser, sleutel in het fragment van de URL) en verschilt in wat eromheen zit. Het is open source onder AGPL-3.0, gehost in de EU in plaats van de VS, en biedt een optioneel gratis account met een lijst van je transfers, zodat je een transfer opnieuw kunt delen, er later bestanden aan kunt toevoegen en mensen met de link de hunne kunt laten toevoegen, in plaats van dat elke verzending vluchtig is.",
+      "Links kunnen ook langer blijven werken: tot 7 dagen met een gratis account, waar Wormhole bij 24 uur ophoudt.",
     ],
     rows: [
       { label: "End-to-end versleuteld", tessil: TESSIL_NL.e2e, competitor: true },
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: true },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
-      { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
-      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "10 GB" },
+      { label: "Open source", tessil: TESSIL_NL.openSource, competitor: "Alleen de versleutelingsbibliotheek" },
+      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "5 GB opgeslagen; tot 10 GB live verstuurd" },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Verenigde Staten (Socket)" },
       { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen" },
       { label: "Optionele accounts / lijst met transfers", tessil: true, competitor: false },
-      { label: "Instelbare geldigheid van links", tessil: TESSIL_NL.expiry, competitor: "Vast: 24 uur of 100 downloads" },
+      { label: "Instelbare geldigheid van links", tessil: TESSIL_NL.expiry, competitor: "Tot 24 uur of 100 downloads" },
       { label: "Prijs", tessil: TESSIL_NL.price, competitor: "Gratis" },
     ],
     verdict: [
@@ -264,7 +264,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Verwijdert Tessil transfers automatisch, zoals Wormhole?",
-        a: "Ja. Transfers verlopen op basis van de tijd en de downloadlimiet die je instelt. Je kiest zelf de periode in plaats van vast te zitten aan één korte levensduur.",
+        a: "Ja. Transfers verlopen op basis van de tijd en de downloadlimiet die je instelt. Bij Wormhole kiest de afzender tot 24 uur; bij Tessil kan het gratis tot 7 dagen.",
       },
       {
         q: "Waar worden beide diensten gehost?",
@@ -315,8 +315,8 @@ const sendComparisonsNl: LocalizedComparison[] = [
         a: "Beide hebben sterke privacywetgeving. Het land bepaalt wie de gegevens van een aanbieder kan opeisen; end-to-end versleuteling bepaalt of die gegevens überhaupt leesbaar zijn. Tessil wordt in de EU gehost en heeft alleen gegevens die het niet kan lezen.",
       },
     ],
-    verified: "november 2026",
-    verifiedIso: "2026-11-23",
+    verified: "december 2026",
+    verifiedIso: "2026-12-10",
   },
   {
     slug: "smash-alternatief",
@@ -359,8 +359,8 @@ const sendComparisonsNl: LocalizedComparison[] = [
         a: "Tessil bewaart versleutelde bestanden alleen in de EU. Smash zegt bestanden op te slaan bij AWS in meerdere regio's, dicht bij de gebruiker, met Frankrijk als optie voor zakelijke klanten.",
       },
     ],
-    verified: "november 2026",
-    verifiedIso: "2026-11-23",
+    verified: "december 2026",
+    verifiedIso: "2026-12-10",
   },
 ];
 

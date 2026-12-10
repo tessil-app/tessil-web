@@ -3,7 +3,7 @@
 
 import type { LocalizedComparison } from "./comparisons.nl";
 
-export const RECEIVING_VERIFIED_NL = "november 2026";
+export const RECEIVING_VERIFIED_NL = "december 2026";
 
 const PORTAAL = {
   e2e: true,
@@ -39,7 +39,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     summary:
       "Zivver is beveiligde e-mail voor hele organisaties. Een Tessil-formulier dat om bestanden vraagt doet één ding: een link waarmee klanten jou bestanden sturen die alleen jij kunt openen.",
     intro: [
-      "Zivver is een Nederlandse dienst voor beveiligde e-mail, veel gebruikt door zorgaanbieders, gemeenten en advocatenkantoren. Het werkt in Outlook en Gmail, versleutelt berichten en bijlagen, waarschuwt voordat gegevens bij de verkeerde persoon belanden, en laat externe partijen veilig antwoorden of bestanden sturen via een link op je website. Zivver zegt zelf geen sleutels te hebben om berichten en bestanden te lezen.",
+      "Zivver is een dienst voor beveiligde e-mail uit Nederland, sinds 2025 onderdeel van het Amerikaanse Kiteworks, veel gebruikt door zorgaanbieders, gemeenten en advocatenkantoren. Het werkt in Outlook en Gmail, versleutelt berichten en bijlagen, waarschuwt voordat gegevens bij de verkeerde persoon belanden, en laat externe partijen veilig antwoorden of bestanden sturen via een link op je website. Zivver zegt zelf geen sleutels te hebben om berichten en bestanden te lezen.",
       "Een Tessil-formulier is smaller. Je geeft een klant één link, desgewenst met een vraag voor elk document dat je nodig hebt. Hun browser versleutelt elk bestand voordat het hun apparaat verlaat, met een sleutel die alleen jouw browser kan gebruiken. Ze hebben geen account en geen verificatiecode nodig, en krijgen een bevestiging met een referentie. Jij opent wat binnenkwam in je browser; wij kunnen dat niet.",
       "Heb je e-mailversleuteling nodig voor een heel kantoor, dan is dat het terrein van Zivver, niet het onze. Wil je vooral dat klanten je eenvoudig documenten kunnen sturen, dan doet een formulier dat zonder abonnement per gebruiker.",
     ],
@@ -48,7 +48,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       { label: "Klanten versturen zonder account", tessil: PORTAAL.noAccount, competitor: "Ja, na een code, sms of e-mailcontrole" },
       { label: "Hoe klanten versturen", tessil: "Eén link per verzoek", competitor: "Antwoorden op een Zivver-mail, of een link op je site" },
       { label: "Lijst van de documenten die je nodig hebt", tessil: PORTAAL.checklist, competitor: false },
-      { label: "Werkt in Outlook en Gmail", tessil: false, competitor: true },
+      { label: "Werkt in Outlook en Gmail", tessil: false, competitor: "Ja, bij de abonnementen Professional en Ultimate" },
       { label: "Versleutelde e-mail", tessil: false, competitor: true },
       { label: "Open source", tessil: PORTAAL.openSource, competitor: false },
       { label: "Prijs", tessil: PORTAAL.price, competitor: "Per gebruiker per maand, jaarlijks gefactureerd" },
@@ -86,16 +86,16 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     summary:
       "Allebei geven ze je een link waarmee iedereen jou bestanden kan sturen. Bij Tessil worden de bestanden versleuteld voordat ze het apparaat van de afzender verlaten.",
     intro: [
-      "Met een Dropbox-bestandsverzoek stuur je iemand een link om bestanden rechtstreeks in een map in je Dropbox te uploaden, zonder eigen Dropbox-account. Handig, en geschikt voor heel grote bestanden. Wie uploadt, geeft een naam en e-mailadres op, en de bestanden komen in je Dropbox-opslag, die Dropbox versleutelt met sleutels die het zelf beheert.",
+      "Met een Dropbox-bestandsverzoek stuur je iemand een link om bestanden rechtstreeks in een map in je Dropbox te uploaden, zonder eigen Dropbox-account. Handig, en geschikt voor heel grote bestanden. Wie uploadt, kan om een naam en e-mailadres worden gevraagd, en de bestanden komen in je Dropbox-opslag, die Dropbox versleutelt met sleutels die het zelf beheert.",
       "Een Tessil-formulier dat om bestanden vraagt is ook een link waarmee iedereen je bestanden kan sturen. Het verschil zit in waar de versleuteling gebeurt: in de browser van de afzender, met een sleutel die alleen jouw browser kan gebruiken. Wij hebben nooit een leesbare kopie, en wie ons zou kunnen dwingen ook niet. We vragen afzenders niet wie ze zijn; je kunt een eigen vraag toevoegen als je een naam of klantnummer nodig hebt.",
       "Bestanden die via een formulier binnenkomen zijn niet bedoeld om te blijven. Ze worden na 90 dagen verwijderd, dus je downloadt wat je wilt bewaren.",
     ],
     rows: [
       { label: "Versleuteld zodat de aanbieder het niet kan lezen", tessil: PORTAAL.e2e, competitor: "Niet standaard" },
-      { label: "Afzenders hebben geen account nodig", tessil: PORTAAL.noAccount, competitor: "Ja, met naam en e-mailadres" },
+      { label: "Afzenders hebben geen account nodig", tessil: PORTAAL.noAccount, competitor: "Ja; naam en e-mailadres kunnen worden gevraagd" },
       { label: "Lijst van de documenten die je nodig hebt", tessil: PORTAAL.checklist, competitor: false },
       { label: "Bevestiging met een referentie voor de afzender", tessil: true, competitor: false },
-      { label: "Grootste upload", tessil: "10 GB in één keer", competitor: "Tot 250 GB per bestand bij betaalde abonnementen" },
+      { label: "Grootste upload", tessil: "10 GB in één keer", competitor: "2 GB bij Basic, Plus en Family; tot 250 GB bij de grotere abonnementen" },
       { label: "Wat binnenkomt wordt verwijderd", tessil: PORTAAL.deleted, competitor: "Blijft in je Dropbox" },
       { label: "Open source", tessil: PORTAAL.openSource, competitor: false },
       { label: "Bedrijf", tessil: MADE, competitor: "Verenigde Staten" },
@@ -108,7 +108,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     faq: [
       {
         q: "Zijn Dropbox-bestandsverzoeken end-to-end versleuteld?",
-        a: "Dropbox versleutelt opgeslagen bestanden met sleutels die het zelf beheert, dus Dropbox kan ze lezen. Bij sommige zakelijke abonnementen zijn end-to-end versleutelde mappen beschikbaar; we vonden niets waaruit blijkt dat bestandsverzoeken die gebruiken.",
+        a: "Dropbox versleutelt opgeslagen bestanden met sleutels die het zelf beheert, dus Dropbox kan ze lezen. Bij sommige zakelijke abonnementen zijn end-to-end versleutelde teammappen beschikbaar, en Dropbox noemt bestandsverzoeken bij de dingen die daarin niet werken.",
       },
       {
         q: "Hebben afzenders een Tessil-account nodig?",
@@ -182,12 +182,12 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     summary:
       "Typeform maakt mooie formulieren. Tessil maakt formulieren waarvan niemand anders de antwoorden kan lezen.",
     intro: [
-      "Typeform staat bekend om formulieren die één vraag tegelijk stellen en aanvoelen als een gesprek, met logica, ontwerpthema's en veel koppelingen. Het versleutelt reacties op zijn servers met sleutels die het zelf beheert, dus Typeform kan ze lezen, en gegevens in de EU houden kan bij de duurdere abonnementen.",
+      "Typeform staat bekend om formulieren die één vraag tegelijk stellen en aanvoelen als een gesprek, met logica, ontwerpthema's en veel koppelingen. Het versleutelt reacties op zijn servers met sleutels die het zelf beheert, dus Typeform kan ze lezen, en kiezen voor een datacenter in de EU kan bij het Enterprise-abonnement.",
       "Tessil-formulieren zijn eenvoudiger en privé door hun ontwerp. Vragen en antwoorden worden in de browser versleuteld met een sleutel die alleen jij hebt, bij elk abonnement, en alles wordt in de EU gehost. Wie antwoordt heeft geen account nodig.",
     ],
     rows: [
       { label: "Antwoorden versleuteld zodat de aanbieder ze niet kan lezen", tessil: FORMULIER.e2e, competitor: false },
-      { label: "Gegevens in de EU", tessil: "Altijd", competitor: "Bij duurdere abonnementen" },
+      { label: "Gegevens in de EU", tessil: "Altijd", competitor: "Bij het Enterprise-abonnement" },
       { label: "Antwoorden zonder account", tessil: FORMULIER.noAccount, competitor: true },
       { label: "Eén vraag tegelijk, met logica", tessil: false, competitor: true },
       { label: "Koppelingen", tessil: false, competitor: true },
@@ -224,11 +224,11 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     summary:
       "Jotform kan een formulier versleutelen als je dat aanzet. Bij Tessil is elk formulier versleuteld, altijd.",
     intro: [
-      "Jotform is een grote formulierenbouwer met duizenden sjablonen, betalingen, workflows en een optie voor servers in de EU. Het biedt ook versleutelde formulieren: zet versleuteling aan voor een formulier en de inzendingen zijn alleen te lezen met je toegangscode. Eerlijk is eerlijk: dat is echte end-to-end versleuteling, en het is een keuze per formulier.",
+      "Jotform is een grote formulierenbouwer met meer dan 20.000 sjablonen, betalingen, workflows en een optie voor servers in de EU. Het biedt ook versleutelde formulieren: zet versleuteling aan voor een formulier en de inzendingen zijn alleen te lezen met je toegangscode. Eerlijk is eerlijk: dat is echte end-to-end versleuteling van de antwoorden, en het is een keuze per formulier. Jotform meldt dat geüploade bestanden er niet onder vallen.",
       "Bij Tessil is er geen schakelaar. Elke vraag en elk antwoord wordt in de browser versleuteld, met een sleutel in je kluis. Ook de naam en de vragen van het formulier zelf zijn versleuteld. De keerzijde is de omvang: Tessil doet veel minder dan Jotform.",
     ],
     rows: [
-      { label: "Antwoorden versleuteld zodat de aanbieder ze niet kan lezen", tessil: FORMULIER.e2e, competitor: "Optioneel, per formulier" },
+      { label: "Antwoorden versleuteld zodat de aanbieder ze niet kan lezen", tessil: FORMULIER.e2e, competitor: "Optioneel, per formulier; niet voor geüploade bestanden" },
       { label: "Ook vragen en naam van het formulier versleuteld", tessil: true, competitor: false },
       { label: "Antwoorden zonder account", tessil: FORMULIER.noAccount, competitor: true },
       { label: "Betalingen, workflows en sjablonen", tessil: false, competitor: true },
@@ -245,7 +245,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     faq: [
       {
         q: "Heeft Jotform end-to-end versleuteling?",
-        a: "Ja, als optie per formulier. Versleutelde inzendingen zijn alleen met je toegangscode te lezen. Formulieren zonder die optie worden bewaard met versleuteling die Jotform zelf beheert.",
+        a: "Ja, als optie per formulier. Versleutelde inzendingen zijn alleen met je toegangscode te lezen; geüploade bestanden vallen daar volgens Jotform niet onder. Formulieren zonder die optie worden bewaard met versleuteling die Jotform zelf beheert.",
       },
       {
         q: "Wat versleutelt Tessil?",
@@ -308,7 +308,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
     summary:
       "Beide verzamelen bestanden via een end-to-end versleutelde link. Tessil vraagt afzenders niets, is open source en kost een bedrag per account.",
     intro: [
-      "Tresorit, een Zwitsers bedrijf voor versleutelde opslag, biedt bestandsverzoeken op de abonnementen Solo, Business en Enterprise: een link waarmee iedereen bestanden kan uploaden in een map in je Tresorit, end-to-end versleuteld. Wie uploadt heeft geen Tresorit-account nodig maar geeft een e-mailadres op, een uploadsessie bevat tot 5 GB, en een map heeft één verzoeklink tegelijk. Een serieus, goed aangeschreven product, en de versleuteling is echt.",
+      "Tresorit, een Zwitsers bedrijf voor versleutelde opslag, biedt bestandsverzoeken op de abonnementen Personal Pro, Professional, Business en Enterprise: een link waarmee iedereen bestanden kan uploaden in een map in je Tresorit, end-to-end versleuteld. Wie uploadt heeft geen Tresorit-account nodig maar geeft een e-mailadres op, een uploadsessie bevat tot 5 GB, en een map heeft één verzoeklink tegelijk. Een serieus, goed aangeschreven product, en de versleuteling is echt.",
       "Een Tessil-formulier doet hetzelfde kernwerk in een andere vorm. Afzenders geven niets over zichzelf op tenzij je ernaar vraagt, je kunt elk document dat je nodig hebt een eigen vraag geven zodat niets wordt vergeten, en elke afzender krijgt een bevestiging met een kenmerk. De code is open source, dus de versleuteling is te controleren in plaats van op vertrouwen aan te nemen.",
     ],
     rows: [
@@ -318,7 +318,7 @@ export const receivingComparisonsNl: LocalizedComparison[] = [
       { label: "Versleutelde opslag en synchronisatie voor je eigen bestanden", tessil: false, competitor: true },
       { label: "Open source", tessil: PORTAAL.openSource, competitor: false },
       { label: "Hosting", tessil: "EU (Duitsland + Nederland)", competitor: "Zwitsers bedrijf" },
-      { label: "Prijs", tessil: PORTAAL.price, competitor: "Onderdeel van de abonnementen Solo, Business en Enterprise" },
+      { label: "Prijs", tessil: PORTAAL.price, competitor: "Onderdeel van de abonnementen Personal Pro, Professional, Business en Enterprise" },
     ],
     verdict: [
       "Bewaart je team zijn bestanden al in Tresorit, dan zijn de bestandsverzoeken de logische keuze: wat klanten sturen komt naast al het andere terecht, end-to-end versleuteld.",

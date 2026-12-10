@@ -50,9 +50,9 @@ export type Comparison = {
 };
 
 /** Shown on every page so competitor facts are dated, not presented as eternal truth. */
-export const LAST_VERIFIED = "November 2026";
+export const LAST_VERIFIED = "December 2026";
 /** The same, for structured data. */
-export const LAST_VERIFIED_ISO = "2026-11-23";
+export const LAST_VERIFIED_ISO = "2026-12-10";
 
 // Tessil's column is identical across comparisons.
 const TESSIL = {
@@ -62,7 +62,7 @@ const TESSIL = {
   openSource: "Yes (AGPL-3.0)",
   hosting: "EU (Germany + Netherlands)",
   tracking: "None",
-  price: "Free",
+  price: "Free; Pro €4.99 a month",
   expiry: true,
   password: true,
 };
@@ -79,14 +79,14 @@ const sendComparisons: Comparison[] = [
     summary:
       "A private, end-to-end encrypted alternative to WeTransfer. Your files are unreadable to us by design.",
     intro: [
-      "WeTransfer is the default way most people send big files: drop them in, share a link. It's convenient, but on the free and standard plans it isn't end-to-end encrypted - WeTransfer holds the keys, so the service (and anyone who compels it) can in principle access what you upload. WeTransfer lists end-to-end encryption on its Enterprise plan only, which starts at 50 seats. The free plan allows 3 GB or 10 transfers per 30 days with links that last 3 days, shows ads and runs analytics, and its terms drew criticism in 2025 over language that appeared to grant broad rights over uploaded content (later revised).",
+      "WeTransfer is the default way most people send big files: drop them in, share a link. It's convenient, though sending now needs a free account, and on the free and standard plans it isn't end-to-end encrypted - WeTransfer holds the keys, so the service (and anyone who compels it) can in principle access what you upload. WeTransfer lists end-to-end encryption on its Enterprise plan only, which starts at 50 seats. The free plan allows 3 GB or 10 transfers per 30 days with links that last 3 days, shows ads and runs analytics, and its terms drew criticism in 2025 over language that appeared to grant broad rights over uploaded content (later revised).",
       "Tessil is built for the case where that matters. Files are encrypted in your browser with AES-GCM before they ever leave your device, and the decryption key lives in the share link's URL fragment - the part after the # that browsers never send to a server. We store only ciphertext we can't read.",
       "It's open source (AGPL-3.0), hosted entirely in the EU, free, and needs no account to send.",
     ],
     rows: [
-      { label: "End-to-end encrypted", tessil: TESSIL.e2e, competitor: "Enterprise plan only (50+ seats)" },
+      { label: "End-to-end encrypted", tessil: TESSIL.e2e, competitor: "Enterprise plan only (50+ seats), on request" },
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: "Not on free or standard plans" },
-      { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
+      { label: "Works without an account", tessil: TESSIL.noAccount, competitor: "No; sending needs a free account" },
       { label: "Free limits", tessil: "1 GB per transfer, 2 GB a month, links up to 7 days", competitor: "3 GB or 10 transfers per 30 days, links 3 days" },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "EU (NL); owned by Bending Spoons" },
@@ -96,7 +96,7 @@ const sendComparisons: Comparison[] = [
       { label: "Password protection", tessil: TESSIL.password, competitor: true },
     ],
     verdict: [
-      "If you just want to lob a file at someone and privacy isn't a concern, WeTransfer is fine and frictionless. If you'd rather the service physically can't read what you send - for client work, documents, anything sensitive - Tessil gives you that without giving up the simple link-based flow.",
+      "If you just want to lob a file at someone and privacy isn't a concern, WeTransfer is fine once you have an account. If you'd rather the service physically can't read what you send - for client work, documents, anything sensitive - Tessil gives you that without giving up the simple link-based flow.",
       "The free limits are now close: WeTransfer allows 3 GB per 30 days, Tessil 1 GB per transfer and 2 GB a month. WeTransfer's paid plans send far larger files; Tessil's answer is end-to-end encryption on every plan, including the free one, and no ads.",
     ],
     faq: [
@@ -110,7 +110,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Do I need an account to use Tessil?",
-        a: "No. You can send anonymously. An optional free account adds a list of the transfers you create, where you can manage them - it doesn't change how files are encrypted.",
+        a: "No. You can send anonymously. An optional free account adds a list of the transfers you create, where you can add or remove files and let people with the link add theirs. It doesn't change how files are encrypted.",
       },
     ],
   },
@@ -135,7 +135,7 @@ const sendComparisons: Comparison[] = [
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "EU data (on Cloudflare)" },
-      { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None (ad-free)" },
+      { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "No ads; analytics only with consent" },
       { label: "Price", tessil: TESSIL.price, competitor: "Free + paid (~EUR 6.99/mo)" },
       { label: "Link expiry & download limits", tessil: TESSIL.expiry, competitor: true },
       { label: "Password protection", tessil: TESSIL.password, competitor: "Paid only" },
@@ -183,7 +183,7 @@ const sendComparisons: Comparison[] = [
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None" },
       { label: "Built for", tessil: "One-off encrypted transfers", competitor: "Encrypted cloud storage" },
       { label: "Price", tessil: TESSIL.price, competitor: "Free tier + paid" },
-      { label: "Link expiry & download limits", tessil: TESSIL.expiry, competitor: true },
+      { label: "Link expiry & download limits", tessil: TESSIL.expiry, competitor: "Expiry date; no download limit" },
       { label: "Password protection", tessil: TESSIL.password, competitor: true },
     ],
     verdict: [
@@ -197,7 +197,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Do I need an account for Tessil like I do for Proton?",
-        a: "No. Tessil works fully anonymously. An account is optional and only adds a list of the transfers you create, where you can manage them.",
+        a: "No. Tessil works fully anonymously. An account is optional. It adds a list of the transfers you create, where you can add or remove files and let people with the link add theirs.",
       },
       {
         q: "Are both end-to-end encrypted?",
@@ -226,7 +226,7 @@ const sendComparisons: Comparison[] = [
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
       { label: "Largest transfer, free", tessil: "1 GB", competitor: "5 GB" },
-      { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "Switzerland (Tresorit / Swiss Post)" },
+      { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "Swiss company (part of Swiss Post)" },
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None" },
       { label: "Price", tessil: TESSIL.price, competitor: "Free Send + paid Tresorit" },
       { label: "Link expiry & download limits", tessil: TESSIL.expiry, competitor: true },
@@ -239,7 +239,7 @@ const sendComparisons: Comparison[] = [
     faq: [
       {
         q: "How is Tessil different from Tresorit Send?",
-        a: "They're very similar - both are end-to-end encrypted, link-based, and need no account to send. Tessil is open source (AGPL-3.0) and EU-hosted; Tresorit Send is closed source and Swiss-hosted.",
+        a: "They're very similar - both are end-to-end encrypted, link-based, and need no account to send. Tessil is open source (AGPL-3.0) and EU-hosted; Tresorit Send is closed source and comes from a Swiss company.",
       },
       {
         q: "Is Tessil really free?",
@@ -263,19 +263,19 @@ const sendComparisons: Comparison[] = [
       "The same key-in-the-link model as Wormhole, plus open source, EU hosting, and optional accounts.",
     intro: [
       "Wormhole (wormhole.app) popularised the clean, modern take on encrypted sending: files are encrypted in the browser and the key lives in the link, so the service can't read them. Transfers auto-expire quickly. It's a great tool and the closest in spirit to Tessil.",
-      "Tessil uses the same core idea - browser-side encryption with the key in the URL fragment - and differs on the things around it. It's open source under AGPL-3.0, hosted in the EU rather than the US, and offers an optional free account with a list of your transfers, so you can manage and re-share your transfers instead of every send being purely ephemeral.",
-      "You also get to choose expiry windows rather than being limited to a fixed short lifetime.",
+      "Tessil uses the same core idea - browser-side encryption with the key in the URL fragment - and differs on the things around it. It's open source under AGPL-3.0, hosted in the EU rather than the US, and offers an optional free account with a list of your transfers, so you can re-share a transfer, add files to it later and let people with the link add theirs, instead of every send being purely ephemeral.",
+      "Links can also last longer: up to 7 days on a free account, where Wormhole stops at 24 hours.",
     ],
     rows: [
       { label: "End-to-end encrypted", tessil: TESSIL.e2e, competitor: true },
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: true },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
-      { label: "Open source", tessil: TESSIL.openSource, competitor: false },
-      { label: "Largest transfer, free", tessil: "1 GB", competitor: "10 GB" },
+      { label: "Open source", tessil: TESSIL.openSource, competitor: "Encryption library only" },
+      { label: "Largest transfer, free", tessil: "1 GB", competitor: "5 GB stored; up to 10 GB sent live" },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "United States (Socket)" },
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None" },
       { label: "Optional accounts / list of transfers", tessil: true, competitor: false },
-      { label: "Configurable link expiry", tessil: TESSIL.expiry, competitor: "Fixed: 24 hours or 100 downloads" },
+      { label: "Configurable link expiry", tessil: TESSIL.expiry, competitor: "Up to 24 hours or 100 downloads" },
       { label: "Price", tessil: TESSIL.price, competitor: "Free" },
     ],
     verdict: [
@@ -289,7 +289,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Does Tessil delete transfers automatically like Wormhole?",
-        a: "Yes - transfers expire based on the time and download limits you set. You can choose the window rather than being fixed to one short lifetime.",
+        a: "Yes - transfers expire based on the time and download limits you set. Wormhole lets the sender pick up to 24 hours; Tessil goes up to 7 days for free.",
       },
       {
         q: "Where is each service hosted?",
@@ -339,8 +339,8 @@ const sendComparisons: Comparison[] = [
         a: "Both have strong data-protection law. Jurisdiction decides who can demand the data a provider holds; end-to-end encryption decides whether that data is readable at all. Tessil is EU-hosted and holds only data it cannot read.",
       },
     ],
-    verified: "November 2026",
-    verifiedIso: "2026-11-23",
+    verified: "December 2026",
+    verifiedIso: "2026-12-10",
   },
   {
     slug: "smash-alternative",
@@ -383,8 +383,8 @@ const sendComparisons: Comparison[] = [
         a: "Tessil stores encrypted files in the EU only. Smash says it stores files on AWS in several regions, close to the user, with France as an option for business customers.",
       },
     ],
-    verified: "November 2026",
-    verifiedIso: "2026-11-23",
+    verified: "December 2026",
+    verifiedIso: "2026-12-10",
   },
 ];
 
