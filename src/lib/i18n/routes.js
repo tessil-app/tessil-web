@@ -21,6 +21,7 @@ export const LOCALIZED = {
   "/security": { nl: "/nl/beveiliging" },
   "/privacy": { nl: "/nl/privacy" },
   "/terms": { nl: "/nl/voorwaarden" },
+  "/dpa": { nl: "/nl/verwerkersovereenkomst", needs: "VITE_FORMS_ANNOUNCED" },
   "/verify": { nl: "/nl/controleren" },
   "/abuse": { nl: "/nl/misbruik" },
   "/cli": { nl: "/nl/cli", needs: "VITE_ACCESS_KEYS_ANNOUNCED" },

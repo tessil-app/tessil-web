@@ -1,6 +1,8 @@
 <script lang="ts">
   // De gebruiksvoorwaarden in het Nederlands. Zelfde secties en betekenis als en.svelte.
 
+  import CompanyDetails from "$lib/components/CompanyDetails.svelte";
+  import { company } from "$lib/config/company";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
   import { hrefFor } from "$lib/i18n/paths";
 </script>
@@ -12,9 +14,9 @@
     gebruik de Dienst dan niet.
   </p>
   <p class="text-muted-foreground">
-    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland, als
-    nevenproject en niet als geregistreerd bedrijf. Deze voorwaarden zijn een overeenkomst met hem.
-    Komt er een bedrijf voor Tessil, dan komen de naam en het registratienummer hier te staan.
+    Tessil is een dienst van {company("name")}, een onderneming in Nederland, ingeschreven bij de
+    Kamer van Koophandel onder nummer {company("kvk")}. Deze voorwaarden zijn een overeenkomst
+    tussen jou en {company("name")}. De volledige gegevens staan onderaan, bij Contact.
   </p>
 </section>
 
@@ -211,78 +213,96 @@
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">9. Uitsluiting van garanties</h2>
+  <h2 class="text-xl font-semibold text-foreground">9. Wat we beloven en wat niet</h2>
   <p class="text-muted-foreground">
-    DE DIENST WORDT GELEVERD "ZOALS HIJ IS" EN "ZOALS BESCHIKBAAR", ZONDER ENIGE GARANTIE, UITDRUKKELIJK
-    OF STILZWIJGEND, WAARONDER MAAR NIET BEPERKT TOT:
+    We beheren de Dienst zorgvuldig en verhelpen storingen zo snel als we kunnen. We beloven niet
+    dat de Dienst altijd beschikbaar of vrij van fouten is, en voor het gratis deel geldt geen
+    enkele garantie op beschikbaarheid.
   </p>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-    <li>Stilzwijgende garanties van verkoopbaarheid</li>
-    <li>Geschiktheid voor een bepaald doel</li>
-    <li>Het niet inbreuk maken op rechten van anderen</li>
-    <li>Beschikbaarheid, betrouwbaarheid of juistheid</li>
+    <li>Bestanden, antwoorden of sleutels die je kwijtraakt kunnen wij niet terughalen. Dat volgt uit de versleuteling</li>
+    <li>Bewaar zelf een kopie van alles wat je niet kunt missen. Tessil is om te versturen, niet om op te slaan</li>
+    <li>Grenzen en functies kunnen veranderen. Voor een betaald abonnement staat in artikel 12 hoe</li>
+  </ul>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold text-foreground">10. Aansprakelijkheid</h2>
+  <p class="text-muted-foreground">
+    Niets in deze voorwaarden beperkt de aansprakelijkheid voor schade door onze opzet of grove
+    schuld, of neemt rechten weg die de wet je als consument geeft. Daarbuiten geldt:
+  </p>
+  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
+    <li>We zijn alleen aansprakelijk voor directe schade doordat wij niet doen wat deze voorwaarden beloven</li>
+    <li>We zijn niet aansprakelijk voor indirecte schade, zoals gederfde winst, verloren gegevens of gemiste opdrachten</li>
+    <li>Onze totale aansprakelijkheid per gebeurtenis is beperkt tot wat je ons in de twaalf maanden daarvoor hebt betaald, met een minimum van € 100</li>
+    <li>We zijn niet aansprakelijk voor wat gebruikers via de Dienst uploaden, delen of verzamelen</li>
   </ul>
   <p class="text-muted-foreground">
-    We garanderen niet dat de Dienst zonder onderbreking, zonder fouten of veilig werkt.
+    Meld schade binnen een redelijke tijd nadat je haar ontdekt, zodat we haar kunnen beperken.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">10. Beperking van aansprakelijkheid</h2>
+  <h2 class="text-xl font-semibold text-foreground">11. Als jouw gebruik tot een claim leidt</h2>
   <p class="text-muted-foreground">
-    VOOR ZOVER DE WET DAT TOESTAAT, ZIJN TESSIL EN ZIJN BEHEERDERS NIET AANSPRAKELIJK VOOR:
-  </p>
-  <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-    <li>Indirecte, incidentele, bijzondere schade, gevolgschade of punitieve schadevergoedingen</li>
-    <li>Verlies van gegevens, winst of zakelijke kansen</li>
-    <li>Schade die voortkomt uit je gebruik van de Dienst of het niet kunnen gebruiken ervan</li>
-    <li>Inhoud die door gebruikers is geüpload of gedeeld</li>
-    <li>Onbevoegde toegang tot of wijziging van je verzendingen of gegevens</li>
-  </ul>
-  <p class="text-muted-foreground">
-    Deze beperking geldt ongeacht de rechtsgrond (overeenkomst, onrechtmatige daad of anderszins).
-  </p>
-</section>
-
-<section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">11. Vrijwaring</h2>
-  <p class="text-muted-foreground">
-    Je vrijwaart Tessil, zijn beheerders en gelieerde partijen voor alle claims, schade, verliezen of
-    kosten (waaronder juridische kosten) die voortkomen uit je gebruik van de Dienst of uit het
-    overtreden van deze Voorwaarden.
+    Stelt iemand ons aansprakelijk om wat jij via de Dienst hebt geüpload, gedeeld of verzameld,
+    of omdat je deze voorwaarden hebt overtreden, dan vergoed jij de schade en de redelijke kosten
+    die daaruit volgen.
   </p>
 </section>
 
 <section class="space-y-3">
   <h2 class="text-xl font-semibold text-foreground">12. Wijzigingen aan de Dienst</h2>
   <p class="text-muted-foreground">
-    We behouden ons het recht voor de Dienst (of een deel ervan) op elk moment te wijzigen, op te
-    schorten of te beëindigen, met of zonder aankondiging. We zijn niet aansprakelijk tegenover jou
-    of derden voor het wijzigen, opschorten of beëindigen van de Dienst.
+    We mogen de Dienst of delen ervan wijzigen, onderbreken of stoppen. Haalt een wijziging iets
+    weg dat bij een betaald abonnement hoort, dan laten we dat minstens 30 dagen vooraf per e-mail
+    weten. Stoppen wij met de Dienst, of zeg jij op vanwege zo'n wijziging, dan krijg je het deel
+    van je betaling terug voor de tijd die je niet hebt gebruikt.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">13. Toepasselijk recht</h2>
+  <h2 class="text-xl font-semibold text-foreground">13. Toepasselijk recht en geschillen</h2>
   <p class="text-muted-foreground">
-    Op deze Voorwaarden is Nederlands recht van toepassing, met uitsluiting van de regels van
-    internationaal privaatrecht. Geschillen worden uitsluitend voorgelegd aan de bevoegde rechter in
-    Nederland.
+    Op deze voorwaarden is Nederlands recht van toepassing. Woon je als consument in een ander
+    EU-land, dan houd je de bescherming van het dwingende recht van je eigen land. Geschillen gaan
+    naar de rechter in het arrondissement waar {company("name")} is gevestigd; als consument mag je
+    ook de rechter van je eigen woonplaats kiezen.
+  </p>
+  <p class="text-muted-foreground">
+    Heb je een klacht? Schrijf eerst naar
+    <a href="mailto:legal@tessil.app" class="text-primary underline underline-offset-2">legal@tessil.app</a>.
+    Je krijgt binnen 14 dagen antwoord.
   </p>
 </section>
 
 <section class="space-y-3">
   <h2 class="text-xl font-semibold text-foreground">14. Wijzigingen in de voorwaarden</h2>
   <p class="text-muted-foreground">
-    We kunnen deze Voorwaarden van tijd tot tijd aanpassen. Wie de Dienst blijft gebruiken na een
-    wijziging, aanvaardt de nieuwe Voorwaarden. We raden je aan deze pagina af en toe na te lezen.
+    We kunnen deze voorwaarden aanpassen. Raakt een wijziging wat je mag doen of wat je betaalt,
+    dan krijgen mensen met een account minstens 30 dagen voordat ze ingaat een e-mail, en kun je
+    daarvoor opzeggen als je het er niet mee eens bent. Kleine wijzigingen, zoals een duidelijker
+    formulering of een nieuwe functie, gelden zodra ze hier staan.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">15. Contact</h2>
+  <h2 class="text-xl font-semibold text-foreground">15. Persoonsgegevens die jij verzamelt</h2>
   <p class="text-muted-foreground">
-    Vragen over deze Voorwaarden:
+    Verzamel je persoonsgegevens via een formulier, of via een transfer waar anderen aan
+    toevoegen, dan ben jij verantwoordelijk voor die gegevens en verwerken wij ze in jouw opdracht.
+    De
+    <a href={hrefFor("/dpa", "nl")} class="text-primary underline underline-offset-2">verwerkersovereenkomst</a>
+    is dan van toepassing en maakt deel uit van deze voorwaarden.
+  </p>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold text-foreground">16. Contact</h2>
+  <CompanyDetails locale="nl" />
+  <p class="text-muted-foreground">
+    Vragen over deze voorwaarden:
   </p>
   <p class="text-muted-foreground">
     <a href="mailto:legal@tessil.app" class="text-primary underline underline-offset-2">legal@tessil.app</a>

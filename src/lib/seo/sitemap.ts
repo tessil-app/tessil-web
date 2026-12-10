@@ -29,6 +29,7 @@ function pages({ portals, forms }: Shown): { path: string; sources: string[] }[]
     { path: "/security", sources: ["src/routes/security"] },
     { path: "/privacy", sources: ["src/routes/privacy"] },
     { path: "/terms", sources: ["src/routes/terms"] },
+    ...(forms ? [{ path: "/dpa", sources: ["src/routes/dpa"] }] : []),
     { path: "/verify", sources: ["src/routes/verify"] },
     { path: "/abuse", sources: ["src/routes/abuse", msg("abuse")] },
     { path: "/cli", sources: ["src/routes/cli", msg("cli")] },

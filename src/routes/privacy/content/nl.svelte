@@ -1,6 +1,8 @@
 <script lang="ts">
   // Het privacybeleid in het Nederlands. Zelfde secties en betekenis als en.svelte.
 
+  import CompanyDetails from "$lib/components/CompanyDetails.svelte";
+  import { company } from "$lib/config/company";
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
   import { hrefFor } from "$lib/i18n/paths";
 </script>
@@ -333,7 +335,8 @@
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>
       <strong>Hetzner (Duitsland):</strong> Draait de applicatieserver en de logs daarvan. Ziet
-      aanvragen aan de dienst. Europees bedrijf, Europees datacenter.
+      aanvragen aan de dienst. Europees bedrijf, Europees datacenter, ISO/IEC 27001-gecertificeerd,
+      met een BSI C5 Type 2-verklaring voor de clouddiensten.
     </li>
     <li>
       <strong>Scaleway Managed PostgreSQL (Amsterdam, Nederland):</strong> De database met
@@ -389,12 +392,17 @@
 <section class="space-y-3">
   <h2 class="text-xl font-semibold text-foreground">9. Wie Tessil maakt, en contact</h2>
   <p class="text-muted-foreground">
-    Tessil wordt gebouwd en onderhouden door één persoon, Jimmy Verburgt, in Nederland. Het is een
-    nevenproject, geen geregistreerd bedrijf, en het krijgt volle aandacht en zorg: het doel is een
-    dienst die zo veilig is als hij te maken valt, en die duidelijk zegt waar zijn grenzen liggen.
-    Jimmy Verburgt is de verwerkingsverantwoordelijke voor de persoonsgegevens die in dit beleid
-    worden beschreven. Komt er een bedrijf voor Tessil, dan komen de naam en het
-    registratienummer hier te staan.
+    Tessil is een dienst van {company("name")}, een onderneming in Nederland, opgericht en gerund
+    door één persoon, Jimmy Verburgt. Het doel is een dienst die zo veilig is als hij te maken
+    valt, en die duidelijk zegt waar zijn grenzen liggen. {company("name")} is de
+    verwerkingsverantwoordelijke voor de persoonsgegevens die in dit beleid worden beschreven.
+  </p>
+  <CompanyDetails locale="nl" />
+  <p class="text-muted-foreground">
+    Eén uitzondering: wat mensen je via een formulier sturen, of aan een transfer van jou
+    toevoegen, verzamel jij. Voor die gegevens ben jij de verwerkingsverantwoordelijke en verwerken
+    wij ze in jouw opdracht, volgens de
+    <a href={hrefFor("/dpa", "nl")} class="text-primary underline underline-offset-2">verwerkersovereenkomst</a>.
   </p>
   <p class="text-muted-foreground">
     Vragen over dit beleid of over hoe we met gegevens omgaan:

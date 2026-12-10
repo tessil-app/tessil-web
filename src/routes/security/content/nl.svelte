@@ -89,6 +89,7 @@
     <li>Alle cryptografie draait in je browser voordat er bytes het netwerk op gaan</li>
     <li>Een account is niet verplicht; versturen zonder account is volwaardig</li>
     <li>Geen analytics of tracking van derden</li>
+    <li>De applicatieserver draait bij Hetzner in Duitsland, waarvan de datacenters en hosting ISO/IEC 27001-gecertificeerd zijn en de clouddiensten een BSI C5 Type 2-verklaring hebben</li>
   </ul>
 </section>
 

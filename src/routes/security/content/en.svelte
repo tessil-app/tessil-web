@@ -95,6 +95,7 @@
     <li>All cryptography runs in your browser before bytes reach the network</li>
     <li>Accounts are optional - anonymous transfers are first-class</li>
     <li>No third-party analytics or tracking SDKs</li>
+    <li>The application server runs at Hetzner in Germany, whose data centres and hosting are certified to ISO/IEC 27001 and whose cloud services hold a BSI C5 Type 2 attestation</li>
   </ul>
 </section>
 
