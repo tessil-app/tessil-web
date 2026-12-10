@@ -1,6 +1,8 @@
 <script lang="ts">
   // The privacy page in English. nl.svelte says the same, section for section.
 
+  import CompanyDetails from "$lib/components/CompanyDetails.svelte";
+  import { company } from "$lib/config/company";
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
 </script>
 
@@ -320,7 +322,8 @@
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
     <li>
       <strong>Hetzner (Germany):</strong> Runs the application server and its logs.
-      Sees requests to the service. EU company, EU data centre.
+      Sees requests to the service. EU company, EU data centre, certified to ISO/IEC 27001,
+      with a BSI C5 Type 2 attestation for its cloud services.
     </li>
     <li>
       <strong>Scaleway Managed PostgreSQL (Amsterdam, Netherlands):</strong>
@@ -376,12 +379,17 @@
 <section class="space-y-3">
   <h2 class="text-xl font-semibold text-foreground">9. Who runs Tessil, and contact</h2>
   <p class="text-muted-foreground">
-    Tessil is built and run by one person, Jimmy Verburgt, in the Netherlands. It is a
-    side project, not a registered company, and it gets full attention and care: the aim
-    is a service that is as secure as it can be made, and that says plainly where its
-    limits are. Jimmy Verburgt is the controller for the personal data described in this
-    policy. If a company is set up for Tessil, its name and registration number will be
-    added here.
+    Tessil is run by {company("name")}, a business in the Netherlands founded and run by
+    one person, Jimmy Verburgt. The aim is a service that is as secure as it can be made,
+    and that says plainly where its limits are. {company("name")} is the controller for
+    the personal data described in this policy.
+  </p>
+  <CompanyDetails />
+  <p class="text-muted-foreground">
+    One exception: what people send you through a form, or add to a transfer of yours, is
+    collected by you. For that data you are the controller and we process it on your
+    behalf, under the
+    <a href="/dpa" class="text-primary underline underline-offset-2">data processing agreement</a>.
   </p>
   <p class="text-muted-foreground">
     Questions about this policy or our data practices:

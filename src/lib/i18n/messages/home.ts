@@ -137,9 +137,9 @@ const en = {
     p4Before: "New to encrypted transfer? See how Tessil compares to",
     p4Link: "WeTransfer, Proton Drive, and other tools",
     p5Paid:
-      "Built and run by one person. Sending is free; Pro, for receiving, is what keeps it running.",
+      "Built and run by a one-person business in the Netherlands. Sending is free; Pro, for receiving, is what keeps it running.",
     p5Free:
-      "Built and run by one person, and free to use.",
+      "Built and run by a one-person business in the Netherlands, and free to use.",
   },
 
   faq: {
@@ -315,9 +315,9 @@ const nl: typeof en = {
     p4Before: "Nieuw met versleuteld versturen? Bekijk hoe Tessil zich verhoudt tot",
     p4Link: "WeTransfer, Proton Drive en andere diensten",
     p5Paid:
-      "Gebouwd en onderhouden door één persoon. Versturen is gratis; Pro, om te ontvangen, houdt het draaiende.",
+      "Gebouwd en onderhouden door een eenmansbedrijf in Nederland. Versturen is gratis; Pro, om te ontvangen, houdt het draaiende.",
     p5Free:
-      "Gebouwd en onderhouden door één persoon, en gratis te gebruiken.",
+      "Gebouwd en onderhouden door een eenmansbedrijf in Nederland, en gratis te gebruiken.",
   },
 
   faq: {

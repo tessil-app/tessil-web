@@ -181,6 +181,7 @@ const PAGES: { title: string; path: string; about: string }[] = [
   { title: "Command-line tool", path: "/cli", about: "the CLI and MCP server" },
   { title: "Privacy policy", path: "/privacy", about: "" },
   { title: "Terms", path: "/terms", about: "" },
+  ...(FORMS_ANNOUNCED ? [{ title: "Data processing agreement", path: "/dpa", about: "for people who collect personal data through forms" }] : []),
 ];
 
 export function llmsTxt(): string {

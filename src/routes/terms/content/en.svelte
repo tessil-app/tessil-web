@@ -1,6 +1,8 @@
 <script lang="ts">
   // The terms page in English. nl.svelte says the same, section for section.
 
+  import CompanyDetails from "$lib/components/CompanyDetails.svelte";
+  import { company } from "$lib/config/company";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
 </script>
 
@@ -11,10 +13,10 @@
     don't agree, don't use the Service.
   </p>
   <p class="text-muted-foreground">
-    Tessil is built and run by one person, Jimmy Verburgt, in the
-    Netherlands, as a side project and not as a registered company.
-    These terms are an agreement with him. If a company is set up for
-    Tessil, its name and registration number will be added here.
+    Tessil is a service of {company("name")}, a business in the
+    Netherlands registered with the Chamber of Commerce (KvK) under
+    number {company("kvk")}. These terms are an agreement between you
+    and {company("name")}. Its full details are at the end, under Contact.
   </p>
 </section>
 
@@ -215,76 +217,94 @@
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">9. Disclaimer of Warranties</h2>
+  <h2 class="text-xl font-semibold text-foreground">9. What we promise and what we do not</h2>
   <p class="text-muted-foreground">
-    THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND,
-    EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO:
+    We run the Service with care and fix faults as fast as we can. We do not promise that it
+    is always available or free of errors, and the free part of the Service comes without
+    any guarantee of availability.
   </p>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-    <li>Implied warranties of merchantability</li>
-    <li>Fitness for a particular purpose</li>
-    <li>Non-infringement</li>
-    <li>Availability, reliability, or accuracy</li>
+    <li>We cannot recover files, answers or keys that you lose. That follows from the encryption</li>
+    <li>Keep your own copy of anything you cannot afford to lose. Tessil is for transfer, not for storage</li>
+    <li>Limits and features can change. For a paid plan, section 12 says how</li>
   </ul>
-  <p class="text-muted-foreground">
-    We do not guarantee that the Service will be uninterrupted, error-free, or secure.
-  </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">10. Limitation of Liability</h2>
+  <h2 class="text-xl font-semibold text-foreground">10. Liability</h2>
   <p class="text-muted-foreground">
-    TO THE MAXIMUM EXTENT PERMITTED BY LAW, TESSIL AND ITS OPERATORS SHALL NOT BE LIABLE FOR:
+    Nothing in these terms limits liability for damage caused by our intent or gross
+    negligence, or takes away rights that the law gives you as a consumer. Beyond that:
   </p>
   <ul class="list-disc list-inside text-muted-foreground space-y-1 ml-4">
-    <li>Any indirect, incidental, special, consequential, or punitive damages</li>
-    <li>Loss of data, profits, or business opportunities</li>
-    <li>Any damages arising from your use or inability to use the Service</li>
-    <li>Any content uploaded or shared by users</li>
-    <li>Unauthorized access to or alteration of your transmissions or data</li>
+    <li>We are liable only for direct damage that results from our failing to do what these terms promise</li>
+    <li>We are not liable for indirect damage, such as lost profit, lost data or missed business</li>
+    <li>Our total liability for one event is limited to what you paid us in the twelve months before it, with a minimum of €100</li>
+    <li>We are not liable for what users upload, share or collect through the Service</li>
   </ul>
   <p class="text-muted-foreground">
-    This limitation applies regardless of the legal theory (contract, tort, or otherwise).
+    Tell us about damage within a reasonable time after you discover it, so that we can
+    limit it.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">11. Indemnification</h2>
+  <h2 class="text-xl font-semibold text-foreground">11. If your use leads to a claim</h2>
   <p class="text-muted-foreground">
-    You agree to indemnify and hold harmless Tessil, its operators, and affiliates from any claims,
-    damages, losses, or expenses (including legal fees) arising from your use of the Service or
-    violation of these Terms.
+    If someone makes a claim against us because of what you uploaded, shared or collected
+    through the Service, or because you broke these terms, you cover the damage and the
+    reasonable costs that follow from it.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">12. Service Modifications</h2>
+  <h2 class="text-xl font-semibold text-foreground">12. Changes to the Service</h2>
   <p class="text-muted-foreground">
-    We reserve the right to modify, suspend, or discontinue the Service (or any part thereof)
-    at any time, with or without notice. We shall not be liable to you or any third party for
-    any modification, suspension, or discontinuation of the Service.
+    We may change, pause or stop the Service or parts of it. If a change takes away
+    something a paid plan includes, we tell you by email at least 30 days ahead. If we stop
+    the Service, or you cancel because of such a change, you get back the part of your
+    payment that covers the time you did not use.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">13. Governing Law</h2>
+  <h2 class="text-xl font-semibold text-foreground">13. Governing law and disputes</h2>
   <p class="text-muted-foreground">
-    These Terms shall be governed by and construed in accordance with the laws of the Netherlands,
-    without regard to its conflict of law provisions. Any disputes shall be subject to the
-    exclusive jurisdiction of the courts in the Netherlands.
+    Dutch law applies to these terms. If you are a consumer living in another EU country,
+    you keep the protection of the mandatory law of your own country. Disputes go to the
+    court of the district where {company("name")} is established; as a consumer you may
+    also choose the court of the place where you live.
   </p>
-</section>
-
-<section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">14. Changes to Terms</h2>
   <p class="text-muted-foreground">
-    We may update these Terms from time to time. Continued use of the Service after changes
-    constitutes acceptance of the new Terms. We encourage you to review this page periodically.
+    Have a complaint? Write to
+    <a href="mailto:legal@tessil.app" class="text-primary underline underline-offset-2">legal@tessil.app</a>
+    first. You get an answer within 14 days.
   </p>
 </section>
 
 <section class="space-y-3">
-  <h2 class="text-xl font-semibold text-foreground">15. Contact</h2>
+  <h2 class="text-xl font-semibold text-foreground">14. Changes to these terms</h2>
+  <p class="text-muted-foreground">
+    We may update these terms. When a change matters to what you may do or what you pay,
+    people with an account get an email at least 30 days before it applies, and you can
+    cancel before then if you do not agree. Small changes, such as clearer wording or a new
+    feature, apply once they are published here.
+  </p>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold text-foreground">15. Personal data you collect</h2>
+  <p class="text-muted-foreground">
+    If you collect personal data through a form, or through a transfer that others add to,
+    you are responsible for that data and we process it on your behalf. The
+    <a href="/dpa" class="text-primary underline underline-offset-2">data processing agreement</a>
+    then applies and is part of these terms.
+  </p>
+</section>
+
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold text-foreground">16. Contact</h2>
+  <CompanyDetails />
   <p class="text-muted-foreground">
     Questions about these Terms:
   </p>
