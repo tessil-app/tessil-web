@@ -5,7 +5,7 @@ import type { Locale } from "../locale";
 const en = {
   seoTitle: "Tessil compared: WeTransfer, Zivver, Google Forms and more",
   description:
-    "How Tessil compares to WeTransfer, Proton Drive, Zivver, Dropbox file requests, Google Forms, Typeform and others for private, end-to-end encrypted file transfer, portals and forms.",
+    "How Tessil compares to WeTransfer, Proton Drive, Zivver, Dropbox file requests, Google Forms, Typeform and others for private, end-to-end encrypted file transfer and forms.",
   title: "How Tessil compares",
   tagline:
     "Tessil encrypts in your browser before anything is uploaded, and the key never reaches our servers. Here is how that stacks up against the tools people use today.",
@@ -17,7 +17,7 @@ const en = {
   read: "Read the comparison",
   related: {
     send: "How sending with Tessil compares",
-    portal: "How portals compare",
+    portal: "How receiving files compares",
     form: "How forms compare",
     all: "All comparisons",
   },
@@ -30,7 +30,7 @@ const en = {
 const nl: typeof en = {
   seoTitle: "Tessil vergeleken met WeTransfer, Zivver, Google Forms en meer",
   description:
-    "Zo verhoudt Tessil zich tot WeTransfer, Zivver, Dropbox-bestandsverzoeken, Google Forms, Typeform en anderen voor privé, end-to-end versleuteld bestanden versturen, portalen en formulieren.",
+    "Zo verhoudt Tessil zich tot WeTransfer, Zivver, Dropbox-bestandsverzoeken, Google Forms, Typeform en anderen voor privé, end-to-end versleuteld bestanden versturen en formulieren.",
   title: "Hoe Tessil zich verhoudt",
   tagline:
     "Tessil versleutelt in je browser voordat er iets wordt geüpload, en de sleutel komt nooit op onze servers. Zo verhoudt dat zich tot de tools die mensen nu gebruiken.",
@@ -42,7 +42,7 @@ const nl: typeof en = {
   read: "Lees de vergelijking",
   related: {
     send: "Versturen met Tessil vergeleken",
-    portal: "Portalen vergeleken",
+    portal: "Bestanden ontvangen vergeleken",
     form: "Formulieren vergeleken",
     all: "Alle vergelijkingen",
   },

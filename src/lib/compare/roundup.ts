@@ -36,8 +36,8 @@ export const ROUNDUP_SERVICES: RoundupService[] = [
     account: { en: "No", nl: "Nee" },
     openSource: { en: "Yes (AGPL-3.0)", nl: "Ja (AGPL-3.0)" },
     note: {
-      en: "This site. The key stays in the link's fragment and never reaches the server. Also receives files and answers through forms, encrypted so only the owner can read them.",
-      nl: "Deze site. De sleutel blijft in het fragment van de link en bereikt de server nooit. Ontvangt ook bestanden en antwoorden via formulieren, zo versleuteld dat alleen de eigenaar ze kan lezen.",
+      en: "This site. The key stays in the link's fragment and never reaches the server. With a free account, people with the link can add files to a transfer. Also receives files and answers through forms, encrypted so only the owner can read them.",
+      nl: "Deze site. De sleutel blijft in het fragment van de link en bereikt de server nooit. Met een gratis account kunnen mensen met de link bestanden aan een transfer toevoegen. Ontvangt ook bestanden en antwoorden via formulieren, zo versleuteld dat alleen de eigenaar ze kan lezen.",
     },
   },
   {
@@ -158,7 +158,7 @@ export const ROUNDUP_SERVICES: RoundupService[] = [
     tier: "provider",
     country: { en: "Netherlands; owned by Bending Spoons (Italy)", nl: "Nederland; eigendom van Bending Spoons (Italië)" },
     free: { en: "3 GB or 10 transfers per 30 days, links 3 days", nl: "3 GB of 10 transfers per 30 dagen, links 3 dagen" },
-    account: { en: "No", nl: "Nee" },
+    account: { en: "Yes, to send", nl: "Ja, om te versturen" },
     openSource: { en: "No", nl: "Nee" },
     note: {
       en: "The default everyone knows. End-to-end encryption only on Enterprise (50+ seats); ads on the free plan.",

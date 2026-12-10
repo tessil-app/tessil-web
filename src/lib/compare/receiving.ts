@@ -4,8 +4,8 @@
 
 import type { Comparison } from "./comparisons";
 
-export const RECEIVING_VERIFIED = "November 2026";
-export const RECEIVING_VERIFIED_ISO = "2026-11-22";
+export const RECEIVING_VERIFIED = "December 2026";
+export const RECEIVING_VERIFIED_ISO = "2026-12-10";
 
 // A form that asks for files.
 const PORTAL = {
@@ -40,7 +40,7 @@ export const receivingComparisons: Comparison[] = [
     summary:
       "Zivver is secure email for whole organisations. A Tessil form that asks for files does one thing: a link where clients send you files only you can open.",
     intro: [
-      "Zivver is a Dutch secure email service used widely by care providers, municipalities and law firms. It sits inside Outlook and Gmail, encrypts messages and attachments, warns before data goes to the wrong person, and lets outside parties reply securely or send files through a link on your website. Zivver states it holds no keys to read messages and files.",
+      "Zivver is a secure email service from the Netherlands, part of the American company Kiteworks since 2025, used widely by care providers, municipalities and law firms. It sits inside Outlook and Gmail, encrypts messages and attachments, warns before data goes to the wrong person, and lets outside parties reply securely or send files through a link on your website. Zivver states it holds no keys to read messages and files.",
       "A Tessil form is narrower. You hand a client one link, with a question for each document you need if you like. Their browser encrypts each file before it leaves their device, with a key that only your browser can use. They need no account and no verification code, and get a confirmation with a reference. You open what arrived in your browser; we cannot.",
       "If you need email encryption for a whole office, that is Zivver's field, not ours. If what you need is a simple way for clients to send you documents, a form does that without a per-user subscription.",
     ],
@@ -49,7 +49,7 @@ export const receivingComparisons: Comparison[] = [
       { label: "Clients send without an account", tessil: PORTAL.noAccount, competitor: "Yes, after a code, SMS or email check" },
       { label: "How clients send", tessil: "One link per request", competitor: "Reply to a Zivver email, or a link on your site" },
       { label: "List of the documents you need", tessil: PORTAL.checklist, competitor: false },
-      { label: "Works inside Outlook and Gmail", tessil: false, competitor: true },
+      { label: "Works inside Outlook and Gmail", tessil: false, competitor: "Yes, on its Professional and Ultimate plans" },
       { label: "Encrypted email", tessil: false, competitor: true },
       { label: "Open source", tessil: PORTAL.openSource, competitor: false },
       { label: "Price", tessil: PORTAL.price, competitor: "Per user per month, billed yearly" },
@@ -86,16 +86,16 @@ export const receivingComparisons: Comparison[] = [
     summary:
       "Both give you a link where anyone can upload files to you. With Tessil, the files are encrypted before they leave the sender's device.",
     intro: [
-      "Dropbox file requests let you send someone a link to upload files straight into a folder in your Dropbox, without a Dropbox account of their own. It is convenient and handles very large files. Uploaders give their name and email address, and the files land in your Dropbox storage, which Dropbox encrypts with keys it manages.",
+      "Dropbox file requests let you send someone a link to upload files straight into a folder in your Dropbox, without a Dropbox account of their own. It is convenient and handles very large files. Uploaders may be asked for their name and email address, and the files land in your Dropbox storage, which Dropbox encrypts with keys it manages.",
       "A Tessil form that asks for files is also a link anyone can send files through. The difference is where the encryption happens: in the sender's browser, with a key that only your browser can use. We never have a readable copy, and neither does anyone who could compel us. We do not ask senders who they are; you can add a question of your own if you need a name or a client number.",
       "Files sent through a form are not meant to stay. They are deleted after 90 days, so you download what you need to keep.",
     ],
     rows: [
       { label: "Encrypted so the provider cannot read it", tessil: PORTAL.e2e, competitor: "Not by default" },
-      { label: "Senders need no account", tessil: PORTAL.noAccount, competitor: "Yes, with name and email" },
+      { label: "Senders need no account", tessil: PORTAL.noAccount, competitor: "Yes; may be asked for name and email" },
       { label: "List of the documents you need", tessil: PORTAL.checklist, competitor: false },
       { label: "Confirmation with a reference for the sender", tessil: true, competitor: false },
-      { label: "Largest upload", tessil: "10 GB at once", competitor: "Up to 250 GB per file on paid plans" },
+      { label: "Largest upload", tessil: "10 GB at once", competitor: "2 GB on Basic, Plus and Family; up to 250 GB on the larger plans" },
       { label: "What arrives is deleted", tessil: PORTAL.deleted, competitor: "Kept in your Dropbox" },
       { label: "Open source", tessil: PORTAL.openSource, competitor: false },
       { label: "Company", tessil: "Made in the Netherlands, hosted in the EU", competitor: "United States" },
@@ -108,7 +108,7 @@ export const receivingComparisons: Comparison[] = [
     faq: [
       {
         q: "Are Dropbox file requests end-to-end encrypted?",
-        a: "Dropbox encrypts stored files with keys it manages, so Dropbox can read them. It offers end-to-end encrypted folders on some business plans; we found no statement that file requests use them.",
+        a: "Dropbox encrypts stored files with keys it manages, so Dropbox can read them. It offers end-to-end encrypted team folders on some business plans, and lists file requests among the things that do not work in them.",
       },
       {
         q: "Do senders need a Tessil account?",
@@ -180,12 +180,12 @@ export const receivingComparisons: Comparison[] = [
     summary:
       "Typeform makes beautiful forms. Tessil makes forms whose answers nobody else can read.",
     intro: [
-      "Typeform is known for forms that ask one question at a time and feel like a conversation, with logic, design themes and many integrations. It encrypts responses on its servers with keys it manages, so Typeform can read them, and keeping data in the EU is offered on its higher plans.",
+      "Typeform is known for forms that ask one question at a time and feel like a conversation, with logic, design themes and many integrations. It encrypts responses on its servers with keys it manages, so Typeform can read them, and choosing an EU data centre is offered on its Enterprise plan.",
       "Tessil forms are plainer and private by design. Questions and answers are encrypted in the browser with a key only you have, on every plan, and everything is hosted in the EU. People answering need no account.",
     ],
     rows: [
       { label: "Answers encrypted so the provider cannot read them", tessil: FORM.e2e, competitor: false },
-      { label: "Data kept in the EU", tessil: "Always", competitor: "On higher plans" },
+      { label: "Data kept in the EU", tessil: "Always", competitor: "On the Enterprise plan" },
       { label: "People answer without an account", tessil: FORM.noAccount, competitor: true },
       { label: "One question at a time, with logic", tessil: false, competitor: true },
       { label: "Integrations", tessil: false, competitor: true },
@@ -221,11 +221,11 @@ export const receivingComparisons: Comparison[] = [
     summary:
       "Jotform can encrypt a form if you switch it on. On Tessil, every form is encrypted, always.",
     intro: [
-      "Jotform is a large form builder with thousands of templates, payments, workflows and an option for EU servers. It also offers encrypted forms: switch encryption on for a form and its submissions can only be read with your access code. Fair to say: that is real end-to-end encryption, and it is a per-form choice.",
+      "Jotform is a large form builder with more than 20,000 templates, payments, workflows and an option for EU servers. It also offers encrypted forms: switch encryption on for a form and its submissions can only be read with your access code. Fair to say: that is real end-to-end encryption for the answers, and it is a per-form choice. Jotform states that file uploads are not covered by it.",
       "On Tessil there is no switch. Every question and every answer is encrypted in the browser, with a key held in your vault. The form's own name and questions are encrypted too. The trade-off is scope: Tessil does far less than Jotform.",
     ],
     rows: [
-      { label: "Answers encrypted so the provider cannot read them", tessil: FORM.e2e, competitor: "Optional, per form" },
+      { label: "Answers encrypted so the provider cannot read them", tessil: FORM.e2e, competitor: "Optional, per form; not for uploaded files" },
       { label: "Questions and form name encrypted too", tessil: true, competitor: false },
       { label: "People answer without an account", tessil: FORM.noAccount, competitor: true },
       { label: "Payments, workflows and templates", tessil: false, competitor: true },
@@ -242,7 +242,7 @@ export const receivingComparisons: Comparison[] = [
     faq: [
       {
         q: "Does Jotform have end-to-end encryption?",
-        a: "Yes, as an option per form. Encrypted submissions need your access code to read. Forms without it are stored with encryption Jotform manages.",
+        a: "Yes, as an option per form. Encrypted submissions need your access code to read; Jotform states that uploaded files are not covered. Forms without it are stored with encryption Jotform manages.",
       },
       {
         q: "What does Tessil encrypt?",
@@ -303,7 +303,7 @@ export const receivingComparisons: Comparison[] = [
     summary:
       "Both collect files through an end-to-end encrypted link. Tessil asks senders nothing, is open source, and is priced per account.",
     intro: [
-      "Tresorit, a Swiss encrypted storage company, offers file requests on its Solo, Business and Enterprise plans: a link through which anyone can upload files into a folder in your Tresorit, end-to-end encrypted. Uploaders need no Tresorit account but give an email address, an upload session holds up to 5 GB, and a folder has one request link at a time. It is a serious, well-regarded product, and the encryption is real.",
+      "Tresorit, a Swiss encrypted storage company, offers file requests on its Personal Pro, Professional, Business and Enterprise plans: a link through which anyone can upload files into a folder in your Tresorit, end-to-end encrypted. Uploaders need no Tresorit account but give an email address, an upload session holds up to 5 GB, and a folder has one request link at a time. It is a serious, well-regarded product, and the encryption is real.",
       "A Tessil form does the same core job with a different shape. Senders give nothing about themselves unless you ask, you can give each document you need its own question so nothing is forgotten, and every sender gets a confirmation with a reference. The code is open source, so the encryption can be checked rather than taken on trust.",
     ],
     rows: [
@@ -313,7 +313,7 @@ export const receivingComparisons: Comparison[] = [
       { label: "Encrypted storage and sync for your own files", tessil: false, competitor: true },
       { label: "Open source", tessil: PORTAL.openSource, competitor: false },
       { label: "Hosting", tessil: PORTAL.hosting, competitor: "Swiss company" },
-      { label: "Price", tessil: PORTAL.price, competitor: "Part of its Solo, Business and Enterprise plans" },
+      { label: "Price", tessil: PORTAL.price, competitor: "Part of its Personal Pro, Professional, Business and Enterprise plans" },
     ],
     verdict: [
       "If your team already keeps its files in Tresorit, its file requests are the natural choice: what clients send lands next to everything else, end-to-end encrypted.",
