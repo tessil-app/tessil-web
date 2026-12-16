@@ -22,10 +22,13 @@
   const junk = (k: number) => Array.from({ length: 24 }, (_, i) => GLYPH[(i * 7 + k * 13) % GLYPH.length]).join("");
 
   let seen = $state(false);
+  // The loops only run while the grid is on screen.
+  let inView = false;
   // What the servers hold of the three files: names that keep scrambling.
   let held3 = $state([junk(1), junk(5), junk(9)]);
   // One clock for the loops in the tiles, in tenths of a second.
-  let n = $state(0);
+  // Starts on a frame that reads well when nothing moves.
+  let n = $state(45);
 
   // Gone: a countdown that follows the chosen number of days.
   const DAYS = [1, 3, 7];
@@ -58,12 +61,10 @@
     }
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          seen = true;
-          io.disconnect();
-        }
+        inView = entries.some((e) => e.isIntersecting);
+        if (inView) seen = true;
       },
-      { threshold: 0.12 },
+      { threshold: [0, 0.12] },
     );
     io.observe(node);
     return () => io.disconnect();
@@ -76,6 +77,7 @@
     }
     const timers = [
       setInterval(() => {
+        if (!inView || document.hidden) return;
         held3 = held3.map((name) => {
           const chars = [...name];
           for (let i = 0; i < 3; i++) {
@@ -84,7 +86,9 @@
           return chars.join("");
         });
       }, 130),
-      setInterval(() => n++, 100),
+      setInterval(() => {
+        if (inView && !document.hidden) n++;
+      }, 100),
     ];
     return () => timers.forEach(clearInterval);
   });
