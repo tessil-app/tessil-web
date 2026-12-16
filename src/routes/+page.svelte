@@ -5,6 +5,7 @@
   import SendPanel from "$lib/components/SendPanel.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
   import FeatureGrid from "$lib/components/v3/home/FeatureGrid.svelte";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
   import { SITE_URL } from "$lib/config/site";
@@ -154,6 +155,12 @@
           <small>{t.ask.note}</small>
         </div>
       </div>
+    </section>
+
+    <section class="closing">
+      <span class="ceyes" aria-hidden="true"><i></i><i></i></span>
+      <h2>{v.closing.title} <em>{v.closing.titleRest}</em></h2>
+      <Button kind="primary" size="lg" onclick={() => scrollTo({ top: 0, behavior: "smooth" })}>{v.closing.button}</Button>
     </section>
 
     <div class="footer"><SiteFooter current="home" /></div>
@@ -364,9 +371,55 @@
   .prose p,
   .faq p,
   .ask p {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.6;
-    color: var(--t-ink-2);
+    color: color-mix(in srgb, var(--t-ink) 78%, var(--t-paper));
+  }
+  /* The last word before the footer. */
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 1.6rem;
+    padding-block: clamp(4rem, 9vw, 7rem);
+    border-top: 1px solid var(--t-hair);
+    text-align: center;
+  }
+  .closing h2 {
+    font-size: clamp(2rem, 5.4vw, 4rem);
+    font-weight: 520;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  .closing em {
+    font-style: normal;
+    color: color-mix(in srgb, var(--t-ink) 52%, var(--t-paper));
+  }
+  .ceyes {
+    display: flex;
+    gap: 18px;
+  }
+  .ceyes i {
+    width: 22px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--t-ink);
+    animation: cblink 4.3s infinite;
+  }
+  @keyframes cblink {
+    0%,
+    96%,
+    100% {
+      transform: scaleY(1);
+    }
+    98% {
+      transform: scaleY(0.1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ceyes i {
+      animation: none;
+    }
   }
   .read a {
     color: var(--t-ink);
@@ -455,8 +508,15 @@
     font-size: 12px;
     color: var(--t-ink-2);
   }
+  .footer :global(.foot) {
+    margin-top: 0;
+  }
+  .footer :global(.cols) {
+    border-top: 0;
+    padding-top: 0;
+  }
   .footer {
-    padding-top: 2rem;
+    padding-top: 3rem;
     border-top: 1px solid var(--t-hair);
   }
 

@@ -71,6 +71,15 @@ const en = {
     security: "Security",
     abuse: "Abuse",
     design: "Design",
+    send: "Send files",
+    forms: "Forms",
+    cli: "Command line",
+    product: "Product",
+    trust: "Trust",
+    legal: "Legal",
+    line: "End-to-end encrypted file transfer.",
+    licence: "Open source under AGPL-3.0.",
+    source: "Source on GitHub",
   },
 };
 
@@ -143,6 +152,15 @@ const nl: typeof en = {
     security: "Beveiliging",
     abuse: "Misbruik",
     design: "Ontwerp",
+    send: "Bestanden versturen",
+    forms: "Formulieren",
+    cli: "Opdrachtregel",
+    product: "Product",
+    trust: "Vertrouwen",
+    legal: "Juridisch",
+    line: "End-to-end versleuteld bestanden versturen.",
+    licence: "Open source onder AGPL-3.0.",
+    source: "Broncode op GitHub",
   },
 };
 
