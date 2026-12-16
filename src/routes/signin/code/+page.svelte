@@ -1,13 +1,9 @@
 <script lang="ts">
   // Code arrives in the URL fragment; never sent to the server.
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import * as Frame from "$lib/components/frame";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import IconCopySimpleRegular from "phosphor-icons-svelte/IconCopySimpleRegular.svelte";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
   import { onMount } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
   import { signinMessages } from "$lib/i18n/messages/signin";
@@ -86,70 +82,111 @@
 <Seo title={t.seoTitle} robots="noindex" />
 
 <PageLayout>
-  <PageHeader
-    title={t.title}
-    tagline={t.tagline}
-  />
+  <div class="col">
+    {#if code === null}
+      <header>
+        <Ghost state="trouble" size={44} />
+        <h1>{t.noneTitle}</h1>
+        <p class="lede">{t.none}</p>
+      </header>
+      <Button kind="primary" size="lg" wide href="/login">{t.back}</Button>
+    {:else if expired}
+      <header>
+        <Ghost state="gone" size={44} />
+        <h1>{t.expiredTitle}</h1>
+        <p class="lede">{t.expiredBody}</p>
+      </header>
+      <Button kind="primary" size="lg" wide href="/login">{t.newLink}</Button>
+    {:else}
+      <header>
+        <Ghost state="idle" size={44} />
+        <h1>{t.title}</h1>
+        <p class="lede">{t.tagline}</p>
+      </header>
 
-  <Frame.Root>
-    <Frame.Panel>
-      {#if code === null}
-        <Alert tone="warning" title={t.noneTitle}>
-          {t.none}
-          {#snippet action()}
-            <Button variant="secondary" fullWidth={false} href="/login">
-              {t.back}
-            </Button>
-          {/snippet}
-        </Alert>
-      {:else if expired}
-        <Alert tone="warning" title={t.expiredTitle}>
-          {t.expiredBody}
-          {#snippet action()}
-            <Button variant="secondary" fullWidth={false} href="/login">
-              {t.newLink}
-            </Button>
-          {/snippet}
-        </Alert>
-      {:else}
-        <div class="space-y-6">
-          <div class="space-y-2">
-            <div
-              class="text-xs font-medium uppercase tracking-wider text-muted-foreground"
-            >
-              {t.sixDigits}
-            </div>
-            <div
-              class="rounded-md border bg-muted/30 py-6 text-center font-mono text-4xl sm:text-5xl font-semibold tabular-nums tracking-[0.25em] text-foreground select-all"
-              aria-label={t.codeLabel}
-            >
-              {formattedCode}
-            </div>
-            {#if secondsRemaining !== null}
-              <div
-                class="text-xs text-muted-foreground text-center"
-                aria-live="polite"
-              >
-                {timeLabel}
-              </div>
-            {/if}
-          </div>
+      <div class="code" aria-label={t.codeLabel} translate="no">{formattedCode}</div>
+      <div class="under">
+        {#if secondsRemaining !== null}
+          <span aria-live="polite">{timeLabel}</span>
+        {/if}
+        <Button kind="secondary" size="sm" onclick={handleCopy}>
+          {#key copied}<span class="t-in">{copied ? t.copied : t.copy}</span>{/key}
+        </Button>
+      </div>
 
-          <Button variant="secondary" onclick={handleCopy}>
-            {#if copied}
-              <IconCheckRegular class="size-4" />
-              {t.copied}
-            {:else}
-              <IconCopySimpleRegular class="size-4" />
-              {t.copy}
-            {/if}
-          </Button>
-
-          <Alert tone="info" title={t.nextTitle}>
-            {t.next}
-          </Alert>
-        </div>
-      {/if}
-    </Frame.Panel>
-  </Frame.Root>
+      <p class="quiet"><b>{t.nextTitle}.</b> {t.next}</p>
+    {/if}
+  </div>
 </PageLayout>
+
+<style>
+  .col {
+    max-width: 25rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+    color: var(--t-ink);
+  }
+  header {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+  }
+  .lede {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .code {
+    padding: 22px 12px;
+    border: 1px solid var(--t-hair);
+    border-radius: 11px;
+    background: var(--t-panel);
+    text-align: center;
+    font-size: 44px;
+    line-height: 1;
+    font-weight: 480;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    user-select: all;
+  }
+  .under {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 26px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .under :global(.btn) {
+    margin-left: auto;
+  }
+  .quiet {
+    margin: 6px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--t-hair);
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .quiet b {
+    font-weight: 520;
+    color: var(--t-ink);
+  }
+  @media (max-width: 380px) {
+    .code {
+      font-size: 36px;
+    }
+  }
+</style>

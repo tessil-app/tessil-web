@@ -1,15 +1,12 @@
 <script lang="ts">
-  import TextLink from "$lib/components/TextLink.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import * as Frame from "$lib/components/frame";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
   import { api } from "$lib/api/client";
   import { auth } from "$lib/stores/auth.svelte";
   import {
@@ -30,6 +27,8 @@
   let isSubmitting = $state(false);
   let submitted = $state(false);
   let errorMessage = $state<string | null>(null);
+  // Arrived from a sign-in link that no longer works.
+  let linkInvalid = $state(false);
 
   let code = $state("");
   let isVerifyingCode = $state(false);
@@ -43,9 +42,7 @@
   const codeReady = $derived(codeDigits.length === 6);
 
   onMount(() => {
-    if (page.url.searchParams.get("error") === "link-invalid") {
-      errorMessage = t.linkInvalid;
-    }
+    linkInvalid = page.url.searchParams.get("error") === "link-invalid";
     if (auth.isAuthenticated) {
       goto("/dashboard", { replaceState: true });
       return;
@@ -94,6 +91,7 @@
     e.preventDefault();
     if (isSubmitting) return;
     errorMessage = null;
+    linkInvalid = false;
     isSubmitting = true;
     try {
       await api.requestMagicLink(email, locale);
@@ -136,133 +134,158 @@
 <Seo title={t.seoTitle} robots="noindex" />
 
 <PageLayout>
-  <PageHeader
-    title={t.title}
-    tagline={t.tagline}
-  />
+  <div class="col">
+    {#if submitted}
+      <header>
+        <Ghost state="sent" size={44} />
+        <h1>{t.inboxTitle}</h1>
+        <p class="lede">{t.inboxBefore} <b>{email}</b> {t.inboxAfter}</p>
+      </header>
 
-  <Frame.Root>
-    <Frame.Panel>
-      {#if submitted}
-        <div class="space-y-6">
-          <Alert tone="success" title={t.inboxTitle}>
-            {t.inboxBefore} <span class="text-foreground">{email}</span> {t.inboxAfter}
-          </Alert>
+      <form onsubmit={handleVerifyCode} novalidate>
+        <Field
+          id="code"
+          label={t.otherDevice}
+          hint={t.otherDeviceBody}
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          placeholder="000000"
+          maxlength={7}
+          bind:value={code}
+          disabled={isVerifyingCode}
+          error={codeError ?? undefined}
+        />
+        <Button kind="secondary" size="lg" wide type="submit" working={isVerifyingCode} disabled={!codeReady}>
+          {isVerifyingCode ? t.verifying : t.withCode}
+        </Button>
+      </form>
 
-          <div class="space-y-3 border-t pt-6">
-            <div class="space-y-1">
-              <div class="text-sm font-medium text-foreground">
-                {t.otherDevice}
-              </div>
-              <p class="text-sm text-muted-foreground">
-                {t.otherDeviceBody}
-              </p>
-            </div>
-            <form onsubmit={handleVerifyCode} class="space-y-3" novalidate>
-              <TextInput
-                id="code"
-                type="text"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                placeholder="000000"
-                maxlength={7}
-                mono
-                bind:value={code}
-                disabled={isVerifyingCode}
-                error={codeError ?? undefined}
-              />
-              <Button
-                type="submit"
-                variant="secondary"
-                disabled={isVerifyingCode || !codeReady}
-              >
-                {#if isVerifyingCode}
-                  <Spinner aria-hidden="true" />
-                  {t.verifying}
-                {:else}
-                  {t.withCode}
-                {/if}
-              </Button>
-            </form>
-          </div>
+      <div><Button kind="plain" onclick={reset}>{t.another}</Button></div>
+    {:else}
+      <header>
+        <Ghost state="idle" size={44} />
+        <h1>{t.title}</h1>
+        <p class="lede">{t.tagline}</p>
+      </header>
 
-          <div class="flex">
-            <Button variant="ghost" fullWidth={false} onclick={reset}>
-              {t.another}
-            </Button>
-          </div>
-        </div>
-      {:else}
-        <div class="space-y-6">
-          {#if passkeySupported}
-            <div class="space-y-3">
-              {#if passkeyError}
-                <Alert tone="destructive" title={t.passkeyFailedTitle}>
-                  {passkeyError}
-                </Alert>
-              {/if}
-              <Button
-                type="button"
-                variant="secondary"
-                onclick={handlePasskeyClick}
-                disabled={isPasskeySigningIn}
-              >
-                {#if isPasskeySigningIn}
-                  <Spinner aria-hidden="true" />
-                  {t.waitingPasskey}
-                {:else}
-                  {t.withPasskey}
-                {/if}
-              </Button>
-              <p class="text-sm text-muted-foreground">
-                {t.passkeyHint}
-              </p>
-            </div>
-
-            <div class="relative">
-              <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                <div class="w-full border-t"></div>
-              </div>
-              <div class="relative flex justify-center">
-                <span class="bg-background px-2 text-xs uppercase tracking-wide text-muted-foreground">
-                  {t.or}
-                </span>
-              </div>
-            </div>
-          {/if}
-
-          <form onsubmit={handleSubmit} class="space-y-4" novalidate>
-            <TextInput
-              id="email"
-              type="email"
-              label={t.email}
-              placeholder={t.emailPlaceholder}
-              autocomplete="email webauthn"
-              required
-              bind:value={email}
-              disabled={isSubmitting}
-              error={errorMessage ?? undefined}
-            />
-            <Button type="submit" disabled={isSubmitting || email.length === 0}>
-              {#if isSubmitting}
-                <Spinner aria-hidden="true" />
-                {t.sending}
-              {:else}
-                {t.send}
-              {/if}
-            </Button>
-          </form>
-
-          <!-- What signing up costs, for those deciding whether to. -->
-          <div class="rounded-lg bg-secondary px-4 py-3 text-sm text-muted-foreground">
-            <p class="font-medium text-foreground">{t.storesTitle}</p>
-            <p class="mt-1">
-              {t.stores}
-              <TextLink href={hrefFor("/what-we-store", locale)}>{t.storesLink}</TextLink>
-            </p>
-          </div>
-        </div>
+      {#if linkInvalid}
+        <Notice kind="warn" title={t.linkInvalid} />
       {/if}
-    </Frame.Panel>
-  </Frame.Root>
+
+      <form onsubmit={handleSubmit} novalidate>
+        <Field
+          id="email"
+          label={t.email}
+          type="email"
+          placeholder={t.emailPlaceholder}
+          autocomplete="email webauthn"
+          required
+          bind:value={email}
+          disabled={isSubmitting}
+          error={errorMessage ?? undefined}
+        />
+        <Button kind="primary" size="lg" wide type="submit" working={isSubmitting} disabled={email.length === 0}>
+          {isSubmitting ? t.sending : t.send}
+        </Button>
+      </form>
+
+      {#if passkeySupported}
+        <p class="or"><span>{t.or}</span></p>
+        <Button kind="secondary" size="lg" wide onclick={handlePasskeyClick} working={isPasskeySigningIn} ghost="locking">
+          {isPasskeySigningIn ? t.waitingPasskey : t.withPasskey}
+        </Button>
+        {#if passkeyError}
+          <Notice kind="bad" title={t.passkeyFailedTitle}>{passkeyError}</Notice>
+        {:else}
+          <p class="quiet">{t.passkeyHint}</p>
+        {/if}
+      {/if}
+
+      <!-- What signing up costs, for those deciding whether to. -->
+      <p class="quiet stores">
+        <b>{t.storesTitle}.</b>
+        {t.stores}
+        <a href={hrefFor("/what-we-store", locale)}>{t.storesLink}</a>
+      </p>
+    {/if}
+  </div>
 </PageLayout>
+
+<style>
+  .col {
+    max-width: 25rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+    color: var(--t-ink);
+  }
+  header {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+  }
+  .lede {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .lede b {
+    font-weight: 520;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+  form {
+    display: grid;
+    gap: 12px;
+  }
+  .or {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--t-ink-3);
+  }
+  .or::before,
+  .or::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--t-hair);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .stores {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--t-hair);
+  }
+  .stores b {
+    font-weight: 520;
+    color: var(--t-ink);
+  }
+  .stores a {
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .stores a:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+</style>

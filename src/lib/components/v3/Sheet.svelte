@@ -236,6 +236,10 @@
     width: 16px;
     height: 24px;
   }
+  .roomy.shut .eyes i {
+    width: 18px;
+    height: 4px;
+  }
   .roomy .title {
     font-size: 26px;
     letter-spacing: -0.03em;

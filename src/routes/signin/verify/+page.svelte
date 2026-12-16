@@ -5,13 +5,10 @@
   // POSTs it to the API.
   import { goto } from "$app/navigation";
   import { api } from "$lib/api/client";
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import * as Frame from "$lib/components/frame";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
   import { auth } from "$lib/stores/auth.svelte";
   import { onMount } from "svelte";
   import { appLocale } from "$lib/i18n/app.svelte";
@@ -64,31 +61,56 @@
 <Seo title={t.seoTitle} robots="noindex" />
 
 <PageLayout>
-  <PageHeader
-    title={failed ? t.failedTitle : t.title}
-    tagline={failed ? t.failedTagline : t.tagline}
-  />
-
-  <Frame.Root>
-    <Frame.Panel>
-      {#if failed}
-        <Alert tone="warning" title={t.freshTitle}>
-          {t.fresh}
-          {#snippet action()}
-            <Button variant="secondary" fullWidth={false} href="/login">
-              {t.back}
-            </Button>
-          {/snippet}
-        </Alert>
-      {:else}
-        <div
-          class="flex items-center justify-center gap-3 py-8 text-muted-foreground"
-          aria-live="polite"
-        >
-          <Spinner />
-          <span>{t.checking}</span>
-        </div>
-      {/if}
-    </Frame.Panel>
-  </Frame.Root>
+  <div class="col">
+    {#if failed}
+      <header>
+        <Ghost state="trouble" size={44} />
+        <h1>{t.failedTitle}</h1>
+        <p class="lede">{t.fresh}</p>
+      </header>
+      <Button kind="primary" size="lg" wide href="/login">{t.back}</Button>
+      <p class="quiet">{t.failedTagline}</p>
+    {:else}
+      <header aria-live="polite">
+        <Ghost state="locking" size={44} />
+        <h1>{t.title}</h1>
+        <p class="lede">{t.tagline}</p>
+      </header>
+    {/if}
+  </div>
 </PageLayout>
+
+<style>
+  .col {
+    max-width: 25rem;
+    margin: 0 auto;
+    display: grid;
+    gap: 14px;
+    color: var(--t-ink);
+  }
+  header {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+  }
+  .lede {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+</style>
