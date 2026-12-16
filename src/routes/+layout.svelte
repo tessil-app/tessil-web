@@ -34,7 +34,7 @@
   import NavLinks from "$lib/components/v3/NavLinks.svelte";
   import { readChosenLocale, rememberLocale, uiLocale } from "$lib/i18n/app.svelte";
   import { HTML_LANG, localeFromPath } from "$lib/i18n/locale";
-import { hrefFor } from "$lib/i18n/paths";
+import { canonicalPath, hrefFor } from "$lib/i18n/paths";
   import { chromeMessages } from "$lib/i18n/messages/chrome";
   import { sendMessages } from "$lib/i18n/messages/send";
   import "../app.css";
@@ -159,6 +159,15 @@ import { hrefFor } from "$lib/i18n/paths";
       window.removeEventListener("resize", onScroll);
     };
   });
+
+  // The header is as wide as the page under it, so the logo sits on the
+  // content's left edge. These pages are wider than the rest.
+  const headerWidth = $derived.by(() => {
+    const path = canonicalPath($page.url.pathname);
+    return path === "/" || path === "/design" ? "max-w-[77rem]" : path === "/pricing" ? "max-w-[73rem]" : "max-w-6xl";
+  });
+  // A form or an upload page belongs to its owner: no menu of ours on it.
+  const guestPage = $derived(/^\/(f|p)\//.test($page.url.pathname));
 
   function isActive(path: string, exact = false) {
     const current = $page.url.pathname;
@@ -285,32 +294,39 @@ import { hrefFor } from "$lib/i18n/paths";
   <header
     bind:this={headerEl}
     bind:offsetHeight={headerHeight}
-    class="sticky top-0 z-40 pointer-events-none"
+    class={cn("z-40 pointer-events-none", guestPage ? "relative" : "sticky top-0")}
   >
     <!-- Bare at the top of a page. Once something scrolls under it, a floating
          bar: the same panel, hairline and radius as the lists. -->
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-2.5">
+    <div class={cn("mx-auto px-4 sm:px-6 pt-2.5", headerWidth)}>
     <div
       class={cn(
-        "pointer-events-auto flex items-center gap-3 rounded-[14px] border py-1.5 pl-4 pr-1.5",
+        "pointer-events-auto flex items-center gap-3 rounded-[14px] border py-1.5 pl-4 pr-1.5 xl:-ml-4 xl:-mr-1.5",
         "transition-[background-color,border-color,box-shadow] duration-200 ease-out",
         isDarkTop && "dark text-foreground",
-        atTop
+        atTop || guestPage
           ? "border-transparent bg-transparent"
           : isDarkTop
             ? "border-white/10 bg-[#0d0e10]/60"
             : "border-border bg-card/70",
-        !atTop && "backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
+        !atTop && !guestPage && "backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
       )}
     >
       <a
         href={hrefFor("/", locale)}
-        class="inline-flex text-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded"
+        target={guestPage ? "_blank" : undefined}
+        rel={guestPage ? "noopener" : undefined}
+        class={cn(
+          "inline-flex text-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded",
+          guestPage && "opacity-60 transition-opacity duration-150 hover:opacity-100",
+        )}
         aria-label={c.home}
       >
-        <Wordmark layout="horizontal" markSize={22} />
+        <Wordmark layout="horizontal" markSize={guestPage ? 18 : 22} />
       </a>
-      {#if signedIn}
+      {#if guestPage}
+        <span class="h-8"></span>
+      {:else if signedIn}
         <NavLinks
           class="hidden flex-1 sm:flex"
           label={c.pagesNav}
@@ -327,9 +343,17 @@ import { hrefFor } from "$lib/i18n/paths";
         />
       {/if}
       <nav class="ml-auto flex items-center gap-2 text-sm" aria-label={c.accountNav}>
-        {#if auth.loaded}
+        {#if auth.loaded && !guestPage}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
+            {#if !isActive("/dashboard", true) && !isActive("/dashboard/new")}
+              <a
+                href="/dashboard/new"
+                class="mr-1 hidden h-8 items-center rounded-[9px] bg-foreground px-3 text-[13.5px] font-medium text-background transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:inline-flex"
+              >
+                {c.newTransfer}
+              </a>
+            {/if}
             <LanguageSwitch />
             <DropdownMenu
               align="end"

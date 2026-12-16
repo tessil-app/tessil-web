@@ -76,7 +76,6 @@ const en = {
       added: { name: "Bank statements Q4.pdf", meta: "Added just now by someone with the link" },
     },
   },
-  closing: { title: "Nothing to install.", titleRest: "Nothing to sign up for.", button: "Send a file" },
   dropped: "Connection dropped. Trying again.",
   sent: "Sent",
 };
@@ -154,7 +153,6 @@ const nl: typeof en = {
       added: { name: "Bankafschriften Q4.pdf", meta: "Zojuist toegevoegd door iemand met de link" },
     },
   },
-  closing: { title: "Niets te installeren.", titleRest: "Geen account nodig.", button: "Verstuur een bestand" },
   dropped: "Verbinding weggevallen. Nieuwe poging.",
   sent: "Verstuurd",
 };
