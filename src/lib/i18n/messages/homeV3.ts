@@ -17,14 +17,47 @@ const en = {
   onServers: "On our servers",
   tiles: {
     locked: { title: "Locked before it leaves", body: "Names and contents are scrambled in your browser. We only ever hold the scrambled version." },
-    gone: { title: "Gone when you say", body: "Then the files are deleted." },
-    password: { title: "A password on top", body: "Asked before anything opens." },
-    survives: { title: "Survives a dropped connection", body: "The upload waits and picks up where it was." },
+    gone: {
+      title: "Gone when you say",
+      body: "Pick how long the link lasts. After that the files are deleted from our servers.",
+      runsOut: "Runs out in",
+      lasts: "Lasts",
+      days: ["1 day", "3 days", "7 days"],
+    },
+    password: { title: "A password on top", body: "Asked before anything opens. Send it another way than the link." },
+    large: {
+      title: "Large files, without watching them",
+      body: "Gigabytes at a time. If the connection drops, the upload waits and picks up where it was.",
+      file: "Wedding film.mov",
+      of: (done: string, total: string) => `${done} of ${total}`,
+    },
     twoWay: { title: "Files both ways", body: "Let people with the link add files to your transfer. Everyone who has it sees them." },
-    forms: { title: "Forms", body: "Ask questions, get locked answers." },
-    open: { title: "Open source", body: "Anyone can read the code." },
-    key: { title: "The key stays in the link", body: "It is the part after the #, and browsers never send that part to us." },
-    plan: { title: "Receiving is part of a paid plan", body: "Sending stays free.", from: "from", perMonth: "a month", cta: "See the plans" },
+    forms: {
+      title: "Forms only you can read",
+      body: "Ask clients for answers and files through one link. Sealed in their browser, opened only by you.",
+      ask: "You ask",
+      answer: "They answer",
+      fresh: "2 new",
+      questions: ["Company name", "Is the bookkeeping complete?"],
+      fileQuestion: "Bank statements",
+      fileWord: "file",
+      rows: [
+        { name: "De Vries Bouw B.V.", meta: "3 files · just now" },
+        { name: "Bakkerij Jansen", meta: "1 file · 12 min ago" },
+        { name: "Studio Noord", meta: "4 files · yesterday" },
+      ],
+    },
+    eu: {
+      title: "Stored in the EU. Nobody watching.",
+      body: "Files and accounts are kept in the European Union. No scripts from other companies, no ads, no tracking.",
+    },
+    check: {
+      title: "Check it yourself",
+      body: "The code is open source, and one page shows how to verify each claim.",
+      claims: ["The key is never sent to us", "Names are scrambled too", "The code is public"],
+      link: "How to check",
+    },
+    plan: { title: "Forms are part of Pro", body: "Sending stays free.", from: "from", perMonth: "a month", cta: "See the plans" },
   },
   // The examples in the tiles: one mix of private and business files.
   demo: {
@@ -45,8 +78,6 @@ const en = {
   },
   dropped: "Connection dropped. Trying again.",
   sent: "Sent",
-  yes: "Yes",
-  no: "No",
 };
 
 const nl: typeof en = {
@@ -64,14 +95,47 @@ const nl: typeof en = {
   onServers: "Op onze servers",
   tiles: {
     locked: { title: "Versleuteld voordat het vertrekt", body: "Namen en inhoud worden in je browser onleesbaar gemaakt. Wij bewaren alleen die onleesbare versie." },
-    gone: { title: "Weg wanneer jij dat wilt", body: "Daarna worden de bestanden verwijderd." },
-    password: { title: "Een wachtwoord erbovenop", body: "Wordt gevraagd voordat er iets opengaat." },
-    survives: { title: "Overleeft een weggevallen verbinding", body: "De upload wacht en gaat verder waar hij was." },
+    gone: {
+      title: "Weg wanneer jij dat wilt",
+      body: "Kies hoe lang de link blijft werken. Daarna worden de bestanden van onze servers verwijderd.",
+      runsOut: "Verloopt over",
+      lasts: "Blijft staan",
+      days: ["1 dag", "3 dagen", "7 dagen"],
+    },
+    password: { title: "Een wachtwoord erbovenop", body: "Wordt gevraagd voordat er iets opengaat. Stuur het langs een andere weg dan de link." },
+    large: {
+      title: "Grote bestanden, zonder erbij te blijven",
+      body: "Gigabytes tegelijk. Valt de verbinding weg, dan wacht de upload en gaat hij verder waar hij was.",
+      file: "Trouwfilm.mov",
+      of: (done: string, total: string) => `${done.replace(".", ",")} van ${total.replace(".", ",")}`,
+    },
     twoWay: { title: "Bestanden heen en terug", body: "Laat mensen met de link bestanden toevoegen aan je transfer. Iedereen die hem heeft ziet ze." },
-    forms: { title: "Formulieren", body: "Stel vragen, krijg versleutelde antwoorden." },
-    open: { title: "Open source", body: "Iedereen kan de code lezen." },
-    key: { title: "De sleutel blijft in de link", body: "Het is het deel na de #, en dat deel sturen browsers nooit naar ons." },
-    plan: { title: "Ontvangen hoort bij een betaald abonnement", body: "Versturen blijft gratis.", from: "vanaf", perMonth: "per maand", cta: "Bekijk de abonnementen" },
+    forms: {
+      title: "Formulieren die alleen jij kunt lezen",
+      body: "Vraag klanten via één link om antwoorden en bestanden. Verzegeld in hun browser, alleen door jou te openen.",
+      ask: "Jij vraagt",
+      answer: "Zij antwoorden",
+      fresh: "2 nieuw",
+      questions: ["Bedrijfsnaam", "Is de boekhouding compleet?"],
+      fileQuestion: "Bankafschriften",
+      fileWord: "bestand",
+      rows: [
+        { name: "De Vries Bouw B.V.", meta: "3 bestanden · nu" },
+        { name: "Bakkerij Jansen", meta: "1 bestand · 12 min" },
+        { name: "Studio Noord", meta: "4 bestanden · gisteren" },
+      ],
+    },
+    eu: {
+      title: "Opgeslagen in de EU. Niemand kijkt mee.",
+      body: "Bestanden en accounts staan in de Europese Unie. Geen scripts van andere bedrijven, geen advertenties, geen tracking.",
+    },
+    check: {
+      title: "Controleer het zelf",
+      body: "De code is open source, en één pagina laat zien hoe je elke bewering nagaat.",
+      claims: ["De sleutel gaat nooit naar ons", "Ook namen zijn onleesbaar", "De code is openbaar"],
+      link: "Zo controleer je het",
+    },
+    plan: { title: "Formulieren horen bij Pro", body: "Versturen blijft gratis.", from: "vanaf", perMonth: "per maand", cta: "Bekijk de abonnementen" },
   },
   demo: {
     files: [
@@ -91,8 +155,6 @@ const nl: typeof en = {
   },
   dropped: "Verbinding weggevallen. Nieuwe poging.",
   sent: "Verstuurd",
-  yes: "Ja",
-  no: "Nee",
 };
 
 export const homeV3Messages: Record<Locale, typeof en> = { en, nl };

@@ -11,8 +11,8 @@
   import FileGroup from "../FileGroup.svelte";
   import FileRow from "../FileRow.svelte";
   import ProBadge from "../ProBadge.svelte";
-  import ProgressLine from "../ProgressLine.svelte";
-  import Tick from "../Tick.svelte";
+  import Segmented from "../Segmented.svelte";
+  import Status from "../Status.svelte";
 
   let { locale = "en" }: { locale?: Locale } = $props();
   const t = $derived(homeV3Messages[locale]);
@@ -24,17 +24,32 @@
   let seen = $state(false);
   // What the servers hold of the three files: names that keep scrambling.
   let held3 = $state([junk(1), junk(5), junk(9)]);
-  let secs = $state(3 * 86400 - 19);
-  let typed = $state(8);
-  let sent = $state(0.4);
-  let held = $state(false);
-  let answer = $state(1);
+  // One clock for the loops in the tiles, in tenths of a second.
+  let n = $state(0);
 
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const countdown = $derived.by(() => {
-    const r = secs % 86400;
-    return `${Math.floor(secs / 86400)}d ${pad(Math.floor(r / 3600))}:${pad(Math.floor((r % 3600) / 60))}:${pad(r % 60)}`;
-  });
+  // Gone: a countdown that follows the chosen number of days.
+  const DAYS = [1, 3, 7];
+  let lasts = $state("0");
+  const pad = (v: number) => String(v).padStart(2, "0");
+  const left = $derived(DAYS[Number(lasts)] * 86400 - 9974 - Math.floor(n / 10));
+  const daysLeft = $derived(Math.floor(left / 86400));
+  const clock = $derived(`${pad(Math.floor((left % 86400) / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`);
+
+  // Password: typed, then the eyes open. 6 s.
+  const pw = $derived(n % 60);
+  const typed = $derived(Math.min(8, Math.max(0, Math.floor((pw - 6) / 3))));
+  const opened = $derived(pw > 36);
+
+  // Large files: an upload that drops and picks up. 14 s.
+  const up = $derived(n % 140);
+  const dropped = $derived(up > 52 && up < 82);
+  const done = $derived(up > 126);
+  const sent = $derived(up <= 52 ? up / 100 : dropped ? 0.52 : Math.min(1, 0.52 + (up - 82) / 90));
+
+  // Check it yourself: ticks land one by one. 7 s.
+  const chk = $derived(n % 70);
+  // Stored in the EU: one tile of the ring lifts in turn.
+  const lifted = $derived(Math.floor(n / 12) % 12);
 
   function watch(node: HTMLElement) {
     if (typeof IntersectionObserver === "undefined") {
@@ -59,8 +74,6 @@
       seen = true;
       return;
     }
-    let paused = false;
-    let wasHeld = false;
     const timers = [
       setInterval(() => {
         held3 = held3.map((name) => {
@@ -71,26 +84,7 @@
           return chars.join("");
         });
       }, 130),
-      setInterval(() => (secs = secs > 0 ? secs - 1 : 3 * 86400), 1000),
-      setInterval(() => (typed = typed >= 14 ? 0 : typed + 1), 260),
-      setInterval(() => {
-        if (paused) return;
-        sent += 0.012;
-        if (!wasHeld && sent > 0.55) {
-          wasHeld = true;
-          paused = true;
-          held = true;
-          setTimeout(() => {
-            paused = false;
-            held = false;
-          }, 2000);
-        }
-        if (sent >= 1.08) {
-          sent = 0.04;
-          wasHeld = false;
-        }
-      }, 100),
-      setInterval(() => (answer = (answer + 1) % 3), 1500),
+      setInterval(() => n++, 100),
     ];
     return () => timers.forEach(clearInterval);
   });
@@ -112,29 +106,43 @@
           </FileGroup>
         </div>
       </div>
-      <b>{t.tiles.locked.title}</b>
+      <h3>{t.tiles.locked.title}</h3>
       <p>{t.tiles.locked.body}</p>
     </article>
     <article class="tile" style="--i:1">
-      <div class="viz"><span class="cdn">{countdown}</span></div>
-      <b>{t.tiles.gone.title}</b>
+      <div class="viz col">
+        <span class="runs">{t.tiles.gone.runsOut}</span>
+        <span class="clock" aria-hidden="true">{#if daysLeft > 0}<small>{daysLeft} d</small>{/if}{clock}</span>
+        <Segmented size="sm" label={t.tiles.gone.lasts} bind:value={lasts} options={t.tiles.gone.days.map((label, i) => ({ value: String(i), label }))} />
+      </div>
+      <h3>{t.tiles.gone.title}</h3>
       <p>{t.tiles.gone.body}</p>
     </article>
     <article class="tile" style="--i:2">
-      <div class="viz"><div class="pwbox"><span>{"•".repeat(Math.min(typed, 10))}</span><i></i></div></div>
-      <b>{t.tiles.password.title}</b>
+      <div class="viz col" aria-hidden="true">
+        <span class="eyes" class:open={opened}><i></i><i></i></span>
+        <span class="pw" class:ok={opened}>{#each Array(8) as _, i (i)}<i class:on={i < typed}></i>{/each}</span>
+      </div>
+      <h3>{t.tiles.password.title}</h3>
       <p>{t.tiles.password.body}</p>
     </article>
     <article class="tile wide" style="--i:3">
-      <div class="viz">
-        <div class="mini">
-          <div class="mrow"><span>Site survey photos.zip</span><span>{Math.floor(Math.min(1, sent) * 100)}%</span></div>
-          <ProgressLine value={sent} state={held ? "held" : "moving"} label="Site survey photos.zip" />
-          {#key held}<small class="t-in" class:held>{held ? t.dropped : sent >= 1 ? t.sent : "38 MB/s"}</small>{/key}
+      <div class="viz big" aria-hidden="true" inert>
+        <span class="huge">{done ? t.sent : `${Math.floor(sent * 100)}%`}</span>
+        <div class="grow">
+          <FileGroup>
+            <FileRow
+              name={t.tiles.large.file}
+              meta={dropped ? t.dropped : t.tiles.large.of((sent * 4.2).toFixed(1), "4.2 GB")}
+              state={done ? "sent" : dropped ? "held" : "sending"}
+              progress={sent}
+              rate={dropped || done ? undefined : "38 MB/s"}
+            />
+          </FileGroup>
         </div>
       </div>
-      <b>{t.tiles.survives.title}</b>
-      <p>{t.tiles.survives.body}</p>
+      <h3>{t.tiles.large.title}</h3>
+      <p>{t.tiles.large.body}</p>
     </article>
     {#if PORTALS_ANNOUNCED}
       <article class="tile wide two" style="--i:4">
@@ -147,40 +155,53 @@
             </FileGroup>
           </div>
         </div>
-        <b>{t.tiles.twoWay.title}</b>
+        <h3>{t.tiles.twoWay.title}</h3>
         <p>{t.tiles.twoWay.body}</p>
       </article>
     {/if}
     {#if FORMS_ANNOUNCED}
-      <article class="tile" style="--i:5">
+      <article class="tile wide" style="--i:5">
         <span class="badge"><ProBadge /></span>
-        <div class="viz">
-          <div class="fq" inert>
-            <span class="q"></span>
-            <Tick checked={answer === 1}>{t.yes}</Tick>
-            <Tick checked={answer === 2}>{t.no}</Tick>
+        <div class="viz forms" aria-hidden="true">
+          <div class="pane ask">
+            <span class="q">{t.tiles.forms.ask}</span>
+            <ol>
+              {#each t.tiles.forms.questions as q (q)}<li>{q}</li>{/each}
+              <li>{t.tiles.forms.fileQuestion} <em>{t.tiles.forms.fileWord}</em></li>
+            </ol>
+          </div>
+          <div class="pane got">
+            <span class="q">{t.tiles.forms.answer}<Status kind="new" boxed>{t.tiles.forms.fresh}</Status></span>
+            <ul>
+              {#each t.tiles.forms.rows as row, i (row.name)}<li class:new={i < 2}><b>{row.name}</b><span>{row.meta}</span></li>{/each}
+            </ul>
           </div>
         </div>
-        <b>{t.tiles.forms.title}</b>
+        <h3>{t.tiles.forms.title}</h3>
         <p>{t.tiles.forms.body}</p>
       </article>
     {/if}
-    <article class="tile" style="--i:6">
-      <div class="viz"><span class="oss">AGPL-3.0</span></div>
-      <b>{t.tiles.open.title}</b>
-      <p>{t.tiles.open.body}</p>
+    <article class="tile wide eu" style="--i:6">
+      <div class="viz euring" aria-hidden="true">
+        <div class="stars">
+          {#each Array(12) as _, i (i)}<i style="--a:{i * 30}deg" class:lift={i === lifted}></i>{/each}
+          <b>EU</b>
+        </div>
+      </div>
+      <h3>{t.tiles.eu.title}</h3>
+      <p>{t.tiles.eu.body}</p>
     </article>
     <article class="tile wide" style="--i:7">
-      <div class="viz">
-        <div class="anat"><span class="a1">tessil.app/d/k3Rw9t2m</span><span class="a2">#Yx2vQ8fLr0aZ</span></div>
+      <div class="viz col checks" aria-hidden="true">
+        {#each t.tiles.check.claims as claim, i (claim)}<span class:on={chk > 6 + i * 10}><i></i>{claim}</span>{/each}
       </div>
-      <b>{t.tiles.key.title}</b>
-      <p>{t.tiles.key.body}</p>
+      <h3>{t.tiles.check.title}</h3>
+      <p>{t.tiles.check.body} <a href={hrefFor("/verify", locale)}>{t.tiles.check.link}</a></p>
     </article>
     {#if PORTALS_ANNOUNCED}
-      <article class="tile ink wide" style="--i:8">
+      <article class="tile ink full" style="--i:8">
         <div class="price"><ProBadge size="lg" /><span class="eur"><small>{t.tiles.plan.from}</small>€{fromPrice}<small>{t.tiles.plan.perMonth}</small></span></div>
-        <b>{t.tiles.plan.title}</b>
+        <h3>{t.tiles.plan.title}</h3>
         <p>{t.tiles.plan.body}</p>
         <Button kind="primary" href={hrefFor("/pricing", locale)}>{t.tiles.plan.cta}</Button>
       </article>
@@ -243,13 +264,13 @@
     grid-column: span 2;
     grid-row: span 2;
   }
-  .tile b {
+  .tile h3 {
     font-size: 17px;
     font-weight: 560;
     letter-spacing: -0.02em;
     line-height: 1.15;
   }
-  .xl b {
+  .xl h3 {
     font-size: 24px;
   }
   .tile p {
@@ -452,90 +473,257 @@
     .tile:hover .back {
       transform: translate(7px, 5px);
     }
-  }
-  .cdn {
-    font-size: clamp(22px, 2.6vw, 32px);
-    font-weight: 480;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-  }
-  .pwbox {
-    width: 86%;
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 10px;
-    border-radius: 9px;
-    box-shadow: inset 0 0 0 1px var(--t-hair-2);
-  }
-  .pwbox span {
-    font-size: 18px;
-    letter-spacing: 3px;
-    line-height: 1;
-  }
-  .pwbox i {
-    width: 1.5px;
-    height: 16px;
-    background: var(--t-blue);
-    animation: caret 1s steps(2) infinite;
-  }
-  @keyframes caret {
-    50% {
-      opacity: 0;
+    .tile:hover .forms,
+    .tile:hover .euring {
+      transform: none;
+    }
+    .tile:hover .got {
+      transform: translate(3px, -4px);
     }
   }
-  .mini {
-    width: min(26rem, 92%);
-    display: grid;
-    gap: 7px;
+  .col {
+    align-content: center;
+    gap: 12px;
   }
-  .mrow {
+  /* Gone. */
+  .runs {
+    margin-bottom: -8px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+  }
+  .clock {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 520;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock small {
+    font-size: 0.5em;
+    letter-spacing: 0;
+    color: var(--t-ink-2);
+  }
+  /* Password. */
+  .eyes {
+    display: flex;
+    gap: 16px;
+    height: 30px;
+    align-items: center;
+  }
+  .eyes i {
+    width: 26px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--t-ink);
+    transition:
+      height 0.2s var(--t-move),
+      width 0.2s var(--t-move);
+  }
+  .eyes.open i {
+    width: 20px;
+    height: 30px;
+    border-radius: 50%;
+  }
+  .pw {
+    display: flex;
+    gap: 7px;
+    padding: 13px 16px;
+    border-radius: 11px;
+    box-shadow: inset 0 0 0 1px var(--t-hair-2);
+    transition: box-shadow 0.2s;
+  }
+  .pw.ok {
+    box-shadow: inset 0 0 0 1.5px var(--t-green-mark);
+  }
+  .pw i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--t-sink);
+    transition: background-color 0.1s;
+  }
+  .pw i.on {
+    background: var(--t-ink);
+  }
+  /* Large files. */
+  .big {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 20px;
+  }
+  .grow {
+    width: 100%;
+  }
+  .huge {
+    min-width: 3.1ch;
+    font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+    font-weight: 520;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Forms. */
+  .wide .forms {
+    grid-template-columns: 1fr 1.3fr;
+    gap: 10px;
+    align-items: start;
+    inset: 18px 18px 78px;
+    padding-right: 44px;
+  }
+  .pane {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--t-panel);
+    box-shadow:
+      inset 0 0 0 1px var(--t-hair),
+      0 1px 1px rgba(19, 20, 22, 0.05),
+      0 16px 28px -12px rgba(19, 20, 22, 0.16);
+    font-size: 12.5px;
+    transition: transform 0.35s var(--t-move);
+  }
+  .pane .q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 560;
+  }
+  .pane ol,
+  .pane ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: q;
+  }
+  .pane li {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ask li {
+    counter-increment: q;
+  }
+  .ask li::before {
+    content: counter(q);
+    margin-right: 7px;
+    color: var(--t-ink-3);
+  }
+  .ask em {
+    font-style: normal;
+    color: var(--t-ink-3);
+  }
+  .got li {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-    font-size: 14px;
+    gap: 8px;
+  }
+  .got li b {
+    font-size: inherit;
     font-weight: 520;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
   }
-  .mini small {
-    font-size: 12px;
+  .got li span {
     color: var(--t-ink-2);
-    min-height: 1.4em;
   }
-  .mini small.held {
+  .got li.new b::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 7px;
+    border-radius: 1.5px;
+    background: var(--t-blue);
+    vertical-align: 2px;
+  }
+  /* Stored in the EU. */
+  .wide .euring {
+    inset: 0 0 0 54%;
+  }
+  .eu h3,
+  .eu p {
+    max-width: 52%;
+  }
+  .stars {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 180px;
+    height: 180px;
+  }
+  .stars b {
+    font-size: 32px;
+    font-weight: 560;
+    letter-spacing: -0.04em;
+  }
+  .stars i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 19px;
+    height: 19px;
+    margin: -9.5px;
+    border-radius: 5px;
+    background: var(--t-ink);
+    transform: rotate(var(--a)) translateY(-76px) rotate(calc(var(--a) * -1 + 4deg));
+    transition:
+      transform 0.5s var(--t-move),
+      background-color 0.3s;
+  }
+  .stars i.lift {
+    background: var(--t-blue);
+    transform: rotate(var(--a)) translateY(-90px) rotate(calc(var(--a) * -1 + 10deg));
+  }
+  /* Check it yourself. */
+  .checks {
+    justify-items: start;
+    gap: 9px;
+  }
+  .checks span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14.5px;
+    font-weight: 520;
+    color: var(--t-ink-3);
+    transition: color 0.2s;
+  }
+  .checks i {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1.5px var(--t-hair-2);
+    transition:
+      background-color 0.2s,
+      transform 0.25s var(--t-move);
+  }
+  .checks .on {
     color: var(--t-ink);
   }
-  .fq {
-    display: grid;
-    gap: 9px;
-    width: 78%;
+  .checks .on i {
+    background: var(--t-green-mark)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9.5 7.5 12.5 13.5 6'/%3E%3C/svg%3E")
+      center / 100%;
+    box-shadow: none;
+    transform: scale(1.08);
   }
-  .fq .q {
-    height: 9px;
-    width: 80%;
-    border-radius: 3px;
-    background: var(--t-sink);
+  .tile p a {
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
-  .oss {
-    font-size: clamp(20px, 2.4vw, 28px);
-    font-weight: 480;
-    letter-spacing: -0.03em;
-    color: var(--t-ink-3);
-  }
-  .anat {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    font-size: clamp(14px, 1.6vw, 18px);
-    font-variant-numeric: tabular-nums;
-  }
-  .a1 {
-    color: var(--t-ink-3);
-  }
-  .a2 {
-    font-weight: 560;
-    border-bottom: 2px solid var(--t-blue);
+  /* The plan, across the whole grid. */
+  .full {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 13rem;
   }
   .price {
     position: absolute;
@@ -572,10 +760,37 @@
     .xl {
       aspect-ratio: 1 / 1.05;
     }
-    .tile:not(.wide, .xl) p {
+    /* Every tile takes the full width, so its sentence stays readable. */
+    .tile:not(.xl, .full) {
+      grid-column: span 2;
+      aspect-ratio: auto;
+      min-height: 15.5rem;
+    }
+    .tile:has(.checks),
+    .tile:has(.forms) {
+      min-height: 18.5rem;
+    }
+    .tile.eu .euring {
+      inset: 0 10px 0 56%;
+    }
+    .eu h3,
+    .eu p {
+      max-width: 57%;
+    }
+    .wide .forms {
+      grid-template-columns: 1fr;
+      padding-right: 40px;
+    }
+    .ask {
       display: none;
     }
-    .two b,
+    .stars {
+      scale: 0.56;
+    }
+    .huge {
+      min-width: 0;
+    }
+    .two h3,
     .two p {
       max-width: 46%;
     }
@@ -583,11 +798,12 @@
       left: 51%;
       top: 14px;
     }
-    .viz {
-      inset: 14px 14px 46px;
-    }
+    .viz,
     .wide .viz {
-      inset: 14px 14px 84px;
+      inset: 14px 14px 100px;
+    }
+    .wide .forms {
+      inset: 14px 14px 112px;
     }
     .xl .viz {
       inset: 20px 20px 150px;
@@ -598,11 +814,12 @@
       opacity: 1;
       transform: none;
     }
-    .added,
-    .pwbox i {
+    .added {
       animation: none;
     }
-    .card {
+    .card,
+    .pane,
+    .stars i {
       transition: none;
     }
   }
