@@ -88,8 +88,10 @@ const en = {
   unreadableVault: "We couldn't read your vault. Try again.",
   unlockFailed: "Couldn't unlock.",
 
-  sheetAnywhere: "or anywhere on this page",
   sheetChoose: "Choose files",
+  sheetAsk: "What are you sending?",
+  sheetDropAnywhere: "Drop files anywhere on this page",
+  sheetOptional: "Optional",
   sheetCreate: "Get a link",
   sheetLocked: "Locked in this browser before anything leaves.",
   sheetSending: (n: number) => `Sending ${n} ${n === 1 ? "file" : "files"}`,
@@ -207,8 +209,10 @@ const nl: typeof en = {
   unreadableVault: "We konden je kluis niet lezen. Probeer het opnieuw.",
   unlockFailed: "Ontgrendelen lukte niet.",
 
-  sheetAnywhere: "of ergens anders op deze pagina",
   sheetChoose: "Kies bestanden",
+  sheetAsk: "Wat verstuur je?",
+  sheetDropAnywhere: "Sleep bestanden ergens op deze pagina",
+  sheetOptional: "Optioneel",
   sheetCreate: "Maak een link",
   sheetLocked: "Hier in je browser versleuteld voordat er iets vertrekt.",
   sheetSending: (n: number) => `${n} ${n === 1 ? "bestand" : "bestanden"} versturen`,

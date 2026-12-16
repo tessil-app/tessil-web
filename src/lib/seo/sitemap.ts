@@ -31,6 +31,7 @@ function pages({ portals, forms }: Shown): { path: string; sources: string[] }[]
     { path: "/terms", sources: ["src/routes/terms"] },
     { path: "/verify", sources: ["src/routes/verify"] },
     { path: "/abuse", sources: ["src/routes/abuse", msg("abuse")] },
+    { path: "/design", sources: ["src/routes/design", msg("design")] },
     { path: "/cli", sources: ["src/routes/cli", msg("cli")] },
     { path: "/compare", sources: ["src/routes/compare/+page.svelte", msg("compareIndex"), ...COMPARE_DATA] },
     { path: "/compare/eu-encrypted-file-transfer", sources: ["src/lib/compare/roundup.ts", "src/routes/compare/eu-encrypted-file-transfer"] },

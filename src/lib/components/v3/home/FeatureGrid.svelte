@@ -8,6 +8,8 @@
   import { homeV3Messages } from "$lib/i18n/messages/homeV3";
   import { hrefFor } from "$lib/i18n/paths";
   import Button from "../Button.svelte";
+  import FileGroup from "../FileGroup.svelte";
+  import FileRow from "../FileRow.svelte";
   import ProBadge from "../ProBadge.svelte";
   import ProgressLine from "../ProgressLine.svelte";
   import Tick from "../Tick.svelte";
@@ -16,14 +18,12 @@
   const t = $derived(homeV3Messages[locale]);
   const fromPrice = PLANS.find((p) => p.id === "pro")?.price?.monthly ?? 9;
 
-  const NAMES = ["Annual accounts 2025.pdf", "Site survey photos.zip", "Board pack November.pptx", "Walkthrough.mov"];
-  const GLYPH = "x9Kq2ZfL0aRw8tYv4mPd7sJc3hNb6eUg5";
-  const junk = (s: string, k: number) =>
-    [...s].map((c, i) => (c === " " ? " " : GLYPH[(i * 7 + k * 13 + s.length) % GLYPH.length])).join("");
+  const GLYPH = "x9Kq2ZfL0aRw8tYv4mPd7sJc3hNb6eUg5ABCDEFHJ";
+  const junk = (k: number) => Array.from({ length: 24 }, (_, i) => GLYPH[(i * 7 + k * 13) % GLYPH.length]).join("");
 
   let seen = $state(false);
-  let lines = $state([...NAMES]);
-  let locked = $state(false);
+  // What the servers hold of the three files: names that keep scrambling.
+  let held3 = $state([junk(1), junk(5), junk(9)]);
   let secs = $state(3 * 86400 - 19);
   let typed = $state(8);
   let sent = $state(0.4);
@@ -63,20 +63,14 @@
     let wasHeld = false;
     const timers = [
       setInterval(() => {
-        const to = !locked;
-        let n = 0;
-        const id = setInterval(() => {
-          n++;
-          lines = NAMES.map((name) => {
-            const cut = Math.round((n / 14) * name.length);
-            return to ? junk(name, n).slice(0, cut) + name.slice(cut) : name.slice(0, cut) + junk(name, 14).slice(cut);
-          });
-          if (n >= 14) {
-            clearInterval(id);
-            locked = to;
+        held3 = held3.map((name) => {
+          const chars = [...name];
+          for (let i = 0; i < 3; i++) {
+            chars[Math.floor(Math.random() * chars.length)] = GLYPH[Math.floor(Math.random() * GLYPH.length)];
           }
-        }, 38);
-      }, 3200),
+          return chars.join("");
+        });
+      }, 130),
       setInterval(() => (secs = secs > 0 ? secs - 1 : 3 * 86400), 1000),
       setInterval(() => (typed = typed >= 14 ? 0 : typed + 1), 260),
       setInterval(() => {
@@ -106,8 +100,18 @@
   <h2>{t.gridTitle} <em>{t.gridTitleRest}</em></h2>
   <div class="bento" class:seen {@attach watch}>
     <article class="tile blue xl" style="--i:0">
-      <div class="viz"><div class="scr">{#each lines as line, i (i)}<span>{line}</span>{/each}</div></div>
-      {#key locked}<span class="where t-in">{locked ? t.onServers : t.onScreen}</span>{/key}
+      <div class="viz pair" aria-hidden="true">
+        <div class="card back">
+          <span class="cap">{t.onServers}</span>
+          {#each held3 as name, i (i)}<div class="hrow"><i></i><span><b>{name}</b><em></em></span></div>{/each}
+        </div>
+        <div class="card front" inert>
+          <span class="cap">{t.onScreen}</span>
+          <FileGroup>
+            {#each t.demo.files as f (f.name)}<FileRow name={f.name} meta={f.size} />{/each}
+          </FileGroup>
+        </div>
+      </div>
       <b>{t.tiles.locked.title}</b>
       <p>{t.tiles.locked.body}</p>
     </article>
@@ -133,9 +137,16 @@
       <p>{t.tiles.survives.body}</p>
     </article>
     {#if PORTALS_ANNOUNCED}
-      <article class="tile wide" style="--i:4">
-        <span class="badge"><ProBadge /></span>
-        <div class="viz"><div class="slot"><i>PDF</i><i>JPG</i><i>ZIP</i></div></div>
+      <article class="tile wide two" style="--i:4">
+        <div class="both" aria-hidden="true" inert>
+          <div class="card front">
+            <span class="cap"><strong>{t.demo.both.title}</strong><span class="st">{t.demo.both.open}</span></span>
+            <FileGroup>
+              {#each t.demo.both.mine as f (f.name)}<FileRow name={f.name} meta={f.size} />{/each}
+              <div class="added"><FileRow name={t.demo.both.added.name} meta={t.demo.both.added.meta} /></div>
+            </FileGroup>
+          </div>
+        </div>
         <b>{t.tiles.twoWay.title}</b>
         <p>{t.tiles.twoWay.body}</p>
       </article>
@@ -247,7 +258,7 @@
     max-width: 32ch;
   }
   .blue {
-    background: #1b4dff;
+    background: radial-gradient(120% 90% at 15% 0%, #3f6aff 0%, #1b4dff 52%, #153ee0 100%);
     color: #fff;
     box-shadow: none;
   }
@@ -286,25 +297,161 @@
     right: 14px;
     z-index: 1;
   }
-  .scr {
-    display: grid;
-    gap: 6px;
-    font-size: clamp(17px, 2.1vw, 25px);
+  /* Cards built from the real file rows, layered and running off the tile. */
+  .card {
+    position: absolute;
+    border-radius: 14px;
+    color: var(--t-ink);
+    transition: transform 0.35s var(--t-move);
+  }
+  .card .cap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
     font-weight: 520;
-    letter-spacing: -0.02em;
     white-space: nowrap;
   }
-  .where {
-    align-self: flex-start;
-    margin-bottom: 10px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.18);
-    font-size: 12px;
+  .front {
+    padding: 0 6px 6px;
+    background: var(--t-panel);
+  }
+  .front .cap {
+    padding: 0 6px;
+    color: var(--t-ink-2);
+  }
+  .pair {
+    display: block;
+  }
+  @media (min-width: 1100px) {
+    .pair {
+      zoom: 1.22;
+    }
+  }
+  .pair .front {
+    left: 0;
+    top: 0;
+    width: min(21rem, 70%);
+    box-shadow:
+      0 1px 1px rgba(8, 20, 90, 0.2),
+      0 14px 22px -8px rgba(8, 20, 90, 0.35),
+      0 36px 56px -20px rgba(8, 20, 90, 0.5);
+  }
+  .pair .back {
+    left: 40%;
+    top: 21%;
+    width: 80%;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .back .cap {
+    justify-content: flex-end;
+    padding-right: 28%;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .hrow {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: 46px;
+    padding: 0 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .hrow i {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .hrow span {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  .hrow b {
+    font-size: 13.5px;
     font-weight: 520;
-    display: inline-grid;
-    place-items: center;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .hrow em {
+    width: 48px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .both {
+    position: absolute;
+    inset: 0;
+  }
+  .both .front {
+    left: 47%;
+    top: 20px;
+    width: 30rem;
+    box-shadow:
+      inset 0 0 0 1px var(--t-hair),
+      0 1px 1px rgba(19, 20, 22, 0.05),
+      0 10px 18px -6px rgba(19, 20, 22, 0.1),
+      0 30px 48px -18px rgba(19, 20, 22, 0.22);
+  }
+  .both .cap strong {
+    font-size: 13.5px;
+    font-weight: 560;
+    color: var(--t-ink);
+  }
+  .st {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .st::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 1.5px;
+    background: var(--t-green);
+  }
+  /* A file someone else adds slides into the list, again and again. */
+  .added {
+    overflow: hidden;
+    background: color-mix(in srgb, var(--t-blue) 5%, transparent);
+    animation: added 7s var(--t-move) infinite;
+  }
+  .added :global(.frow) {
+    border-radius: 0 0 9px 9px;
+  }
+  @keyframes added {
+    0%,
+    10% {
+      max-height: 0;
+      opacity: 0;
+    }
+    18%,
+    90% {
+      max-height: 60px;
+      opacity: 1;
+    }
+    100% {
+      max-height: 0;
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) {
+    .tile:hover .pair,
+    .tile:hover .both {
+      transform: none;
+    }
+    .tile:hover .front {
+      transform: translate(-3px, -5px);
+    }
+    .tile:hover .back {
+      transform: translate(7px, 5px);
+    }
   }
   .cdn {
     font-size: clamp(22px, 2.6vw, 32px);
@@ -358,53 +505,6 @@
   }
   .mini small.held {
     color: var(--t-ink);
-  }
-  .slot {
-    width: 12rem;
-    height: 5.5rem;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 8px;
-    padding-bottom: 10px;
-    border: 1.5px solid var(--t-hair-2);
-    border-top: 0;
-    border-radius: 0 0 12px 12px;
-  }
-  .slot i {
-    font-style: normal;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 30px;
-    border-radius: 7px;
-    background: var(--t-sink);
-    font-size: 9px;
-    font-weight: 600;
-    color: var(--t-ink-2);
-    animation: fall 4.2s var(--t-move) infinite;
-  }
-  .slot i:nth-child(2) {
-    animation-delay: 0.35s;
-  }
-  .slot i:nth-child(3) {
-    animation-delay: 0.7s;
-  }
-  @keyframes fall {
-    0% {
-      transform: translateY(-64px);
-      opacity: 0;
-    }
-    14%,
-    78% {
-      transform: none;
-      opacity: 1;
-    }
-    90%,
-    100% {
-      transform: none;
-      opacity: 0;
-    }
   }
   .fq {
     display: grid;
@@ -475,6 +575,14 @@
     .tile:not(.wide, .xl) p {
       display: none;
     }
+    .two b,
+    .two p {
+      max-width: 46%;
+    }
+    .both .front {
+      left: 51%;
+      top: 14px;
+    }
     .viz {
       inset: 14px 14px 46px;
     }
@@ -490,9 +598,12 @@
       opacity: 1;
       transform: none;
     }
-    .slot i,
+    .added,
     .pwbox i {
       animation: none;
+    }
+    .card {
+      transition: none;
     }
   }
 </style>

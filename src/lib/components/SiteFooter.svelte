@@ -17,7 +17,8 @@
     | "abuse"
     | "download"
     | "dashboard"
-    | "data";
+    | "data"
+    | "design";
 
   interface Props {
     current?: Current;
@@ -42,7 +43,7 @@
   const locale = $derived(uiLocale(page.url.pathname));
   const words = $derived(chromeMessages[locale].footer);
   const links: { key: Current; href: string; label: string }[] = $derived(
-    (["home", "compare", "verify", "pricing", "privacy", "data", "terms", "security", "abuse"] as const).map((key) => ({
+    (["home", "compare", "verify", "pricing", "privacy", "data", "terms", "security", "abuse", "design"] as const).map((key) => ({
       key,
       href: hrefFor(key === "home" ? "/" : key === "data" ? "/what-we-store" : `/${key}`, locale),
       label: words[key],

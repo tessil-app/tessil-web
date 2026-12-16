@@ -6,11 +6,9 @@ const en = {
   headline: "Send files",
   headlineRest: "only the receiver can open.",
   lead: "They are locked in your browser before they leave. We cannot read them, and the link runs out when you say.",
-  facts: ["No account needed", "Deleted when it runs out"],
-  newsTag: "New",
-  news: (eur: string) => `Pro is now €${eur} a month, forms included`,
+  facts: ["No account needed", "Hosted in the EU", "Open source"],
   whereFiles: "where the files are",
-  whereKey: "the key, stays in the link",
+  whereKey: "the key, never sent to us",
 
   gridTitle: "Send, receive, ask.",
   gridTitleRest: "All of it locked.",
@@ -28,6 +26,23 @@ const en = {
     key: { title: "The key stays in the link", body: "It is the part after the #, and browsers never send that part to us." },
     plan: { title: "Receiving is part of a paid plan", body: "Sending stays free.", from: "from", perMonth: "a month", cta: "See the plans" },
   },
+  // The examples in the tiles: one mix of private and business files.
+  demo: {
+    files: [
+      { name: "Signed agreement.pdf", size: "2.4 MB" },
+      { name: "Passport scan.jpg", size: "3.1 MB" },
+      { name: "Holiday photos.zip", size: "212 MB" },
+    ],
+    both: {
+      title: "Annual accounts 2026",
+      open: "Others can add files",
+      mine: [
+        { name: "What we still need.pdf", size: "120 KB" },
+        { name: "Draft figures.xlsx", size: "62 KB" },
+      ],
+      added: { name: "Bank statements Q4.pdf", meta: "Added just now by someone with the link" },
+    },
+  },
   dropped: "Connection dropped. Trying again.",
   sent: "Sent",
   yes: "Yes",
@@ -38,11 +53,9 @@ const nl: typeof en = {
   headline: "Verstuur bestanden",
   headlineRest: "die alleen de ontvanger kan openen.",
   lead: "Ze worden in je browser versleuteld voordat ze vertrekken. Wij kunnen ze niet lezen, en de link verloopt wanneer jij dat wilt.",
-  facts: ["Geen account nodig", "Verwijderd zodra de link verloopt"],
-  newsTag: "Nieuw",
-  news: (eur) => `Pro kost nu €${eur} per maand, formulieren inbegrepen`,
+  facts: ["Geen account nodig", "Gehost in de EU", "Open source"],
   whereFiles: "waar de bestanden staan",
-  whereKey: "de sleutel, blijft in de link",
+  whereKey: "de sleutel, gaat nooit naar ons",
 
   gridTitle: "Versturen, ontvangen, vragen.",
   gridTitleRest: "Alles versleuteld.",
@@ -59,6 +72,22 @@ const nl: typeof en = {
     open: { title: "Open source", body: "Iedereen kan de code lezen." },
     key: { title: "De sleutel blijft in de link", body: "Het is het deel na de #, en dat deel sturen browsers nooit naar ons." },
     plan: { title: "Ontvangen hoort bij een betaald abonnement", body: "Versturen blijft gratis.", from: "vanaf", perMonth: "per maand", cta: "Bekijk de abonnementen" },
+  },
+  demo: {
+    files: [
+      { name: "Getekende overeenkomst.pdf", size: "2,4 MB" },
+      { name: "Scan paspoort.jpg", size: "3,1 MB" },
+      { name: "Vakantiefoto's.zip", size: "212 MB" },
+    ],
+    both: {
+      title: "Jaarrekening 2026",
+      open: "Anderen kunnen toevoegen",
+      mine: [
+        { name: "Wat we nog nodig hebben.pdf", size: "120 kB" },
+        { name: "Conceptcijfers.xlsx", size: "62 kB" },
+      ],
+      added: { name: "Bankafschriften Q4.pdf", meta: "Zojuist toegevoegd door iemand met de link" },
+    },
   },
   dropped: "Verbinding weggevallen. Nieuwe poging.",
   sent: "Verstuurd",

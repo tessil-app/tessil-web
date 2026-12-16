@@ -70,6 +70,7 @@ const en = {
     terms: "Terms",
     security: "Security",
     abuse: "Abuse",
+    design: "Design",
   },
 };
 
@@ -141,6 +142,7 @@ const nl: typeof en = {
     terms: "Voorwaarden",
     security: "Beveiliging",
     abuse: "Misbruik",
+    design: "Ontwerp",
   },
 };
 
