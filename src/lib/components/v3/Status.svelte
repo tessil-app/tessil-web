@@ -39,13 +39,13 @@
     color: var(--t-ink);
   }
   .ok {
-    --c: var(--t-green);
+    --c: var(--t-green-mark);
   }
   .warn {
-    --c: var(--t-amber);
+    --c: var(--t-amber-mark);
   }
   .bad {
-    --c: var(--t-red);
+    --c: var(--t-red-mark);
   }
   .new {
     --c: var(--t-blue);

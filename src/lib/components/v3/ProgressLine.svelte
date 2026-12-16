@@ -44,7 +44,7 @@
     background: var(--t-ink-3);
   }
   .stopped i {
-    background: var(--t-red);
+    background: var(--t-red-mark);
   }
   .done i {
     opacity: 0;

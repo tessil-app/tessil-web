@@ -414,7 +414,7 @@
     width: 6px;
     height: 6px;
     border-radius: 1.5px;
-    background: var(--t-green);
+    background: var(--t-green-mark);
   }
   /* A file someone else adds slides into the list, again and again. */
   .added {

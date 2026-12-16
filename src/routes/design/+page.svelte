@@ -24,9 +24,9 @@
     { key: "blue", hex: "#1b4dff", share: 7, dark: true },
   ] as const;
   const SIGNALS = [
-    { key: "green", hex: "#17925a" },
-    { key: "amber", hex: "#b06a00" },
-    { key: "red", hex: "#c4342d" },
+    { key: "green", hex: "#12a866", dark: false },
+    { key: "amber", hex: "#f2a100", dark: false },
+    { key: "red", hex: "#e5403a", dark: true },
   ] as const;
 
   let copied = $state<string | null>(null);
@@ -107,7 +107,7 @@
           {/each}
           <div class="signals">
             {#each SIGNALS as s (s.key)}
-              <button type="button" class="dark" style:background={s.hex} onclick={() => copy(s.hex)}>
+              <button type="button" class:dark={s.dark} style:background={s.hex} onclick={() => copy(s.hex)}>
                 <span>{copied === s.hex ? t.copied : t.colour.names[s.key]}</span>
               </button>
             {/each}
@@ -398,9 +398,9 @@
   }
   .hex {
     position: absolute;
-    left: 1.3rem;
-    top: 36%;
-    font-size: clamp(4.6rem, 11.6vw, 10.5rem);
+    left: 1.2rem;
+    top: 0.2rem;
+    font-size: clamp(5rem, 13.5vw, 12.5rem);
     font-weight: 560;
     letter-spacing: -0.06em;
     line-height: 1;
@@ -415,6 +415,14 @@
     right: 0;
     width: var(--c);
     height: var(--c);
+  }
+  /* Folded a little at rest, further on hover: the crease runs from the same corner. */
+  .corner,
+  .corner-shade,
+  .blue::after {
+    transform: scale(0.42);
+    transform-origin: 100% 0;
+    transition: transform 0.45s var(--t-move);
   }
   /* The paper shows where the corner has been folded away. */
   .blue::after {
@@ -432,8 +440,6 @@
     border-bottom-left-radius: 14px;
     background: linear-gradient(225deg, #dfe6ff 50%, #b9c8ff 60%, #8ea6ff 80%, #7d98ff 100%);
     clip-path: polygon(0 0, 100% 100%, 0 100%);
-    transform-origin: 0 100%;
-    transition: transform 0.3s var(--t-move);
   }
   .corner-shade {
     filter: blur(14px);
@@ -480,6 +486,9 @@
   .bands button.dark {
     color: #fff;
     box-shadow: none;
+  }
+  .signals button {
+    box-shadow: none !important;
   }
   .bands code {
     font: inherit;
@@ -698,8 +707,10 @@
   }
 
   @media (hover: hover) {
-    .blue:hover .corner {
-      transform: scale(1.1);
+    .blue:hover .corner,
+    .blue:hover .corner-shade,
+    .blue:hover::after {
+      transform: scale(1);
     }
     .bands button:hover {
       flex-basis: 4.4rem;
@@ -741,6 +752,8 @@
     }
     .face,
     .corner,
+    .corner-shade,
+    .blue::after,
     .bands button {
       transition: none;
     }

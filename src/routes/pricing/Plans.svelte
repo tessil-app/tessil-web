@@ -353,7 +353,7 @@
     height: 19px;
     padding: 0 6px;
     border-radius: 5px;
-    background: var(--t-green);
+    background: var(--t-green-mark);
     color: #fff;
     font-size: 11px;
     font-weight: 600;

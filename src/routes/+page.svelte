@@ -249,7 +249,7 @@
     width: 6px;
     height: 6px;
     border-radius: 1.5px;
-    background: var(--t-green);
+    background: var(--t-green-mark);
   }
   h1 {
     font-size: clamp(2.3rem, 4.8vw, 4rem);
