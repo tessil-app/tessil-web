@@ -72,6 +72,39 @@
     window.addEventListener("pointermove", move, { passive: true });
     return () => window.removeEventListener("pointermove", move);
   });
+
+  // The sheet's own edge, drawn the same way, only larger. Faster while pointed at,
+  // as it is while sending.
+  let hem = $state<SVGSVGElement | null>(null);
+  let hemPath = $state<SVGPathElement | null>(null);
+  let fast = $state(false);
+  $effect(() => {
+    if (!hem || !hemPath) return;
+    const svg = hem;
+    const line = hemPath;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let phase = 0;
+    let amp = 13;
+    let last = performance.now();
+    let raf = 0;
+    const draw = (now: number) => {
+      const dt = calm ? 0 : Math.min(0.05, (now - last) / 1000);
+      last = now;
+      amp += ((fast ? 19 : 13) - amp) * Math.min(1, dt * 5 || 1);
+      phase += dt * (fast ? 9 : 2.6);
+      const w = svg.clientWidth || 1;
+      const h = svg.clientHeight || 48;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      let d = `M0 0H${w}`;
+      for (let x = w; x >= 0; x -= 4) {
+        d += `L${x} ${(h - amp - 2 + amp * Math.sin((x / w) * Math.PI * 7 + phase)).toFixed(2)}`;
+      }
+      line.setAttribute("d", `${d}Z`);
+      if (!calm) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  });
 </script>
 
 <Seo title={t.seoTitle} description={t.description} path="/design" />
@@ -131,13 +164,9 @@
         <p class="cap"><b>04</b><strong>{t.faces.name}</strong><span>{t.faces.line}</span></p>
       </article>
 
-      <article class="plate edge" style="--i:4">
+      <article class="plate edge" style="--i:4" onpointerenter={() => (fast = true)} onpointerleave={() => (fast = false)}>
         <div class="paper" aria-hidden="true">
-          {#each [0, 1, 2] as n (n)}
-            <svg class="w{n}" viewBox="0 0 800 60" preserveAspectRatio="none">
-              <path d="M0 0H800V30C750 12 700 48 650 30S550 12 500 30 450 48 400 30 300 12 250 30 150 48 100 30 50 12 0 30Z" />
-            </svg>
-          {/each}
+          <svg bind:this={hem} preserveAspectRatio="none"><path bind:this={hemPath} /></svg>
         </div>
         <p class="cap"><b>05</b><strong>{t.edge.name}</strong><span>{t.edge.line}</span></p>
       </article>
@@ -562,39 +591,23 @@
   /* 05 The edge. */
   .edge {
     grid-column: span 5;
-    background: linear-gradient(var(--t-panel) 50%, var(--t-ink) 50%);
+    background: linear-gradient(var(--t-panel) 40%, var(--t-ink) 40%);
     color: #fff;
   }
   .paper {
     position: absolute;
     inset: 0 0 auto;
-    height: 52%;
+    height: 46%;
     background: var(--t-panel);
   }
   .paper svg {
     position: absolute;
     left: 0;
     top: calc(100% - 1px);
-    width: 200%;
-    height: 44px;
+    display: block;
+    width: 100%;
+    height: 48px;
     fill: var(--t-panel);
-    animation: drift 9s linear infinite;
-  }
-  .paper .w1 {
-    top: calc(100% + 13px);
-    opacity: 0.34;
-    animation-duration: 14s;
-    animation-direction: reverse;
-  }
-  .paper .w2 {
-    top: calc(100% + 27px);
-    opacity: 0.16;
-    animation-duration: 21s;
-  }
-  @keyframes drift {
-    to {
-      transform: translateX(-50%);
-    }
   }
 
   /* 06 One main action. */
@@ -745,7 +758,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .top > *,
-    .paper svg,
     .face i,
     .mini i {
       animation: none;
