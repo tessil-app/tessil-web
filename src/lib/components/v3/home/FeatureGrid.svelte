@@ -191,9 +191,11 @@
       <h3>{t.tiles.eu.title}</h3>
       <p>{t.tiles.eu.body}</p>
     </article>
-    <article class="tile wide" style="--i:7">
-      <div class="viz col checks" aria-hidden="true">
-        {#each t.tiles.check.claims as claim, i (claim)}<span class:on={chk > 6 + i * 10}><i></i>{claim}</span>{/each}
+    <article class="tile wide chk" style="--i:7">
+      <div class="viz checks" aria-hidden="true">
+        <div class="pane">
+          {#each t.tiles.check.claims as claim, i (claim)}<span class:on={chk > 6 + i * 10}><i></i>{claim}</span>{/each}
+        </div>
       </div>
       <h3>{t.tiles.check.title}</h3>
       <p>{t.tiles.check.body} <a href={hrefFor("/verify", locale)}>{t.tiles.check.link}</a></p>
@@ -480,6 +482,12 @@
     .tile:hover .got {
       transform: translate(3px, -4px);
     }
+    .tile:hover .checks {
+      transform: none;
+    }
+    .tile:hover .checks .pane {
+      transform: rotate(0deg) translateY(-3px);
+    }
   }
   .col {
     align-content: center;
@@ -682,9 +690,18 @@
     transform: rotate(var(--a)) translateY(-90px) rotate(calc(var(--a) * -1 + 10deg));
   }
   /* Check it yourself. */
-  .checks {
-    justify-items: start;
-    gap: 9px;
+  /* The claims on a card in the right half, the words on the left. */
+  .wide .checks {
+    inset: 0 22px 0 46%;
+  }
+  .checks .pane {
+    gap: 11px;
+    padding: 18px 20px;
+    transform: rotate(-1.5deg);
+  }
+  .chk h3,
+  .chk p {
+    max-width: 44%;
   }
   .checks span {
     display: flex;
@@ -769,6 +786,13 @@
     .tile:has(.checks),
     .tile:has(.forms) {
       min-height: 18.5rem;
+    }
+    .tile.chk .checks {
+      inset: 14px 14px 112px;
+    }
+    .chk h3,
+    .chk p {
+      max-width: none;
     }
     .tile.eu .euring {
       inset: 0 10px 0 56%;
