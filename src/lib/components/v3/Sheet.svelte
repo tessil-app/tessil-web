@@ -75,6 +75,8 @@
       for (let x = w; x >= 0; x -= 4) {
         d += `L${x} ${(h - amp - 2 + amp * Math.sin((x / w) * Math.PI * 11 + phase)).toFixed(2)}`;
       }
+      // The steps of 4 can stop short of the left side.
+      d += `L0 ${(h - amp - 2 + amp * Math.sin(phase)).toFixed(2)}`;
       line.setAttribute("d", `${d}Z`);
       if (!calm) raf = requestAnimationFrame(draw);
     };
