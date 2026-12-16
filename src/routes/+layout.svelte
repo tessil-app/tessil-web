@@ -31,6 +31,7 @@
   import { ACCESS_KEYS_ANNOUNCED, FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
   import LanguageSuggestion from "$lib/components/LanguageSuggestion.svelte";
   import LanguageSwitch from "$lib/components/LanguageSwitch.svelte";
+  import NavLinks from "$lib/components/v3/NavLinks.svelte";
   import { readChosenLocale, rememberLocale, uiLocale } from "$lib/i18n/app.svelte";
   import { HTML_LANG, localeFromPath } from "$lib/i18n/locale";
 import { hrefFor } from "$lib/i18n/paths";
@@ -117,17 +118,6 @@ import { hrefFor } from "$lib/i18n/paths";
     { href: hrefFor("/pricing", locale), label: c.pricing },
     { href: hrefFor("/security", locale), label: c.security },
   ]);
-
-  // Header links are plain text; the current page is the darker one.
-  const navLinkBase =
-    "px-3 py-2 rounded-md transition-colors duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-  // Signed in: the pages sit beside the logo and the current one is filled.
-  const appLinkBase =
-    "hidden sm:inline-flex items-center h-7 px-2.5 rounded-[7px] text-[13.5px] transition-colors duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-  const appLinkInactive = "text-muted-foreground hover:text-foreground";
-  const appLinkActive = "bg-secondary text-foreground font-medium";
-  const navLinkInactive = "text-muted-foreground hover:text-foreground";
-  const navLinkActive = "text-foreground font-medium";
 
   // The glass header takes the tone of what is under it. A dark section
   // marks itself with data-header-tone="dark"; while one sits behind the
@@ -297,48 +287,46 @@ import { hrefFor } from "$lib/i18n/paths";
     bind:offsetHeight={headerHeight}
     class="sticky top-0 z-40 pointer-events-none"
   >
-    <!-- A floating bar: the same panel, hairline and radius as the lists,
-         lined up with the page's content. Flat until something scrolls under it. -->
+    <!-- Bare at the top of a page. Once something scrolls under it, a floating
+         bar: the same panel, hairline and radius as the lists. -->
     <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-2.5">
     <div
       class={cn(
-        "pointer-events-auto flex items-center justify-between gap-4 rounded-[14px] border py-1.5 pl-4 pr-2",
-        "backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-200 ease-out",
-        isDarkTop
-          ? "dark border-white/10 bg-[#0d0e10]/60 text-foreground"
-          : "border-border/60 bg-card/70",
-        !atTop && "shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
-        !atTop && !isDarkTop && "border-border",
+        "pointer-events-auto flex items-center gap-3 rounded-[14px] border py-1.5 pl-4 pr-1.5",
+        "transition-[background-color,border-color,box-shadow] duration-200 ease-out",
+        isDarkTop && "dark text-foreground",
+        atTop
+          ? "border-transparent bg-transparent"
+          : isDarkTop
+            ? "border-white/10 bg-[#0d0e10]/60"
+            : "border-border bg-card/70",
+        !atTop && "backdrop-blur-2xl backdrop-saturate-150 shadow-[0_1px_2px_rgba(19,20,22,0.05),0_10px_28px_-14px_rgba(19,20,22,0.18)]",
       )}
     >
       <a
         href={hrefFor("/", locale)}
-        class="inline-flex text-sm hover:opacity-80 transition-opacity duration-200 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded"
+        class="inline-flex text-sm focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded"
         aria-label={c.home}
       >
         <Wordmark layout="horizontal" markSize={22} />
       </a>
       {#if signedIn}
-        <nav class="flex flex-1 items-center gap-0.5" aria-label={c.pagesNav}>
-          <a
-            href="/dashboard"
-            aria-current={(isActive("/dashboard", true) || isActive("/dashboard/new")) ? "page" : undefined}
-            class={cn(appLinkBase, (isActive("/dashboard", true) || isActive("/dashboard/new")) ? appLinkActive : appLinkInactive)}
-          >
-            {c.send}
-          </a>
-          {#if showForms}
-            <a
-              href="/dashboard/forms"
-              aria-current={isActive("/dashboard/forms") ? "page" : undefined}
-              class={cn(appLinkBase, isActive("/dashboard/forms") ? appLinkActive : appLinkInactive)}
-            >
-              {c.receive}
-            </a>
-          {/if}
-        </nav>
+        <NavLinks
+          class="hidden flex-1 sm:flex"
+          label={c.pagesNav}
+          links={[
+            { href: "/dashboard", label: c.send, active: isActive("/dashboard", true) || isActive("/dashboard/new") },
+            ...(showForms ? [{ href: "/dashboard/forms", label: c.receive, active: isActive("/dashboard/forms") }] : []),
+          ]}
+        />
+      {:else if auth.loaded}
+        <NavLinks
+          class="hidden flex-1 sm:flex"
+          label={c.menu}
+          links={publicLinks.map((link) => ({ ...link, active: isActive(link.href, true) }))}
+        />
       {/if}
-      <nav class="flex items-center gap-2 text-sm" aria-label={c.accountNav}>
+      <nav class="ml-auto flex items-center gap-2 text-sm" aria-label={c.accountNav}>
         {#if auth.loaded}
           {#if auth.isAuthenticated && auth.user}
             {@const email = auth.user.email}
@@ -432,20 +420,19 @@ import { hrefFor } from "$lib/i18n/paths";
               {/snippet}
             </DropdownMenu>
           {:else}
-            {#each publicLinks as link (link.href)}
-              <a
-                href={link.href}
-                aria-current={isActive(link.href, true) ? "page" : undefined}
-                class={cn(navLinkBase, "hidden sm:inline-flex", isActive(link.href, true) ? navLinkActive : navLinkInactive)}
-              >
-                {link.label}
-              </a>
-            {/each}
+            <LanguageSwitch class="mr-1" />
+            <a
+              href="/login"
+              aria-current={isActive("/login", true) ? "page" : undefined}
+              class="inline-flex h-8 items-center rounded-[9px] bg-foreground px-3.5 text-[13.5px] font-medium text-background transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {c.signIn}
+            </a>
             <div class="sm:hidden">
               <DropdownMenu
                 align="end"
                 label={c.menu}
-                triggerClass="p-2 hover:bg-accent text-muted-foreground hover:text-foreground"
+                triggerClass="size-8 inline-flex items-center justify-center rounded-[9px] hover:bg-accent text-foreground"
               >
                 {#snippet trigger()}
                   <IconListRegular class="size-5" />
@@ -463,17 +450,6 @@ import { hrefFor } from "$lib/i18n/paths";
                 {/snippet}
               </DropdownMenu>
             </div>
-            <LanguageSwitch class="mx-1" />
-            <a
-              href="/login"
-              aria-current={isActive("/login", true) ? "page" : undefined}
-              class={cn(
-                "inline-flex items-center rounded-full border border-border/80 bg-card/60 supports-[backdrop-filter]:bg-card/40 backdrop-blur-sm px-4 py-1.5 text-sm font-medium text-foreground transition-[background-color,border-color,color] duration-200 ease-out hover:bg-card hover:border-border focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                isActive("/login", true) && "bg-card border-border",
-              )}
-            >
-              {c.signIn}
-            </a>
           {/if}
         {/if}
       </nav>
