@@ -1,20 +1,12 @@
 <script lang="ts">
-  // The design language, shown with the real components. Rules:
+  // The design language as a wall of plates, not a manual. Rules:
   // docs/design/design-language-v3.md.
 
   import { page } from "$app/state";
+  import Mark from "$lib/components/brand/Mark.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import Button from "$lib/components/v3/Button.svelte";
-  import Field from "$lib/components/v3/Field.svelte";
-  import FileGroup from "$lib/components/v3/FileGroup.svelte";
-  import FileRow from "$lib/components/v3/FileRow.svelte";
-  import Notice from "$lib/components/v3/Notice.svelte";
-  import Segmented from "$lib/components/v3/Segmented.svelte";
-  import Sheet from "$lib/components/v3/Sheet.svelte";
-  import Status from "$lib/components/v3/Status.svelte";
-  import Switch from "$lib/components/v3/Switch.svelte";
-  import Tick from "$lib/components/v3/Tick.svelte";
   import { localeFromPath } from "$lib/i18n/locale";
   import { designMessages } from "$lib/i18n/messages/design";
 
@@ -22,234 +14,158 @@
   const t = $derived(designMessages[locale]);
 
   const MOODS = ["idle", "drag", "sending", "sent", "shut", "trouble", "gone"] as const;
-  type Mood = (typeof MOODS)[number];
-  let mood = $state<Mood>("idle");
+  let mood = $state(0);
 
-  const LIGHT = [
-    { key: "paper", hex: "#f4f4f0" },
-    { key: "panel", hex: "#ffffff" },
-    { key: "ink", hex: "#131416" },
-    { key: "ink2", hex: "#5c6166" },
-    { key: "blue", hex: "#1b4dff" },
+  // Shares of a typical screen, by eye.
+  const BANDS = [
+    { key: "paper", hex: "#f4f4f0", share: 46, dark: false },
+    { key: "panel", hex: "#ffffff", share: 24, dark: false },
+    { key: "ink", hex: "#131416", share: 15, dark: true },
+    { key: "blue", hex: "#1b4dff", share: 7, dark: true },
+  ] as const;
+  const SIGNALS = [
     { key: "green", hex: "#17925a" },
     { key: "amber", hex: "#b06a00" },
     { key: "red", hex: "#c4342d" },
   ] as const;
-  const DARK = [
-    { key: "paper", hex: "#0d0e10" },
-    { key: "panel", hex: "#17191c" },
-    { key: "ink", hex: "#f1f2f3" },
-    { key: "blue", hex: "#1b4dff" },
-  ] as const;
 
   let copied = $state<string | null>(null);
-  async function copy(hex: string, id: string) {
+  async function copy(hex: string) {
     try {
       await navigator.clipboard.writeText(hex);
-      copied = id;
-      setTimeout(() => (copied = copied === id ? null : copied), 1400);
+      copied = hex;
+      setTimeout(() => (copied = copied === hex ? null : copied), 1400);
     } catch {
-      // Clipboard refused; the value is on the page to select by hand.
+      // Clipboard refused; the value is on the page.
     }
   }
 
-  // A file that keeps sending, for the sheet and the progress example.
-  let sent = $state(0.35);
+  // The big eyes look at the pointer; the type takes its weight from it.
+  let root = $state<HTMLElement | null>(null);
+  let face = $state<HTMLElement | null>(null);
+  let specimen = $state<HTMLElement | null>(null);
   $effect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => (sent = sent >= 1.15 ? 0.05 : sent + 0.01), 90);
-    return () => clearInterval(id);
+    if (!root || !face) return;
+    if (!matchMedia("(hover: hover)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = root;
+    const eyes = face;
+    let queued = false;
+    const move = (e: PointerEvent) => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        const r = eyes.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const reach = Math.min(1, d / 420);
+        el.style.setProperty("--lx", `${((dx / d) * reach).toFixed(3)}`);
+        el.style.setProperty("--ly", `${((dy / d) * reach).toFixed(3)}`);
+        if (specimen) {
+          const s = specimen.getBoundingClientRect();
+          const at = Math.max(0, Math.min(1, (e.clientX - s.left) / s.width));
+          specimen.style.setProperty("--w", String(Math.round(260 + at * 520)));
+        }
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
   });
-  const percent = $derived(Math.floor(Math.min(1, sent) * 100));
-
-  let fieldValue = $state("");
-  let emailOn = $state(true);
-  let ticked = $state(true);
-  let lasts = $state("1");
-  let working = $state(false);
-  function lock() {
-    working = true;
-    setTimeout(() => (working = false), 1600);
-  }
 </script>
 
 <Seo title={t.seoTitle} description={t.description} path="/design" />
 
-<div class="dz">
+<div class="dz" bind:this={root}>
   <div class="wrap">
     <header class="top">
+      <p class="kicker">{t.kicker}</p>
+      <button type="button" class="face {MOODS[mood]}" bind:this={face} onclick={() => (mood = (mood + 1) % MOODS.length)} aria-label={t.poke}>
+        <i></i><i></i>
+      </button>
       <h1>{t.title} <em>{t.titleRest}</em></h1>
       <p class="lead">{t.lead}</p>
+      <p class="poke" aria-hidden="true">
+        {#key mood}<span class="t-in">{mood === 0 ? t.poke : t.faces.moods[MOODS[mood]]}</span>{/key}
+      </p>
     </header>
 
-    <section class="sec duo">
-      <div class="say">
-        <h2>{t.sheet.title}</h2>
-        <p>{t.sheet.body}</p>
-        <div class="moods" role="group" aria-label={t.sheet.pick}>
+    <div class="wall">
+      <button type="button" class="plate blue" style="--i:0" onclick={() => copy("#1b4dff")} aria-label={t.blue.copy}>
+        <span class="hex" aria-hidden="true">1b4dff</span>
+        <span class="corner-shade" aria-hidden="true"><i></i></span>
+        <span class="corner" aria-hidden="true"></span>
+        <span class="cap"><b>01</b><strong>{t.blue.name}</strong><span>{copied === "#1b4dff" ? t.copied : t.blue.line}</span></span>
+      </button>
+
+      <article class="plate colour" style="--i:1">
+        <div class="bands">
+          {#each BANDS as b (b.key)}
+            <button type="button" class:dark={b.dark} style:background={b.hex} style:flex-grow={b.share} onclick={() => copy(b.hex)}>
+              <span>{t.colour.names[b.key]}</span><code>{copied === b.hex ? t.copied : b.hex}</code>
+            </button>
+          {/each}
+          <div class="signals">
+            {#each SIGNALS as s (s.key)}
+              <button type="button" class="dark" style:background={s.hex} onclick={() => copy(s.hex)}>
+                <span>{copied === s.hex ? t.copied : t.colour.names[s.key]}</span>
+              </button>
+            {/each}
+          </div>
+        </div>
+        <p class="cap"><b>02</b><strong>{t.colour.name}</strong><span>{t.colour.line}</span></p>
+      </article>
+
+      <article class="plate type" style="--i:2">
+        <p class="specimen" bind:this={specimen}>{t.type.sample}</p>
+        <p class="glyphs" aria-hidden="true"><span>Aa</span><span>Gg</span><span>Rr</span><span>&amp;</span><span>0123456789</span></p>
+        <p class="cap"><b>03</b><strong>{t.type.name}</strong><span>{t.type.line}</span></p>
+      </article>
+
+      <article class="plate faces" style="--i:3">
+        <ul>
           {#each MOODS as m (m)}
-            <button type="button" aria-pressed={mood === m} onclick={() => (mood = m)}>{t.sheet.moods[m].name}</button>
+            <li><span class="mini {m}"><i></i><i></i></span><small>{t.faces.moods[m]}</small></li>
+          {/each}
+        </ul>
+        <p class="cap"><b>04</b><strong>{t.faces.name}</strong><span>{t.faces.line}</span></p>
+      </article>
+
+      <article class="plate edge" style="--i:4">
+        <div class="paper" aria-hidden="true">
+          {#each [0, 1, 2] as n (n)}
+            <svg class="w{n}" viewBox="0 0 800 60" preserveAspectRatio="none">
+              <path d="M0 0H800V30C750 12 700 48 650 30S550 12 500 30 450 48 400 30 300 12 250 30 150 48 100 30 50 12 0 30Z" />
+            </svg>
           {/each}
         </div>
-        {#key mood}<p class="moodline t-in">{t.sheet.moods[mood].line}</p>{/key}
-        <h3>{t.sheet.foldTitle}</h3>
-        <p>{t.sheet.fold}</p>
-      </div>
-      <div class="stage">
-        <Sheet {mood} title={t.sheet.moods[mood].name} stacked>
-          <FileGroup>
-            <FileRow
-              name={t.sheet.sample}
-              meta="212 MB"
-              state={mood === "sending" ? "sending" : mood === "sent" ? "sent" : mood === "trouble" ? "stopped" : "ready"}
-              progress={mood === "sent" ? 1 : Math.min(1, sent)}
-              mark={mood === "sending" ? `${percent}%` : mood === "sent" ? t.pieces.sentWord : ""}
-            />
-          </FileGroup>
-        </Sheet>
-      </div>
-    </section>
+        <p class="cap"><b>05</b><strong>{t.edge.name}</strong><span>{t.edge.line}</span></p>
+      </article>
 
-    <section class="sec">
-      <div class="say wide">
-        <h2>{t.colour.title}</h2>
-        <p>{t.colour.body}</p>
-      </div>
-      <h3 class="rowname">{t.colour.light}</h3>
-      <div class="swatches">
-        {#each LIGHT as c (c.key)}
-          <button type="button" class="sw" onclick={() => copy(c.hex, `l-${c.key}`)}>
-            <i style:background={c.hex} class:edge={c.key === "paper" || c.key === "panel"}></i>
-            <b>{t.colour.names[c.key].name}</b>
-            <span>{t.colour.names[c.key].role}</span>
-            {#key copied === `l-${c.key}`}<code class="t-in">{copied === `l-${c.key}` ? t.colour.copied : c.hex}</code>{/key}
-          </button>
-        {/each}
-      </div>
-      <h3 class="rowname">{t.colour.dark}</h3>
-      <div class="swatches night">
-        {#each DARK as c (c.key)}
-          <button type="button" class="sw" onclick={() => copy(c.hex, `d-${c.key}`)}>
-            <i style:background={c.hex}></i>
-            <b>{t.colour.names[c.key].name}</b>
-            <span>{t.colour.names[c.key].role}</span>
-            {#key copied === `d-${c.key}`}<code class="t-in">{copied === `d-${c.key}` ? t.colour.copied : c.hex}</code>{/key}
-          </button>
-        {/each}
-      </div>
-      <p class="note">{t.colour.darkNote}</p>
-    </section>
+      <article class="plate one" style="--i:5">
+        <div class="field" aria-hidden="true">
+          {#each Array(15) as _, n (n)}<i style:--n={n}></i>{/each}
+        </div>
+        <div class="main"><Button kind="primary" size="lg">{t.one.button}</Button></div>
+        <p class="cap"><b>06</b><strong>{t.one.name}</strong><span>{t.one.line}</span></p>
+      </article>
 
-    <section class="sec duo">
-      <div class="say">
-        <h2>{t.type.title}</h2>
-        <p>{t.type.body}</p>
-        <dl class="specs">
-          {#each t.type.rows as row (row.name)}<div><dt>{row.name}</dt><dd>{row.spec}</dd></div>{/each}
-        </dl>
-      </div>
-      <div class="specimen">
-        <span class="aa" aria-hidden="true">Aa</span>
-        <p class="big">{t.type.sample}</p>
-        <p class="nums"><span>{t.type.numbers}</span> 0123456789 · 136 / 212 MB · {percent}%</p>
-      </div>
-    </section>
+      <article class="plate words" style="--i:6">
+        <ul>
+          {#each t.words.pairs as pair (pair.us)}
+            <li><s>{pair.not}</s><span>{pair.us}</span></li>
+          {/each}
+        </ul>
+        <p class="cap"><b>07</b><strong>{t.words.name}</strong><span>{t.words.line}</span></p>
+      </article>
 
-    <section class="sec">
-      <div class="say wide">
-        <h2>{t.pieces.title}</h2>
-        <p>{t.pieces.body}</p>
-      </div>
-      <div class="cards">
-        <article class="card span">
-          <h3>{t.pieces.buttons}</h3>
-          <p>{t.pieces.buttonsNote}</p>
-          <div class="row">
-            <Button kind="primary" {working} ghost="locking" onclick={lock}>{working ? t.pieces.working : t.pieces.kinds.primary}</Button>
-            <Button kind="strong">{t.pieces.kinds.strong}</Button>
-            <Button kind="secondary">{t.pieces.kinds.secondary}</Button>
-            <Button kind="soft">{t.pieces.kinds.soft}</Button>
-            <Button kind="plain">{t.pieces.kinds.plain}</Button>
-            <Button kind="careful">{t.pieces.kinds.careful}</Button>
-            <Button kind="final">{t.pieces.kinds.final}</Button>
-          </div>
-        </article>
-        <article class="card">
-          <h3>{t.pieces.inputs}</h3>
-          <p>{t.pieces.inputsNote}</p>
-          <div class="stack">
-            <Field label={t.pieces.fieldLabel} hint={t.pieces.fieldHint} placeholder={t.pieces.fieldValue} bind:value={fieldValue} />
-            <div class="line">
-              <span id="dz-lasts">{t.pieces.lasts}</span>
-              <Segmented
-                size="sm"
-                label={t.pieces.lasts}
-                bind:value={lasts}
-                options={t.pieces.lastsOptions.map((label, i) => ({ value: String(i), label }))}
-              />
-            </div>
-            <div class="line">
-              <span id="dz-mail">{t.pieces.switchLabel}</span>
-              <Switch bind:checked={emailOn} labelledby="dz-mail" />
-            </div>
-            <Tick bind:checked={ticked}>{t.pieces.tick}</Tick>
-          </div>
-        </article>
-        <article class="card">
-          <h3>{t.pieces.status}</h3>
-          <p>{t.pieces.statusNote}</p>
-          <div class="stack">
-            <div class="row">
-              <Status kind="ok" boxed>{t.pieces.statuses.ok}</Status>
-              <Status kind="warn" boxed>{t.pieces.statuses.warn}</Status>
-              <Status kind="bad" boxed>{t.pieces.statuses.bad}</Status>
-              <Status kind="new" boxed>{t.pieces.statuses.fresh}</Status>
-              <Status kind="off" boxed>{t.pieces.statuses.off}</Status>
-            </div>
-            <Notice kind="warn" title={t.pieces.noticeTitle}>{t.pieces.notice}</Notice>
-          </div>
-        </article>
-        <article class="card span">
-          <h3>{t.pieces.progress}</h3>
-          <p>{t.pieces.progressNote}</p>
-          <FileGroup>
-            <FileRow name={t.pieces.files[0].name} meta={t.pieces.files[0].size} state="sent" progress={1} mark={t.pieces.sentWord} />
-            <FileRow
-              name={t.pieces.files[1].name}
-              meta={t.pieces.files[1].size}
-              state={sent >= 1 ? "sent" : "sending"}
-              progress={Math.min(1, sent)}
-              rate="38 MB/s"
-              mark={sent >= 1 ? t.pieces.sentWord : `${percent}%`}
-            />
-          </FileGroup>
-        </article>
-      </div>
-    </section>
-
-    <section class="sec">
-      <div class="say wide"><h2>{t.rules.title}</h2></div>
-      <ol class="rules">
-        {#each t.rules.items as rule, i (rule.name)}
-          <li><span>{i + 1}</span><b>{rule.name}</b><p>{rule.body}</p></li>
-        {/each}
-      </ol>
-    </section>
-
-    <section class="sec duo">
-      <div class="say">
-        <h2>{t.words.title}</h2>
-        <p>{t.words.body}</p>
-      </div>
-      <table class="pairs">
-        <thead><tr><th>{t.words.us}</th><th>{t.words.not}</th></tr></thead>
-        <tbody>
-          {#each t.words.pairs as pair (pair.us)}<tr><td>{pair.us}</td><td>{pair.not}</td></tr>{/each}
-        </tbody>
-      </table>
-    </section>
-
-    <p class="src">{t.source} <a href="https://github.com/tessil-app/tessil-web/tree/main/src/lib/components/v3">{t.sourceLink}</a></p>
+      <a class="plate mark" style="--i:7" href="https://github.com/tessil-app/tessil-web/tree/main/src/lib/components/v3">
+        <span class="grid" aria-hidden="true"></span>
+        <Mark size={220} class="logo" />
+        <span class="cap"><b>08</b><strong>{t.mark.name}</strong><span>{t.mark.line}</span></span>
+        <span class="go">{t.source} <u>{t.sourceLink}</u></span>
+      </a>
+    </div>
 
     <div class="footer"><SiteFooter current="design" /></div>
   </div>
@@ -257,418 +173,575 @@
 
 <style>
   .dz {
+    --lx: 0;
+    --ly: 0;
     overflow-x: clip;
     background: var(--t-paper);
     color: var(--t-ink);
     font-size: 16px;
-    line-height: 1.5;
+    line-height: 1.45;
   }
   .wrap {
-    max-width: 68rem;
+    max-width: 76rem;
     margin-inline: auto;
     padding: 0 max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
   }
+
+  /* The opening: the page is the sheet. */
   .top {
     display: grid;
-    gap: 1.1rem;
-    padding-block: clamp(3rem, 9vw, 6.5rem) clamp(2rem, 5vw, 3.5rem);
-    animation: rise 0.55s var(--t-appear) both;
+    justify-items: center;
+    gap: 1.2rem;
+    padding-block: clamp(2.5rem, 8vw, 6rem) clamp(3rem, 8vw, 6rem);
+    text-align: center;
+  }
+  .top > * {
+    animation: rise 0.6s var(--t-appear) both;
+  }
+  .top > :nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .top > :nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  .top > :nth-child(4) {
+    animation-delay: 0.18s;
   }
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(12px);
     }
   }
-  h1 {
-    font-size: clamp(2.3rem, 5.4vw, 4.25rem);
+  .kicker {
+    font-size: 14px;
     font-weight: 520;
-    letter-spacing: -0.04em;
-    line-height: 1.02;
+    color: color-mix(in srgb, var(--t-ink) 70%, var(--t-paper));
+  }
+  h1 {
+    font-size: clamp(3rem, 10.5vw, 9.5rem);
+    font-weight: 540;
+    letter-spacing: -0.055em;
+    line-height: 0.92;
     text-wrap: balance;
   }
   h1 em {
     font-style: normal;
-    color: color-mix(in srgb, var(--t-ink) 52%, var(--t-paper));
+    color: var(--t-blue);
   }
   .lead {
-    max-width: 38rem;
-    font-size: clamp(17px, 1.6vw, 19px);
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-    text-wrap: pretty;
-  }
-  .sec {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    border-top: 1px solid var(--t-hair);
-  }
-  .duo {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 2rem 4rem;
-    align-items: center;
-  }
-  .say {
-    display: grid;
-    gap: 0.85rem;
-    align-content: start;
     max-width: 30rem;
-  }
-  .say.wide {
-    max-width: 40rem;
-  }
-  h2 {
-    font-size: clamp(1.6rem, 3vw, 2.25rem);
-    font-weight: 520;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
-  }
-  h3 {
-    margin-top: 0.6rem;
-    font-size: 17px;
-    font-weight: 560;
-    letter-spacing: -0.015em;
-  }
-  .say p,
-  .card p,
-  .note {
+    font-size: clamp(17px, 1.7vw, 20px);
     color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-    text-wrap: pretty;
+    text-wrap: balance;
+  }
+  .poke {
+    min-height: 1.4em;
+    font-size: 14px;
+    color: color-mix(in srgb, var(--t-ink) 62%, var(--t-paper));
   }
 
-  /* The sheet and its moods. */
-  .moods {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 0.4rem;
+  /* Eyes, large and small. --e is one eye's width. */
+  .face,
+  .mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--e) * 0.9);
+    height: calc(var(--e) * 1.9);
   }
-  .moods button {
-    height: 32px;
-    padding: 0 12px;
+  .face {
+    --e: clamp(34px, 5.2vw, 68px);
+    margin-bottom: 0.4rem;
+    padding: 0 var(--e);
     border: 0;
-    border-radius: 9px;
-    background: var(--t-panel);
-    box-shadow: inset 0 0 0 1px var(--t-hair-2);
-    font: inherit;
-    font-size: 14px;
-    font-weight: 520;
-    color: var(--t-ink);
+    border-radius: 24px;
+    background: none;
     cursor: pointer;
-    transition:
-      background-color 0.15s,
-      color 0.15s,
-      transform 0.12s var(--t-move);
+    transform: translate(calc(var(--lx) * var(--e) * 0.5), calc(var(--ly) * var(--e) * 0.4));
+    transition: transform 0.25s var(--t-move);
   }
-  .moods button[aria-pressed="true"] {
-    background: var(--t-strong);
-    color: var(--t-on-strong);
-    box-shadow: none;
-  }
-  .moods button:active {
-    transform: scale(0.98);
-  }
-  .moods button:focus-visible,
-  .sw:focus-visible,
-  .src a:focus-visible {
+  .face:focus-visible {
     outline: 2px solid var(--t-blue);
-    outline-offset: 2px;
+    outline-offset: 4px;
   }
-  .moodline {
-    min-height: 3em;
-    font-size: 15px;
+  .mini {
+    --e: 15px;
   }
-  .stage {
-    position: relative;
-    isolation: isolate;
-    justify-self: center;
-    width: min(30rem, 100%);
-    padding-block: 1rem;
+  .face i,
+  .mini i {
+    width: var(--e);
+    height: calc(var(--e) * 1.46);
+    border-radius: 50%;
+    background: var(--t-ink);
+    transition:
+      height 0.18s var(--t-move),
+      width 0.18s var(--t-move),
+      border-radius 0.18s,
+      transform 0.18s var(--t-move),
+      opacity 0.18s;
   }
-  .stage::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -30% -40%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
-    pointer-events: none;
+  .face.idle i,
+  .mini.idle i {
+    animation: blink 4.3s infinite;
+  }
+  @keyframes blink {
+    0%,
+    96%,
+    100% {
+      transform: scaleY(1);
+    }
+    98% {
+      transform: scaleY(0.1);
+    }
+  }
+  .drag i {
+    height: calc(var(--e) * 1.8) !important;
+  }
+  .sending i {
+    transform: translateX(calc(var(--e) * 0.35));
+  }
+  .face.sent i,
+  .mini.sent i {
+    width: calc(var(--e) * 1.15);
+    height: calc(var(--e) * 0.7);
+    background: none;
+    border: solid var(--t-ink);
+    border-width: calc(var(--e) * 0.23) 0 0;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .face.shut i,
+  .mini.shut i {
+    width: calc(var(--e) * 1.15);
+    height: calc(var(--e) * 0.23);
+    border-radius: 99px;
+  }
+  .face.trouble i,
+  .mini.trouble i {
+    height: calc(var(--e) * 1.08);
+  }
+  .trouble i:first-child {
+    transform: rotate(-22deg);
+  }
+  .trouble i:last-child {
+    transform: rotate(22deg);
+  }
+  .gone i {
+    opacity: 0.28;
   }
 
-  /* Colour. */
-  .rowname {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 520;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-  }
-  .swatches {
+  /* The wall. */
+  .wall {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
   }
-  .sw {
-    display: grid;
-    gap: 2px;
-    padding: 8px 8px 12px;
+  .plate {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 27rem;
+    padding: 1.6rem;
     border: 0;
-    border-radius: 16px;
+    border-radius: 28px;
     background: var(--t-panel);
     box-shadow: inset 0 0 0 1px var(--t-hair);
     font: inherit;
     text-align: left;
     color: var(--t-ink);
-    cursor: pointer;
-    transition: transform 0.2s var(--t-move);
   }
-  .sw i {
-    display: block;
-    height: 5.5rem;
-    margin-bottom: 8px;
-    border-radius: 10px;
+  .plate:focus-visible,
+  .bands button:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 3px;
   }
-  .sw i.edge {
-    box-shadow: inset 0 0 0 1px var(--t-hair);
-  }
-  .sw b,
-  .sw span,
-  .sw code {
-    padding-inline: 6px;
-  }
-  .sw b {
+  .cap {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+    max-width: 27rem;
     font-size: 15px;
-    font-weight: 560;
   }
-  .sw span {
-    font-size: 13.5px;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-  }
-  .sw code {
-    margin-top: 4px;
-    font: inherit;
-    font-size: 13.5px;
+  .cap b {
+    grid-row: span 2;
+    padding-top: 3px;
+    font-size: 13px;
+    font-weight: 520;
     font-variant-numeric: tabular-nums;
+    opacity: 0.6;
   }
-  @media (hover: hover) {
-    .sw:hover {
-      transform: translateY(-3px);
-    }
+  .cap strong {
+    font-size: 19px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
   }
-  .night .sw {
-    background: #17191c;
-    box-shadow: none;
-    color: #f1f2f3;
-  }
-  .night .sw span {
-    color: #a3a8ad;
-  }
-  .night .sw i {
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  }
-  .note {
-    font-size: 14px;
+  .cap span {
+    opacity: 0.78;
+    text-wrap: pretty;
   }
 
-  /* Type. */
-  .specs {
-    margin: 0.4rem 0 0;
-    display: grid;
+  /* 01 Blue. */
+  .blue {
+    grid-column: span 7;
+    min-height: 34rem;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 55%),
+      linear-gradient(160deg, #2a5aff, #1b4dff 45%, #1238d6);
+    box-shadow: none;
+    border-top-right-radius: 0;
+    color: #fff;
+    cursor: pointer;
   }
-  .specs div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 9px 0;
-    border-top: 1px solid var(--t-hair);
-    font-size: 14.5px;
-  }
-  .specs dt {
-    font-weight: 520;
-  }
-  .specs dd {
-    margin: 0;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-    font-variant-numeric: tabular-nums;
-  }
-  .specimen {
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    gap: 1rem;
-    align-content: end;
-    min-height: 22rem;
-    padding: 1.75rem;
-    border-radius: 22px;
-    background: var(--t-panel);
-    box-shadow: inset 0 0 0 1px var(--t-hair);
-  }
-  .aa {
+  .hex {
     position: absolute;
-    top: -2.2rem;
-    right: 1rem;
-    font-size: 13rem;
-    font-weight: 520;
+    left: 1.3rem;
+    top: 36%;
+    font-size: clamp(4.6rem, 11.6vw, 10.5rem);
+    font-weight: 560;
     letter-spacing: -0.06em;
     line-height: 1;
-    color: color-mix(in srgb, var(--t-ink) 7%, transparent);
-  }
-  .big {
-    position: relative;
-    max-width: 16ch;
-    font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-    font-weight: 520;
-    letter-spacing: -0.035em;
-    line-height: 1.06;
-  }
-  .nums {
-    position: relative;
-    font-size: 15px;
+    color: rgba(255, 255, 255, 0.16);
     font-variant-numeric: tabular-nums;
   }
-  .nums span {
-    margin-right: 8px;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
+  .corner,
+  .corner-shade {
+    --c: clamp(110px, 17vw, 210px);
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--c);
+    height: var(--c);
+  }
+  /* The paper shows where the corner has been folded away. */
+  .blue::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(110px, 17vw, 210px);
+    height: clamp(110px, 17vw, 210px);
+    background: var(--t-paper);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+  .corner {
+    z-index: 1;
+    border-bottom-left-radius: 14px;
+    background: linear-gradient(225deg, #dfe6ff 50%, #b9c8ff 60%, #8ea6ff 80%, #7d98ff 100%);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+    transform-origin: 0 100%;
+    transition: transform 0.3s var(--t-move);
+  }
+  .corner-shade {
+    filter: blur(14px);
+    opacity: 0.5;
+  }
+  .corner-shade i {
+    position: absolute;
+    inset: 10% 8% -8% -10%;
+    background: #0a2390;
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
   }
 
-  /* The pieces. */
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+  /* 02 Colour. */
+  .colour {
+    grid-column: span 5;
+    min-height: 34rem;
+    gap: 1.4rem;
   }
-  .card {
-    display: grid;
-    gap: 6px;
-    align-content: start;
-    min-width: 0;
-    padding: 1.4rem;
-    border-radius: 22px;
-    background: var(--t-panel);
-    box-shadow: inset 0 0 0 1px var(--t-hair);
+  .bands {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--t-hair-2);
+    border-radius: 16px;
   }
-  .card.span {
+  .bands button {
+    flex: 1 0 2.4rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 520;
+    color: var(--t-ink);
+    cursor: pointer;
+    transition: flex-basis 0.25s var(--t-move);
+  }
+  .bands button + button {
+    box-shadow: inset 0 1px 0 var(--t-hair);
+  }
+  .bands button.dark {
+    color: #fff;
+    box-shadow: none;
+  }
+  .bands code {
+    font: inherit;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+  .signals {
+    flex: 0 0 2.6rem;
+    display: flex;
+  }
+  .signals button {
+    flex: 1;
+    align-items: center;
+  }
+
+  /* 03 Type. */
+  .type {
     grid-column: 1 / -1;
+    min-height: 0;
+    gap: 1.2rem;
+    padding-top: 2.4rem;
   }
-  .card h3 {
-    margin: 0;
+  .specimen {
+    --w: 540;
+    font-size: clamp(2.6rem, 9.4vw, 8.6rem);
+    font-variation-settings: "wght" var(--w);
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    text-wrap: balance;
   }
-  .card p {
-    margin-bottom: 0.8rem;
-    font-size: 14.5px;
-  }
-  .row {
+  .glyphs {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  .stack {
-    display: grid;
-    gap: 14px;
-  }
-  .line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 13.5px;
-    font-weight: 520;
+    gap: 6px 28px;
+    padding-block: 0.4rem 1.4rem;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    letter-spacing: -0.03em;
+    color: color-mix(in srgb, var(--t-ink) 40%, var(--t-panel));
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Rules. */
-  .rules {
+  /* 04 Faces. */
+  .faces {
+    grid-column: span 7;
+    gap: 2rem;
+  }
+  .faces ul {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: center;
+    gap: 2.6rem 0.5rem;
     margin: 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem 2.5rem;
   }
-  .rules li {
+  .faces li {
     display: grid;
-    gap: 4px;
-    align-content: start;
-    padding-top: 14px;
-    border-top: 1px solid var(--t-hair-2);
+    justify-items: center;
+    gap: 6px;
   }
-  .rules span {
+  .faces .mini {
+    --e: clamp(15px, 2.3vw, 27px);
+  }
+  .faces small {
     font-size: 13.5px;
-    font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, var(--t-ink) 60%, var(--t-paper));
-  }
-  .rules b {
-    font-size: 17px;
-    font-weight: 560;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
-  }
-  .rules p {
-    font-size: 15px;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
+    color: color-mix(in srgb, var(--t-ink) 74%, var(--t-panel));
   }
 
-  /* Words. */
-  .pairs {
+  /* 05 The edge. */
+  .edge {
+    grid-column: span 5;
+    background: linear-gradient(var(--t-panel) 50%, var(--t-ink) 50%);
+    color: #fff;
+  }
+  .paper {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 52%;
+    background: var(--t-panel);
+  }
+  .paper svg {
+    position: absolute;
+    left: 0;
+    top: calc(100% - 1px);
+    width: 200%;
+    height: 44px;
+    fill: var(--t-panel);
+    animation: drift 9s linear infinite;
+  }
+  .paper .w1 {
+    top: calc(100% + 13px);
+    opacity: 0.34;
+    animation-duration: 14s;
+    animation-direction: reverse;
+  }
+  .paper .w2 {
+    top: calc(100% + 27px);
+    opacity: 0.16;
+    animation-duration: 21s;
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* 06 One main action. */
+  .one {
+    grid-column: span 5;
+  }
+  .field {
+    position: absolute;
+    inset: 1.6rem 1.6rem 8rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 44px;
+    align-content: start;
+    gap: 12px;
+  }
+  .field i {
+    border-radius: 11px;
+    box-shadow: inset 0 0 0 1px var(--t-hair-2);
+    opacity: calc(0.95 - var(--n) * 0.05);
+  }
+  .field i:nth-child(8) {
+    visibility: hidden;
+  }
+  .main {
+    position: absolute;
+    inset: 1.6rem 1.6rem 8rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 44px;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .main > :global(*) {
+    grid-area: 3 / 2;
     width: 100%;
-    border-collapse: collapse;
-    font-size: 15px;
+    pointer-events: auto;
+    white-space: nowrap;
   }
-  .pairs th {
-    padding: 0 0 8px;
-    text-align: left;
-    font-size: 13.5px;
-    font-weight: 520;
+
+  /* 07 Words. */
+  .words {
+    grid-column: span 7;
+    gap: 2rem;
+  }
+  .words ul {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .words li {
+    display: grid;
+    gap: 2px;
+  }
+  .words s {
+    font-size: 15px;
+    color: color-mix(in srgb, var(--t-ink) 62%, var(--t-panel));
+    text-decoration-color: var(--t-red);
+    font-variant-numeric: tabular-nums;
+  }
+  .words li span {
+    font-size: clamp(1.4rem, 2.9vw, 2.3rem);
+    font-weight: 540;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  /* 08 The mark. */
+  .mark {
+    grid-column: 1 / -1;
+    min-height: 30rem;
+    background: var(--t-paper);
+    box-shadow: inset 0 0 0 1px var(--t-hair-2);
+    text-decoration: none;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(var(--t-hair) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, var(--t-hair) 1px, transparent 1px) 0 0 / 44px 44px;
+    mask-image: radial-gradient(70% 80% at 72% 45%, #000, transparent);
+  }
+  .mark :global(.logo) {
+    position: absolute;
+    right: clamp(1.5rem, 14vw, 13rem);
+    top: 50%;
+    width: clamp(130px, 22vw, 250px);
+    height: auto;
+    translate: 0 -55%;
+  }
+  .go {
+    position: relative;
+    margin-top: 1.2rem;
+    max-width: 27rem;
+    font-size: 14.5px;
     color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
   }
-  .pairs td {
-    padding: 11px 12px 11px 0;
-    border-top: 1px solid var(--t-hair);
-    vertical-align: top;
-  }
-  .pairs td:first-child {
-    font-weight: 520;
-  }
-  .pairs td:last-child {
-    width: 34%;
-    color: color-mix(in srgb, var(--t-ink) 60%, var(--t-paper));
-    text-decoration: line-through;
-    text-decoration-color: color-mix(in srgb, var(--t-red) 60%, transparent);
-  }
-  .src {
-    padding-block: 2rem;
-    border-top: 1px solid var(--t-hair);
-    font-size: 15px;
-    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
-  }
-  .src a {
+  .go u {
     color: var(--t-ink);
-    text-decoration: underline;
     text-underline-offset: 3px;
   }
+
   .footer {
-    padding-top: 2rem;
-    border-top: 1px solid var(--t-hair);
+    padding-top: 3rem;
   }
 
+  @media (hover: hover) {
+    .blue:hover .corner {
+      transform: scale(1.1);
+    }
+    .bands button:hover {
+      flex-basis: 4.4rem;
+    }
+  }
   @media (max-width: 860px) {
-    .duo {
-      grid-template-columns: 1fr;
+    .plate {
+      grid-column: 1 / -1;
+      min-height: 22rem;
+      padding: 1.25rem;
+      border-radius: 22px;
     }
-    .swatches {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .blue,
+    .colour {
+      min-height: 26rem;
     }
-    .cards {
-      grid-template-columns: 1fr;
+    .field,
+    .main {
+      inset: 1.25rem 1.25rem 7rem;
     }
-    .rules {
-      grid-template-columns: 1fr;
-      gap: 1.25rem;
+    .field i:nth-child(n + 13) {
+      display: none;
+    }
+    .mark :global(.logo) {
+      top: 34%;
+      right: 50%;
+      translate: 50% -50%;
+    }
+    .mark {
+      min-height: 26rem;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .top {
+    .top > *,
+    .paper svg,
+    .face i,
+    .mini i {
       animation: none;
     }
-    .sw {
+    .face,
+    .corner,
+    .bands button {
       transition: none;
     }
   }
