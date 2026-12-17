@@ -52,6 +52,7 @@ export interface CompareStrings {
   yes: string;
   no: string;
   verdictHeading: string;
+  backgroundHeading: string;
   faqHeading: string;
   chooseHeading: string;
   chooseThem: (competitor: string) => string;
@@ -72,6 +73,7 @@ export const compareStrings: Record<Locale, CompareStrings> = {
     yes: "Yes",
     no: "No",
     verdictHeading: "The honest verdict",
+    backgroundHeading: "The background",
     faqHeading: "Frequently asked questions",
     chooseHeading: "Which one to pick",
     chooseThem: (competitor) => `Choose ${competitor} if`,
@@ -92,6 +94,7 @@ export const compareStrings: Record<Locale, CompareStrings> = {
     yes: "Ja",
     no: "Nee",
     verdictHeading: "Het eerlijke oordeel",
+    backgroundHeading: "De achtergrond",
     faqHeading: "Veelgestelde vragen",
     chooseHeading: "Welke kies je",
     chooseThem: (competitor) => `Kies ${competitor} als`,
