@@ -23,6 +23,7 @@ export const LOCALIZED = {
   "/terms": { nl: "/nl/voorwaarden" },
   "/verify": { nl: "/nl/controleren" },
   "/abuse": { nl: "/nl/misbruik" },
+  "/design": { nl: "/nl/ontwerp" },
   "/cli": { nl: "/nl/cli", needs: "VITE_ACCESS_KEYS_ANNOUNCED" },
   "/compare": { nl: "/nl/vergelijken" },
   "/compare/eu-encrypted-file-transfer": { nl: "/nl/vergelijken/versleuteld-bestanden-versturen-europa" },

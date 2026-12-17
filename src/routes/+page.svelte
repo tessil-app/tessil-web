@@ -6,9 +6,7 @@
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import FeatureGrid from "$lib/components/v3/home/FeatureGrid.svelte";
-  import Status from "$lib/components/v3/Status.svelte";
   import { FORMS_ANNOUNCED, PORTALS_ANNOUNCED } from "$lib/config/launch";
-  import { euro, PRO_PRICE } from "$lib/config/plans";
   import { SITE_URL } from "$lib/config/site";
   import { page } from "$app/state";
   import { localeFromPath } from "$lib/i18n/locale";
@@ -46,6 +44,30 @@
     { label: "Claude", href: `https://claude.ai/new?q=${encodeURIComponent(t.ask.prompt)}` },
     { label: "Perplexity", href: `https://www.perplexity.ai/search?q=${encodeURIComponent(t.ask.prompt)}` },
   ]);
+  // The key in the drawn link is new for every transfer, so it keeps changing.
+  const KEY_GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789";
+  let linkKey = $state("Yx2vQ8fLr0aZ");
+  let keyHot = $state(false);
+  $effect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let burst: ReturnType<typeof setInterval> | undefined;
+    const every = setInterval(() => {
+      let n = 0;
+      keyHot = true;
+      burst = setInterval(() => {
+        linkKey = Array.from({ length: 12 }, () => KEY_GLYPHS[Math.floor(Math.random() * KEY_GLYPHS.length)]).join("");
+        if (++n > 9) {
+          clearInterval(burst);
+          keyHot = false;
+        }
+      }, 45);
+    }, 4200);
+    return () => {
+      clearInterval(every);
+      clearInterval(burst);
+    };
+  });
+
   let askCopied = $state(false);
   async function copyAskPrompt() {
     try {
@@ -69,23 +91,16 @@
     <main class="duo">
       <div class="col">
         <div class="info">
-          {#if PORTALS_ANNOUNCED && FORMS_ANNOUNCED}
-            <a class="news" href={href("/pricing")}>
-              <b>{v.newsTag}</b>
-              {v.news(euro(PRO_PRICE.monthly, locale))}
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
-            </a>
-          {/if}
-          <h1>{v.headline} <em>{v.headlineRest}</em></h1>
-          <p class="lead">{v.lead}</p>
-          <div class="facts">{#each v.facts as fact (fact)}<Status>{fact}</Status>{/each}</div>
-          <div class="anat" aria-hidden="true">
-            <span class="a1">tessil.app/d/k3Rw9t2m<small>{v.whereFiles}</small></span>
-            <span class="a2">#Yx2vQ8fLr0aZ<small>{v.whereKey}</small></span>
+          <ul class="facts rise">{#each v.facts as fact (fact)}<li>{fact}</li>{/each}</ul>
+          <h1 class="rise" class:long={locale === "nl"}>{v.headline} <em>{v.headlineRest}</em></h1>
+          <p class="lead rise">{v.lead}</p>
+          <div class="anat rise" aria-hidden="true">
+            <div class="bar"><span class="a1">tessil.app/d/k3Rw9t2m</span><span class="a2" class:hot={keyHot}>#{linkKey}</span></div>
+            <div class="caps"><span>{v.whereFiles}</span><span>{v.whereKey}</span></div>
           </div>
         </div>
       </div>
-      <div class="col sheetcol"><SendPanel layout="sheet" {locale} returnTo={href("/")} /></div>
+      <div class="col sheetcol rise"><SendPanel layout="sheet" {locale} returnTo={href("/")} stacked /></div>
     </main>
 
     <FeatureGrid {locale} />
@@ -147,6 +162,7 @@
 
 <style>
   .v3page {
+    overflow-x: clip;
     background: var(--t-paper);
     color: var(--t-ink);
     font-size: 14px;
@@ -183,95 +199,142 @@
     gap: 1.25rem;
     min-width: 0;
   }
-  .news {
+  /* The first screen rises in, one piece after another. */
+  .rise {
+    animation: rise 0.55s var(--t-appear) both;
+  }
+  h1.rise {
+    animation-delay: 0.06s;
+  }
+  .lead.rise {
+    animation-delay: 0.12s;
+  }
+  .anat.rise,
+  .sheetcol.rise {
+    animation-delay: 0.18s;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  /* Three facts in one small bar. */
+  .facts {
     justify-self: start;
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 10px;
+    background: var(--t-panel);
+    box-shadow:
+      inset 0 0 0 1px var(--t-hair),
+      0 6px 12px -8px rgba(19, 20, 22, 0.1);
+    font-size: 14px;
+  }
+  .facts li {
+    display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 28px;
-    padding: 3px 8px 3px 4px;
-    border-radius: 9px;
-    background: var(--t-panel);
-    box-shadow: 0 0 0 1px var(--t-hair-2);
-    font-size: 13px;
-    color: var(--t-ink);
-    text-decoration: none;
-    transition: box-shadow 0.15s;
+    min-height: 32px;
+    padding: 0 13px;
   }
-  .news b {
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: var(--t-blue);
-    color: #fff;
-    font-size: 11.5px;
-    font-weight: 600;
+  .facts li + li {
+    box-shadow: inset 1px 0 0 var(--t-hair);
   }
-  .news svg {
-    width: 12px;
-    height: 12px;
-    color: var(--t-ink-3);
-    transition: transform 0.15s;
-  }
-  @media (hover: hover) {
-    .news:hover {
-      box-shadow: 0 0 0 1px var(--t-ink-3);
-    }
-    .news:hover svg {
-      transform: translateX(2px);
-    }
-  }
-  .news:focus-visible {
-    outline: 2px solid var(--t-blue);
-    outline-offset: 2px;
+  .facts li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 1.5px;
+    background: var(--t-green-mark);
   }
   h1 {
-    font-size: clamp(2rem, 4.2vw, 3.3rem);
-    font-weight: 480;
+    font-size: clamp(2.3rem, 4.8vw, 4rem);
+    font-weight: 520;
     letter-spacing: -0.04em;
-    line-height: 1.02;
+    line-height: 1.03;
     text-wrap: balance;
+  }
+  /* Dutch runs longer. */
+  h1.long {
+    font-size: clamp(2.1rem, 4vw, 3.3rem);
   }
   h1 em {
     font-style: normal;
-    color: var(--t-ink-3);
+    color: color-mix(in srgb, var(--t-ink) 52%, var(--t-paper));
   }
   .lead {
-    font-size: 16px;
-    color: var(--t-ink-2);
-    max-width: 28rem;
-    margin-top: -4px;
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
+    max-width: 30rem;
+    text-wrap: balance;
   }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-  }
+  /* The link, drawn in its two parts. */
   .anat {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    font-size: 14.5px;
+    justify-self: start;
+    display: grid;
+    gap: 7px;
+    max-width: 100%;
+    margin-top: 6px;
     font-variant-numeric: tabular-nums;
   }
-  .anat span {
-    display: grid;
-    gap: 5px;
+  .bar {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--t-panel);
+    box-shadow:
+      inset 0 0 0 1px var(--t-hair),
+      0 8px 16px -8px rgba(19, 20, 22, 0.1);
+    font-size: clamp(14px, 1.3vw, 16.5px);
+    font-weight: 520;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
   .a1 {
-    color: var(--t-ink-3);
+    color: color-mix(in srgb, var(--t-ink) 60%, var(--t-paper));
   }
   .a2 {
-    font-weight: 560;
+    margin-left: 2px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--t-blue) 10%, transparent);
+    transition: background-color 0.3s;
   }
-  .anat small {
-    font-size: 11.5px;
-    font-weight: 400;
-    padding-top: 4px;
-    border-top: 1px solid var(--t-hair-2);
-    color: var(--t-ink-2);
+  .a2.hot {
+    background: color-mix(in srgb, var(--t-blue) 20%, transparent);
   }
-  .a2 small {
-    border-color: var(--t-blue);
+  .caps {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    font-size: 13.5px;
+    color: color-mix(in srgb, var(--t-ink) 76%, var(--t-paper));
+  }
+  /* A little light behind the sheet. */
+  .sheetcol {
+    position: relative;
+    isolation: isolate;
+  }
+  .sheetcol::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -8% -35%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: none;
+    }
   }
 
   /* The long read: a heading on the left, the text in a readable column. */
@@ -301,9 +364,9 @@
   .prose p,
   .faq p,
   .ask p {
-    font-size: 15.5px;
+    font-size: 16px;
     line-height: 1.6;
-    color: var(--t-ink-2);
+    color: color-mix(in srgb, var(--t-ink) 78%, var(--t-paper));
   }
   .read a {
     color: var(--t-ink);
@@ -392,8 +455,15 @@
     font-size: 12px;
     color: var(--t-ink-2);
   }
+  .footer :global(.foot) {
+    margin-top: 0;
+  }
+  .footer :global(.cols) {
+    border-top: 0;
+    padding-top: 0;
+  }
   .footer {
-    padding-top: 2rem;
+    padding-top: 3rem;
     border-top: 1px solid var(--t-hair);
   }
 
@@ -409,8 +479,15 @@
     .info {
       display: contents;
     }
-    .news {
+    .facts {
       order: -4;
+      flex-wrap: nowrap;
+      font-size: 12px;
+    }
+    .facts li {
+      gap: 6px;
+      padding: 0 9px;
+      white-space: nowrap;
     }
     h1 {
       order: -3;

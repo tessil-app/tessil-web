@@ -36,6 +36,16 @@
   .lift {
     fill: var(--primary);
     stroke: var(--primary);
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* In a link, the lifted tile lifts a little further, like the sheet's corner. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(a:hover) > :global(span) > svg .lift,
+    :global(a:hover) > svg .lift {
+      transform: translate(3px, -5px) rotate(5deg);
+    }
   }
   /* The brand blue is too dim on the dark header. */
   :global(.dark) .lift {

@@ -74,9 +74,11 @@
     layout?: "panel" | "page" | "sheet";
     /** The language to show; the page decides, from its address or the account. */
     locale?: Locale;
+    /** The sheet with a second one peeking out behind it. For the homepage. */
+    stacked?: boolean;
   }
 
-  let { returnTo = "/", emptyClass = "panel-empty", layout = "panel", locale = "en" }: Props = $props();
+  let { returnTo = "/", emptyClass = "panel-empty", layout = "panel", locale = "en", stacked = false }: Props = $props();
   const t = $derived(sendMessages[locale]);
 
   const MIN_PASSWORD_LENGTH = 8;
@@ -675,8 +677,10 @@
     if (uploadStore.status === "error") return t.uploadFailed;
     if (isSuccess) return t.sheetReady;
     if (isProcessing) return uploadStore.status === "validating" ? t.checking : t.sheetSending(uploadStore.files.length);
-    return hasFiles ? t.fileCount(uploadStore.files.length) : undefined;
+    return hasFiles ? t.fileCount(uploadStore.files.length) : t.sheetAsk;
   });
+  // "1.00 GB" reads as "1 GB".
+  const roundSize = (bytes: number) => formatSize(bytes).replace(/\.00(?=\s)/, "");
   const sheetSub = $derived.by(() => {
     if (uploadStore.status === "error") return undefined;
     if (isSuccess)
@@ -686,7 +690,7 @@
       if (isSending && uploadSpeed) return uploadEta ? t.speedLeft(formatSpeed(uploadSpeed), formatEta(uploadEta)) : formatSpeed(uploadSpeed);
       return formatSize(totalSize);
     }
-    return hasFiles ? formatSize(totalSize) : undefined;
+    return hasFiles ? formatSize(totalSize) : t.upTo(roundSize(MAX_TOTAL_UPLOAD_SIZE));
   });
   function sheetRow(f: FileUploadState) {
     const size = formatSize(f.file.size);
@@ -793,7 +797,7 @@
 {/snippet}
 
 {#if layout === "sheet"}
-  <V3Sheet mood={sheetMood} title={sheetTitle} sub={sheetSub}>
+  <V3Sheet mood={sheetMood} title={sheetTitle} sub={sheetSub} {stacked}>
     {#snippet big()}
       {#if isProcessing}{Math.floor(uploadStore.overallProgress)}<small>%</small>{:else if isSuccess}{t.sheetSentWord}{/if}
     {/snippet}
@@ -817,11 +821,16 @@
         <V3Button kind="secondary" size="lg" wide onclick={resetUpload}>{t.another}</V3Button>
       </div>
     {:else if !hasFiles}
-      <div class="sheet-drop" transition:unfold>
-        <strong>{t.dropHere}</strong>
-        <p>{t.sheetAnywhere}</p>
-        <V3Button kind="primary" size="lg" picks="send-file-input">{t.sheetChoose}</V3Button>
-        <small>{t.upTo(formatSize(MAX_TOTAL_UPLOAD_SIZE))}</small>
+      <div class="sheet-empty" transition:unfold>
+        <div class="sheet-drop" class:over={isDraggingOver}>
+          <strong>{t.sheetDropAnywhere}</strong>
+          <V3Button kind="primary" size="lg" picks="send-file-input">{t.sheetChoose}</V3Button>
+        </div>
+        <!-- What can be set once files are picked. -->
+        <dl class="sheet-later">
+          <div><dt>{t.sheetLasts}</dt><dd>{t.sheetDuration(uploadStore.expiresInHours)}</dd></div>
+          <div><dt>{t.sheetPassword}</dt><dd>{t.sheetOptional}</dd></div>
+        </dl>
       </div>
     {:else}
       {#if isProcessing}
@@ -1455,27 +1464,58 @@
 
 <style>
   /* The v3 sheet's own parts. */
+  .sheet-empty {
+    display: grid;
+    gap: 14px;
+  }
   .sheet-drop {
     display: grid;
     justify-items: center;
+    align-content: center;
     text-align: center;
-    gap: 4px;
-    padding: 1.5rem 0 2rem;
+    gap: 12px;
+    min-height: 11rem;
+    padding: 1.25rem;
+    border: 1.5px dashed var(--t-hair-2);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--t-paper) 55%, var(--t-panel));
+    transition:
+      border-color 0.15s,
+      background-color 0.15s;
+  }
+  @media (hover: hover) {
+    .sheet-drop:hover {
+      border-color: var(--t-ink-3);
+    }
+  }
+  .sheet-drop.over {
+    border-color: var(--t-blue);
+    background: color-mix(in srgb, var(--t-blue) 5%, var(--t-panel));
   }
   .sheet-drop strong {
-    font-size: 24px;
+    font-size: 17px;
     font-weight: 520;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
   }
-  .sheet-drop p {
+  .sheet-later {
+    margin: 0;
+    display: grid;
+  }
+  .sheet-later div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    border-top: 1px solid var(--t-hair);
     font-size: 14px;
-    color: var(--t-ink-2);
-    margin-bottom: 14px;
   }
-  .sheet-drop small {
-    font-size: 12px;
-    color: var(--t-ink-3);
-    margin-top: 10px;
+  .sheet-later dt {
+    font-weight: 520;
+  }
+  .sheet-later dd {
+    margin: 0;
+    color: var(--t-ink-2);
   }
   .sheet-opts {
     display: grid;

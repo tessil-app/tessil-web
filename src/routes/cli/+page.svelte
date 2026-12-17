@@ -272,7 +272,7 @@
     </div>
   </section>
 
-  <SiteFooter class="px-4 pb-16" />
+  <SiteFooter class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" />
 </div>
 
 <style>

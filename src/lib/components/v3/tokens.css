@@ -16,6 +16,10 @@
   --t-red-fill: #d23a32;
   --t-green: #17925a;
   --t-amber: #b06a00;
+  /* Brighter, for squares and fills. Never for text. */
+  --t-green-mark: #12a866;
+  --t-amber-mark: #f2a100;
+  --t-red-mark: #e5403a;
   --t-strong: #1b1c1f;
   --t-on-strong: #ffffff;
   --t-shadow: 0 1px 2px rgba(19, 20, 22, 0.05), 0 10px 28px -14px rgba(19, 20, 22, 0.18);
@@ -42,6 +46,9 @@
   --t-red-fill: #e2564e;
   --t-green: #4cc38a;
   --t-amber: #e3a23c;
+  --t-green-mark: #4cc38a;
+  --t-amber-mark: #f0b040;
+  --t-red-mark: #ff6a62;
   --t-strong: #f1f2f3;
   --t-on-strong: #131416;
   --t-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 32px -16px rgba(0, 0, 0, 0.7);

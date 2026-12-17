@@ -16,9 +16,38 @@
     /** Far right of the top row: the percentage, or a word. */
     big?: Snippet;
     children: Snippet;
+    /** A second sheet peeks out behind this one. For the homepage. */
+    stacked?: boolean;
     class?: string;
   }
-  let { mood = "idle", roomy = false, title, sub, big, children, class: className = "" }: Props = $props();
+  let { mood = "idle", roomy = false, title, sub, big, children, stacked = false, class: className = "" }: Props = $props();
+
+  // The eyes follow the pointer a little while the sheet is at rest.
+  let eyes = $state<HTMLElement | null>(null);
+  $effect(() => {
+    if (!eyes) return;
+    if (!matchMedia("(hover: hover)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = eyes;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, d / 260);
+        el.style.setProperty("--ex", `${((dx / d) * 5 * k).toFixed(1)}px`);
+        el.style.setProperty("--ey", `${((dy / d) * 3.5 * k).toFixed(1)}px`);
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      cancelAnimationFrame(raf);
+    };
+  });
 
   let hem = $state<SVGSVGElement | null>(null);
   let path = $state<SVGPathElement | null>(null);
@@ -46,6 +75,8 @@
       for (let x = w; x >= 0; x -= 4) {
         d += `L${x} ${(h - amp - 2 + amp * Math.sin((x / w) * Math.PI * 11 + phase)).toFixed(2)}`;
       }
+      // The steps of 4 can stop short of the left side.
+      d += `L0 ${(h - amp - 2 + amp * Math.sin(phase)).toFixed(2)}`;
       line.setAttribute("d", `${d}Z`);
       if (!calm) raf = requestAnimationFrame(draw);
     };
@@ -54,10 +85,10 @@
   });
 </script>
 
-<div class="sheet {mood} {className}" class:roomy>
+<div class="sheet {mood} {className}" class:roomy class:stacked>
   <div class="body">
     <div class="face">
-      <span class="eyes" aria-hidden="true"><i></i><i></i></span>
+      <span class="eyes" bind:this={eyes} aria-hidden="true"><i></i><i></i></span>
       {#if title}
         <div class="txt">
           {#key title}<span class="title t-in">{title}</span>{/key}
@@ -67,19 +98,39 @@
       {#if big}<span class="big">{@render big()}</span>{/if}
     </div>
     {@render children()}
+    <span class="fold-shade" aria-hidden="true"><i></i></span>
+    <span class="fold" aria-hidden="true"></span>
   </div>
   <svg class="hem" bind:this={hem} preserveAspectRatio="none" aria-hidden="true"><path bind:this={path} /></svg>
 </div>
 
 <style>
   .sheet {
-    --fold: 52px;
+    --fold: 44px;
+    position: relative;
     width: 100%;
     color: var(--t-ink);
     font-size: 14px;
     line-height: 1.45;
-    filter: drop-shadow(0 18px 28px rgba(19, 20, 22, 0.1));
+    /* A tight contact shadow and a wide soft one. */
+    filter: drop-shadow(0 1px 1px rgba(19, 20, 22, 0.06)) drop-shadow(0 22px 34px rgba(19, 20, 22, 0.11));
     transition: opacity 0.3s;
+  }
+  .stacked::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 18px -16px 10px 20px;
+    border-radius: 16px;
+    background: var(--t-panel);
+    opacity: 0.8;
+    transform: rotate(3deg);
+    transition: transform 0.3s var(--t-move);
+  }
+  @media (hover: hover) {
+    .stacked:hover::before {
+      transform: rotate(4.4deg) translate(4px, 2px);
+    }
   }
   .gone {
     opacity: 0.62;
@@ -98,16 +149,46 @@
   .body > :global(* + *) {
     margin-top: var(--gap);
   }
-  .body::after {
-    content: "";
+  /* The folded corner: light falls from the crease to the tip, and the
+     flap casts a soft shadow on the sheet. */
+  .body > .fold,
+  .body > .fold-shade {
     position: absolute;
-    top: 0;
-    right: 0;
+    margin: 0;
     width: var(--fold);
     height: var(--fold);
-    background: #1b4dff;
+    transform-origin: 100% 0;
+    transition: transform 0.25s var(--t-move);
+  }
+  .fold {
+    top: 0;
+    right: 0;
+    border-radius: 0 0 0 calc(var(--fold) * 0.24);
+    background: linear-gradient(225deg, #a9bbff 50%, #5b7fff 58%, #1b4dff 76%, #163fe2 100%);
     clip-path: polygon(0 0, 100% 100%, 0 100%);
-    border-radius: 0 0 0 8px;
+  }
+  .fold-shade {
+    top: 3px;
+    right: 5px;
+    filter: blur(5px);
+  }
+  .fold-shade i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgba(13, 22, 70, 0.28);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+  @media (hover: hover) {
+    .sheet:hover .fold,
+    .sheet:hover .fold-shade {
+      transform: scale(1.14);
+    }
+  }
+  /* It opens further while a file is held over the page. */
+  .sheet.drag .fold,
+  .sheet.drag .fold-shade {
+    transform: scale(1.42);
   }
   .hem {
     display: block;
@@ -130,7 +211,14 @@
     gap: 12px;
     flex: none;
     padding: 0 4px;
+    transform: translate(var(--ex, 0px), var(--ey, 0px));
     transition: transform 0.25s var(--t-move);
+  }
+  .shut .eyes,
+  .sent .eyes,
+  .trouble .eyes,
+  .gone .eyes {
+    transform: none;
   }
   .eyes i {
     width: 13px;
@@ -219,7 +307,7 @@
     margin-left: 2px;
   }
   .roomy {
-    --fold: 68px;
+    --fold: 52px;
   }
   .roomy .body {
     --gap: 22px;
@@ -255,7 +343,7 @@
   }
   @media (max-width: 560px) {
     .roomy {
-      --fold: 52px;
+      --fold: 44px;
     }
     .roomy .body {
       padding: 22px 18px 10px;
@@ -265,6 +353,11 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .fold,
+    .fold-shade,
+    .stacked::before {
+      transition: none;
+    }
     .eyes i {
       animation: none;
     }

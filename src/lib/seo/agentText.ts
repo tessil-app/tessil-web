@@ -179,6 +179,7 @@ const PAGES: { title: string; path: string; about: string }[] = [
   { title: "Pricing", path: "/pricing", about: "plans, limits and cancelling" },
   ...(FORMS_ANNOUNCED ? [{ title: "Forms", path: "/forms", about: "end-to-end encrypted forms" }] : []),
   { title: "Command-line tool", path: "/cli", about: "the CLI and MCP server" },
+  { title: "Design", path: "/design", about: "the design language: colours, type and components" },
   { title: "Privacy policy", path: "/privacy", about: "" },
   { title: "Terms", path: "/terms", about: "" },
 ];

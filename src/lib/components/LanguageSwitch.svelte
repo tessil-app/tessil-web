@@ -29,7 +29,7 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   // read is the filled one.
   const itemClass =
     "inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-1.5 text-[12px] font-medium uppercase tracking-[0.02em] transition-[background-color,color] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
-  const onClass = "bg-primary/10 text-primary";
+  const onClass = "bg-foreground/[0.07] text-foreground";
   const offClass = "text-muted-foreground hover:bg-accent hover:text-foreground";
 
   async function pick(locale: Locale) {
