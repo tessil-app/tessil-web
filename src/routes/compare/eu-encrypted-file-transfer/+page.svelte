@@ -1,6 +1,7 @@
 <script lang="ts">
   // The roundup of European file transfer services. In Dutch at the address
   // routes.js gives it. Content in src/lib/compare/roundup.ts.
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import { page } from "$app/state";
   import Button from "$lib/components/Button.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
@@ -89,7 +90,7 @@
   {@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<PageLayout width="site">
+<PageLayout width="site" class="pt-10">
   <nav class="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
     <a href={hrefFor("/", locale)} class="hover:text-foreground transition-colors duration-200 ease-out">{s.breadcrumbHome}</a>
     <span class="mx-2" aria-hidden="true">/</span>
@@ -98,14 +99,11 @@
     <span class="text-foreground">{t.breadcrumb}</span>
   </nav>
 
-  <header class="mb-10 max-w-3xl">
-    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground" style="letter-spacing: -0.02em">
-      {t.heading}
-    </h1>
-    <p class="mt-3 text-lg text-muted-foreground leading-relaxed">{t.summary}</p>
-  </header>
+  <div class="mb-10">
+    <PageTitle title={t.heading} tagline={t.summary} />
+  </div>
 
-  <div class="max-w-2xl space-y-4 text-muted-foreground leading-relaxed">
+  <div class="max-w-[46rem] space-y-4 text-[17px] leading-relaxed text-foreground/80">
     {#each t.intro as paragraph (paragraph)}
       <p>{paragraph}</p>
     {/each}

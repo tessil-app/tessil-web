@@ -7,6 +7,7 @@
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import "$lib/components/v3/tokens.css";
   import Button from "$lib/components/v3/Button.svelte";
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import IconTranslateRegular from "phosphor-icons-svelte/IconTranslateRegular.svelte";
   import type { Cell, Comparison } from "$lib/compare/comparisons";
   import { SITE_URL } from "$lib/config/site";
@@ -174,10 +175,7 @@
   </div>
 
   <div class="t3 cmp">
-    <header class="head">
-      <h1>{c.heading}</h1>
-      <p>{c.summary}</p>
-    </header>
+    <PageTitle title={c.heading} tagline={c.summary} />
 
     <div class="panel">
       <table>
@@ -275,23 +273,6 @@
 <style>
   .cmp {
     color: var(--t-ink);
-  }
-  .head {
-    display: grid;
-    gap: 1.25rem 3rem;
-    align-items: end;
-  }
-  h1 {
-    font-size: clamp(2.4rem, 5.6vw, 4.25rem);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-  .head p {
-    font-size: 19px;
-    line-height: 1.45;
-    color: var(--t-ink-2);
-    max-width: 30rem;
   }
   .panel {
     margin-top: 3rem;
@@ -477,9 +458,6 @@
     color: var(--t-ink-2);
   }
   @media (min-width: 900px) {
-    .head {
-      grid-template-columns: 1fr auto;
-    }
     .choose {
       grid-template-columns: 1fr 1fr;
     }
