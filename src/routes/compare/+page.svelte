@@ -52,7 +52,7 @@
   {@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<PageLayout width="5xl">
+<PageLayout width="site">
   <PageHeader title={t.title} tagline={t.tagline} />
 
   <div class="space-y-12">

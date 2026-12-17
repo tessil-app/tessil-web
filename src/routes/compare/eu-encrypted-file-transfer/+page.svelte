@@ -89,7 +89,7 @@
   {@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<PageLayout width="5xl">
+<PageLayout width="site">
   <nav class="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
     <a href={hrefFor("/", locale)} class="hover:text-foreground transition-colors duration-200 ease-out">{s.breadcrumbHome}</a>
     <span class="mx-2" aria-hidden="true">/</span>

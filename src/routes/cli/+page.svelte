@@ -61,7 +61,7 @@
 {/snippet}
 
 <div class="bg-background">
-  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-20 sm:pt-16 sm:pb-28">
+  <section class="mx-auto max-w-[76rem] px-4 pt-10 pb-20 sm:pt-16 sm:pb-28">
     <div class="space-y-5">
       <h1 class="text-5xl font-semibold leading-none text-foreground sm:text-7xl lg:text-8xl" style="letter-spacing: -0.045em">
         {t.heading}
@@ -89,7 +89,7 @@
 
   <!-- Pair once -->
   <section class="border-t border-border">
-    <div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:items-center">
+    <div class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-2 lg:items-center">
       <div class="min-w-0 space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.pairTitle1}<br />{t.pairTitle2}
@@ -135,7 +135,7 @@
 
   <!-- The assistant -->
   <section class="bg-card">
-    <div class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:items-center">
+    <div class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-2 lg:items-center">
       <div class="min-w-0 space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.assistantTitle1}<br />{t.assistantTitle2}
@@ -178,7 +178,7 @@
   </section>
 
   <!-- Portals -->
-  <section class="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:items-center">
+  <section class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-2 lg:items-center">
     <!-- A folder as pull leaves it. An illustration, not a control. -->
     <div aria-hidden="true" class="order-last min-w-0 overflow-hidden rounded-2xl border border-border bg-card p-6 font-mono text-sm shadow-sm lg:order-first">
       <p class="text-muted-foreground">{t.folder}</p>
@@ -214,7 +214,7 @@
 
   <!-- What a key can do -->
   <section class="border-t border-border">
-    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+    <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.keyTitle}
@@ -272,7 +272,7 @@
     </div>
   </section>
 
-  <SiteFooter class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" />
+  <SiteFooter class="mx-auto max-w-[76rem] px-4 pb-16" />
 </div>
 
 <style>

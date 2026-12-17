@@ -101,7 +101,7 @@
 
 <div class="bg-background">
   <!-- The product itself, as large as the page allows. -->
-  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-20 sm:pt-16 sm:pb-28">
+  <section class="mx-auto max-w-[76rem] px-4 pt-10 pb-20 sm:pt-16 sm:pb-28">
     <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-5">
         <h1 class="text-6xl font-semibold leading-none text-foreground sm:text-7xl lg:text-8xl" style="letter-spacing: -0.045em">
@@ -149,7 +149,7 @@
 
   <!-- Two sides of the same answers. -->
   <section class="border-t border-border">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-28">
+    <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-4">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.typeHeading}
@@ -236,7 +236,7 @@
   </section>
 
   <section class="border-t border-border">
-    <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
+    <div class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
       <div class="space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.askOnce}<br />{t.addUp}
@@ -283,7 +283,7 @@
   </section>
 
   <section class="border-t border-border">
-    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+    <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.kinds}
@@ -339,7 +339,7 @@
 
   <CompareLinks kind="form" {locale} />
 
-  <SiteFooter class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" />
+  <SiteFooter class="mx-auto max-w-[76rem] px-4 pb-16" />
 </div>
 
 <style>

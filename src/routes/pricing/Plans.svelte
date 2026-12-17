@@ -290,7 +290,7 @@
     line-height: 1.45;
   }
   .wrap {
-    max-width: 72rem;
+    max-width: 76rem;
     margin-inline: auto;
     padding: 0 max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
   }
