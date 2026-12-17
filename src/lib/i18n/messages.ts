@@ -116,6 +116,7 @@ export interface DepositStrings {
   languageName: string;
   pageTitle: string;
   opening: string;
+  tryAgain: string;
   sendTo: string;
   dropPrompt: string;
   addMore: string;
@@ -164,6 +165,8 @@ export interface DepositStrings {
     label: string;
     open: string;
     opening: string;
+    show: string;
+    hide: string;
     wrong: string;
     wait: string;
   };
@@ -187,6 +190,7 @@ export const depositStrings: Record<Locale, DepositStrings> = {
     languageName: "English",
     pageTitle: "Send files securely - Tessil",
     opening: "Opening portal…",
+    tryAgain: "Try again",
     sendTo: "Send files to",
     dropPrompt: "Drop files here or tap to choose",
     addMore: "Add more files",
@@ -238,6 +242,8 @@ export const depositStrings: Record<Locale, DepositStrings> = {
       label: "Password",
       open: "Open",
       opening: "Opening…",
+      show: "Show",
+      hide: "Hide",
       wrong: "That password is not right. Check it and try again.",
       wait: "Too many tries. Wait a few minutes and try again.",
     },
@@ -276,6 +282,7 @@ export const depositStrings: Record<Locale, DepositStrings> = {
     languageName: "Nederlands",
     pageTitle: "Veilig bestanden versturen - Tessil",
     opening: "Portaal openen…",
+    tryAgain: "Opnieuw proberen",
     sendTo: "Bestanden versturen naar",
     dropPrompt: "Sleep bestanden hierheen of tik om te kiezen",
     addMore: "Meer bestanden toevoegen",
@@ -327,6 +334,8 @@ export const depositStrings: Record<Locale, DepositStrings> = {
       label: "Wachtwoord",
       open: "Openen",
       opening: "Openen…",
+      show: "Tonen",
+      hide: "Verbergen",
       wrong: "Dat wachtwoord klopt niet. Controleer het en probeer het opnieuw.",
       wait: "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
     },

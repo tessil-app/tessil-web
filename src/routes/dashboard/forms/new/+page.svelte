@@ -5,23 +5,17 @@
 
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
-  import Button from "$lib/components/Button.svelte";
-  import EmptyState from "$lib/components/EmptyState.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
   import FormEditor from "$lib/components/form/FormEditor.svelte";
   import { api, ApiError } from "$lib/api/client";
   import { newQuestionId, questionLimit } from "$lib/form/questions";
   import { deleteTemplate, loadTemplates, type FormTemplate } from "$lib/form/templates";
   import { forgetTryout, readTryout } from "$lib/form/tryout";
-  import Alert from "$lib/components/Alert.svelte";
-  import IconButton from "$lib/components/IconButton.svelte";
-  import Modal from "$lib/components/Modal.svelte";
-  import IconPlusRegular from "phosphor-icons-svelte/IconPlusRegular.svelte";
-  import IconTrashRegular from "phosphor-icons-svelte/IconTrashRegular.svelte";
-  import IconTrayArrowDownRegular from "phosphor-icons-svelte/IconTrayArrowDownRegular.svelte";
   import { DEFAULT_LOCALE, LOCALES } from "$lib/i18n/locale";
   import { createMyPortal } from "$lib/portal/client";
   import { openMemberPortal } from "$lib/portal/deposits";
@@ -238,139 +232,343 @@
   <FormEditor {initial} mode="create" onSave={create} cancelHref="/dashboard/forms" questionLimit={limit} {canBrand} uiLocale={locale} />
 {:else}
   <PageLayout width="5xl">
-    <PageHeader
-      title={copyFrom ? m.duplicate : m.title}
-      tagline={copyFrom ? m.taglineCopy : phase === "choose" ? m.taglineChoose : m.tagline}
-      back={{ href: "/dashboard/forms", label: f.responses.allForms }}
-      align="left"
-    />
+    <a class="back" href="/dashboard/forms">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" /></svg>
+      {f.responses.allForms}
+    </a>
+    <header class="top">
+      <h1>{copyFrom ? m.duplicate : m.title}</h1>
+      <p class="quiet">{copyFrom ? m.taglineCopy : phase === "choose" ? m.taglineChoose : m.tagline}</p>
+    </header>
 
     {#if phase === "loading"}
-      <div role="status" aria-live="polite" class="flex flex-col items-center gap-4 py-16 text-info">
-        <Spinner class="size-8" aria-hidden="true" />
-        <p class="text-muted-foreground">{l.loading}</p>
+      <div class="none" role="status" aria-live="polite">
+        <Ghost state="locking" size={56} />
+        <p>{l.loading}</p>
       </div>
     {:else if phase === "choose"}
-      <div class="space-y-4">
+      <div class="stack">
         {#if templateError}
-          <Alert tone="destructive">{templateError}</Alert>
+          <Notice kind="bad" title={templateError} />
         {/if}
-        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="starts">
           <li>
-            <button
-              type="button"
-              onclick={() => startFrom(null)}
-              class="flex h-full min-h-32 w-full flex-col items-start justify-between gap-4 rounded-lg border border-dashed border-border p-5 text-left transition-colors duration-200 ease-out hover:cursor-pointer hover:border-muted-foreground hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <IconPlusRegular class="size-4" />
-              </span>
-              <span>
-                <span class="block font-medium text-foreground">{m.startEmpty}</span>
-                <span class="block text-sm text-muted-foreground">{m.startEmptyBody}</span>
-              </span>
+            <button type="button" class="start blank" onclick={() => startFrom(null)}>
+              <span class="pic" aria-hidden="true"><i class="plus"></i></span>
+              <span class="say"><strong>{m.startEmpty}</strong><span>{m.startEmptyBody}</span></span>
             </button>
           </li>
           <li>
-            <button
-              type="button"
-              onclick={startWithFiles}
-              class="flex h-full min-h-32 w-full flex-col items-start justify-between gap-4 rounded-lg border border-dashed border-border p-5 text-left transition-colors duration-200 ease-out hover:cursor-pointer hover:border-muted-foreground hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span class="inline-flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <IconTrayArrowDownRegular class="size-4" />
-              </span>
-              <span>
-                <span class="block font-medium text-foreground">{m.justFiles}</span>
-                <span class="block text-sm text-muted-foreground">{m.justFilesBody}</span>
-              </span>
+            <button type="button" class="start blank" onclick={startWithFiles}>
+              <span class="pic" aria-hidden="true"><i class="tray"></i></span>
+              <span class="say"><strong>{m.justFiles}</strong><span>{m.justFilesBody}</span></span>
             </button>
           </li>
           {#each templates as template (template.id)}
-            <li class="relative">
-              <button
-                type="button"
-                onclick={() => startFrom(template)}
-                class="flex h-full min-h-32 w-full flex-col items-start justify-between gap-4 rounded-lg bg-card p-5 pr-12 text-left transition-colors duration-200 ease-out hover:cursor-pointer hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <span class="text-xs text-muted-foreground">{m.template}</span>
-                <span class="min-w-0 max-w-full">
-                  <span class="block truncate font-medium text-foreground">{template.name}</span>
-                  <span class="block text-sm text-muted-foreground">
-                    {m.templateMeta(template.questions.length, dateFmt.format(new Date(template.createdAt)))}
-                  </span>
+            <li class="has">
+              <button type="button" class="start" onclick={() => startFrom(template)}>
+                <!-- The first questions, as a small picture of the form. -->
+                <span class="pic lines" aria-hidden="true">
+                  {#each template.questions.slice(0, 3) as q (q.id)}<span>{q.label}</span>{/each}
+                </span>
+                <span class="say">
+                  <small>{m.template}</small>
+                  <strong>{template.name}</strong>
+                  <span>{m.templateMeta(template.questions.length, dateFmt.format(new Date(template.createdAt)))}</span>
                 </span>
               </button>
-              <div class="absolute right-2 top-2">
-                <IconButton label={m.deleteTemplateOf(template.name)} tone="destructive" onclick={() => (removing = template)}>
-                  <IconTrashRegular class="size-4" />
-                </IconButton>
-              </div>
+              <button type="button" class="bin" aria-label={m.deleteTemplateOf(template.name)} onclick={() => (removing = template)}>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
+              </button>
             </li>
           {/each}
         </ul>
         {#if unreadableTemplates > 0}
-          <p class="text-sm text-muted-foreground">
-            {m.unreadableTemplates(unreadableTemplates)}
-          </p>
+          <p class="quiet">{m.unreadableTemplates(unreadableTemplates)}</p>
         {/if}
       </div>
     {:else if phase === "missing"}
-      <EmptyState title={m.cantCopy}>
+      <div class="none">
+        <Ghost state="trouble" size={56} />
+        <strong>{m.cantCopy}</strong>
         <p>{m.cantCopyBody}</p>
-        {#snippet actions()}
-          <Button href="/dashboard/forms" fullWidth={false}>{m.backToForms}</Button>
-        {/snippet}
-      </EmptyState>
+        <Button kind="primary" href="/dashboard/forms">{m.backToForms}</Button>
+      </div>
     {:else if phase === "no_plan"}
-      <EmptyState title={f.list.paidTitle}>
+      <div class="none">
+        <Ghost state="idle" size={56} />
+        <strong>{f.list.paidTitle}</strong>
         <p>{f.list.paidBody}</p>
-        {#snippet actions()}
-          <Button href={hrefFor("/pricing", locale)} fullWidth={false}>{l.seePlans}</Button>
-        {/snippet}
-      </EmptyState>
+        <Button kind="primary" href={hrefFor("/pricing", locale)}>{l.seePlans}</Button>
+      </div>
     {:else if phase === "full"}
-      <EmptyState title={m.fullTitle}>
+      <div class="none">
+        <Ghost state="idle" size={56} />
+        <strong>{m.fullTitle}</strong>
         <p>{m.fullBody(maxForms)}</p>
-        {#snippet actions()}
-          <Button href={hrefFor("/pricing", locale)} fullWidth={false}>{l.seePlans}</Button>
-          <Button href="/dashboard/forms" variant="secondary" fullWidth={false}>{m.yourForms}</Button>
-        {/snippet}
-      </EmptyState>
+        <div class="row">
+          <Button kind="primary" href={hrefFor("/pricing", locale)}>{l.seePlans}</Button>
+          <Button kind="secondary" href="/dashboard/forms">{m.yourForms}</Button>
+        </div>
+      </div>
     {:else if phase === "locked"}
-      <EmptyState title={auth.needsVaultSetup ? m.needsVault : d.vaultLocked}>
+      <div class="none">
+        <Ghost state="asleep" size={56} />
+        <strong>{auth.needsVaultSetup ? m.needsVault : d.vaultLocked}</strong>
         <p>{m.lockedBody}</p>
-        {#snippet actions()}
-          {#if auth.needsVaultSetup}
-            <Button fullWidth={false} href="/setup/vault">{l.setUpVault}</Button>
-          {:else}
-            <Button fullWidth={false} onclick={() => unlockPrompt.request()}>{l.unlockVault}</Button>
-          {/if}
-        {/snippet}
-      </EmptyState>
+        {#if auth.needsVaultSetup}
+          <Button kind="primary" href="/setup/vault">{l.setUpVault}</Button>
+        {:else}
+          <Button kind="primary" onclick={() => unlockPrompt.request()}>{l.unlockVault}</Button>
+        {/if}
+      </div>
     {/if}
   </PageLayout>
 {/if}
 
-<Modal
+<Dialog
   open={removing !== null}
   title={m.deleteTemplateTitle}
-  description={m.deleteTemplateBody}
   onClose={() => {
     if (!isRemoving) removing = null;
   }}
 >
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (removing = null)} disabled={isRemoving}>
-      {l.keep}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmRemove} disabled={isRemoving}>
-      {#if isRemoving}
-        <Spinner aria-hidden="true" />
-        {l.deleting}
-      {:else}
-        {m.deleteTemplate}
-      {/if}
-    </Button>
+  {m.deleteTemplateBody}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (removing = null)} disabled={isRemoving}>{l.keep}</Button>
+    <Button kind="final" onclick={confirmRemove} working={isRemoving}>{m.deleteTemplate}</Button>
   {/snippet}
-</Modal>
+</Dialog>
+
+<style>
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+    border-radius: 6px;
+  }
+  .back svg {
+    width: 14px;
+    height: 14px;
+  }
+  .back:focus-visible,
+  .start:focus-visible,
+  .bin:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .top {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.15;
+    font-weight: 520;
+    letter-spacing: -0.03em;
+    color: var(--t-ink);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .stack {
+    display: grid;
+    gap: 14px;
+  }
+  .starts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .has {
+    position: relative;
+  }
+  .start {
+    display: grid;
+    grid-template-rows: 7.5rem auto;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--t-panel);
+    box-shadow: inset 0 0 0 1px var(--t-hair);
+    font: inherit;
+    text-align: left;
+    color: var(--t-ink);
+    cursor: pointer;
+    transition:
+      transform 0.2s var(--t-move),
+      box-shadow 0.2s;
+  }
+  .start.blank {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--t-hair-2);
+    outline-offset: -1px;
+  }
+  .start.blank:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .pic {
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--t-sink);
+  }
+  .blank .pic {
+    background: none;
+  }
+  /* A plus, and a tray with an arrow into it, drawn with two bars each. */
+  .plus,
+  .tray {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--t-blue) 10%, transparent);
+  }
+  .plus::before,
+  .plus::after,
+  .tray::before,
+  .tray::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 13px;
+    height: 1.8px;
+    border-radius: 2px;
+    background: var(--t-blue);
+    transform: translate(-50%, -50%);
+  }
+  .plus::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .tray::before {
+    top: 66%;
+  }
+  .tray::after {
+    top: 44%;
+    width: 9px;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .lines {
+    align-content: center;
+    justify-items: stretch;
+    gap: 6px;
+    padding: 0 16px;
+  }
+  .lines span {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: var(--t-panel);
+    box-shadow: inset 0 0 0 1px var(--t-hair);
+    font-size: 11.5px;
+    color: var(--t-ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .say {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    padding: 12px 10px 10px;
+  }
+  .say small {
+    font-size: 11.5px;
+    color: var(--t-ink-2);
+  }
+  .say strong {
+    font-size: 14.5px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .say span {
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .bin {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--t-panel);
+    box-shadow: inset 0 0 0 1px var(--t-hair);
+    color: var(--t-ink-2);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .bin svg {
+    width: 14px;
+    height: 14px;
+  }
+  .none {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 3px;
+    padding: 56px 16px;
+    color: var(--t-ink);
+  }
+  .none strong {
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 560;
+  }
+  .none p {
+    max-width: 30rem;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  @media (hover: hover) {
+    .back:hover {
+      color: var(--t-ink);
+    }
+    .start:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 0 0 1px var(--t-hair-2),
+        var(--t-shadow);
+    }
+    .start.blank:hover {
+      box-shadow: none;
+      outline-color: var(--t-ink-3);
+    }
+    .bin:hover {
+      color: var(--t-red);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .start {
+      transition: none;
+    }
+  }
+</style>

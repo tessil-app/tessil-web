@@ -46,7 +46,6 @@ const en = {
     fresh:
       "This link has already been used, has expired, or is incomplete. Ask for a new one and open it on the same device you requested it from.",
     back: "Back to sign-in",
-    checking: "Checking your link",
   },
   code: {
     seoTitle: "Your sign-in code - Tessil",
@@ -61,7 +60,6 @@ const en = {
     expiredTitle: "This code has expired",
     expiredBody: "Sign-in codes are valid for 15 minutes. Start over from the device where you began.",
     newLink: "Request a new link",
-    sixDigits: "Six-digit code",
     codeLabel: "Sign-in code",
     copied: "Copied",
     copy: "Copy code",
@@ -114,7 +112,6 @@ const nl: typeof en = {
     fresh:
       "Deze link is al gebruikt, verlopen of onvolledig. Vraag een nieuwe aan en open die op hetzelfde apparaat waarop je hem aanvroeg.",
     back: "Terug naar inloggen",
-    checking: "Je link wordt gecontroleerd",
   },
   code: {
     seoTitle: "Je inlogcode - Tessil",
@@ -129,7 +126,6 @@ const nl: typeof en = {
     expiredTitle: "Deze code is verlopen",
     expiredBody: "Inlogcodes zijn 15 minuten geldig. Begin opnieuw op het apparaat waar je begon.",
     newLink: "Vraag een nieuwe link aan",
-    sixDigits: "Code van zes cijfers",
     codeLabel: "Inlogcode",
     copied: "Gekopieerd",
     copy: "Code kopiëren",

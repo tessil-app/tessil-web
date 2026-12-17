@@ -2,14 +2,11 @@
   // Owner's view of who else can open a portal: invite one account, hand
   // over the keys once they are ready, or take access away.
 
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DetailItem from "$lib/components/DetailItem.svelte";
-  import DetailList from "$lib/components/DetailList.svelte";
-  import Drawer from "$lib/components/Drawer.svelte";
-  import DrawerSection from "$lib/components/DrawerSection.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Drawer from "$lib/components/v3/Drawer.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Ghost from "$lib/components/v3/Ghost.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
   import { api } from "$lib/api/client";
   import { giveAccess, type PortalSharing, type SharingInvite } from "$lib/portal/sharing";
   import { unlockPrompt } from "$lib/vault/prompt.svelte";
@@ -87,102 +84,86 @@
   }
 </script>
 
+{#snippet keys(theirs: string | null, mine: string | null)}
+  <dl class="keys">
+    <div><dt>{t.theirKey}</dt><dd>{theirs ?? t.unknown}</dd></div>
+    <div><dt>{t.yourKey}</dt><dd>{mine ?? t.unknown}</dd></div>
+  </dl>
+{/snippet}
+
 <Drawer {open} title={t.title} {onClose}>
-  <div class="space-y-3">
+  <div class="sd">
     {#if error}
-      <Alert tone="destructive">{error}</Alert>
+      <Notice kind="bad" title={error} />
     {/if}
 
     {#if !sharing}
-      <div class="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner aria-hidden="true" />
-        {t.loading}
-      </div>
+      <div class="wait" role="status"><Ghost state="locking" size={40} /><p>{t.loading}</p></div>
     {:else if guest}
-      <DrawerSection
-        title={t.sharedWith(guest.email)}
-        description={t.sharedBody(arrivals, word)}
-      >
-        <DetailList>
-          <DetailItem label={t.theirKey}><span class="font-mono text-xs">{guest.fingerprint ?? t.unknown}</span></DetailItem>
-          <DetailItem label={t.yourKey}><span class="font-mono text-xs">{sharing.myFingerprint ?? t.unknown}</span></DetailItem>
-        </DetailList>
-      </DrawerSection>
-
-      <DrawerSection
-        title={t.removeTitle}
-        description={t.removeBody(word)}
-        tone="danger"
-      >
+      <section>
+        <h3>{t.sharedWith(guest.email)}</h3>
+        <p>{t.sharedBody(arrivals, word)}</p>
+        {@render keys(guest.fingerprint, sharing.myFingerprint)}
+      </section>
+      <section>
+        <h3>{t.removeTitle}</h3>
+        <p>{t.removeBody(word)}</p>
         {#if confirmRemove}
-          <div class="flex flex-wrap gap-2">
+          <div class="row">
+            <Button kind="soft" disabled={busy !== null} onclick={() => (confirmRemove = false)}>{t.cancel}</Button>
             <Button
-              variant="destructive"
-              fullWidth={false}
-              disabled={busy !== null}
+              kind="final"
+              working={busy === "remove"}
+              disabled={busy !== null && busy !== "remove"}
               onclick={() =>
                 run("remove", async () => {
                   await api.removePortalMember(portalId, guest.userId);
                   confirmRemove = false;
                 })}
             >
-              {busy === "remove" ? t.removing : t.confirm}
-            </Button>
-            <Button variant="ghost" fullWidth={false} disabled={busy !== null} onclick={() => (confirmRemove = false)}>
-              {t.cancel}
+              {t.confirm}
             </Button>
           </div>
         {:else}
-          <Button variant="destructive" fullWidth={false} onclick={() => (confirmRemove = true)}>
-            {t.remove(guest.email)}
-          </Button>
+          <div class="row"><Button kind="careful" onclick={() => (confirmRemove = true)}>{t.remove(guest.email)}</Button></div>
         {/if}
-      </DrawerSection>
+      </section>
     {:else if invite}
       {#if invite.ready}
-        <DrawerSection
-          title={t.ready(invite.email)}
-          description={t.readyBody(word)}
-        >
-          <DetailList>
-            <DetailItem label={t.theirKey}><span class="font-mono text-xs">{invite.ready.fingerprint}</span></DetailItem>
-            <DetailItem label={t.yourKey}><span class="font-mono text-xs">{sharing.myFingerprint ?? t.unknown}</span></DetailItem>
-          </DetailList>
-          <p class="text-xs text-muted-foreground">
-            {t.compare}
-          </p>
-          <Button fullWidth={false} disabled={busy !== null} onclick={() => give(invite)}>
-            {#if busy === "give"}
-              <Spinner aria-hidden="true" />
-              {t.giving}
-            {:else}
-              {t.give}
-            {/if}
-          </Button>
-        </DrawerSection>
+        <section>
+          <h3>{t.ready(invite.email)}</h3>
+          <p>{t.readyBody(word)}</p>
+          {@render keys(invite.ready.fingerprint, sharing.myFingerprint)}
+          <p class="small">{t.compare}</p>
+          <div class="row">
+            <Button kind="primary" working={busy === "give"} disabled={busy !== null && busy !== "give"} onclick={() => give(invite)}>{t.give}</Button>
+          </div>
+        </section>
       {:else}
-        <DrawerSection
-          title={t.waitingFor(invite.email)}
-          description={t.waitingBody}
-        />
+        <section>
+          <h3>{t.waitingFor(invite.email)}</h3>
+          <p>{t.waitingBody}</p>
+        </section>
       {/if}
-      <DrawerSection title={t.changedMind}>
-        <Button
-          variant="secondary"
-          fullWidth={false}
-          disabled={busy !== null}
-          onclick={() => run("cancel", () => api.deletePortalInvite(portalId, invite.id))}
-        >
-          {busy === "cancel" ? t.cancelling : t.cancelInvite}
-        </Button>
-      </DrawerSection>
+      <section>
+        <h3>{t.changedMind}</h3>
+        <div class="row">
+          <Button
+            kind="secondary"
+            working={busy === "cancel"}
+            disabled={busy !== null && busy !== "cancel"}
+            onclick={() => run("cancel", () => api.deletePortalInvite(portalId, invite.id))}
+          >
+            {t.cancelInvite}
+          </Button>
+        </div>
+      </section>
     {:else}
-      <DrawerSection
-        title={t.inviteTitle}
-        description={t.inviteBody(arrivals)}
-      >
-        <form onsubmit={sendInvite} class="space-y-3" novalidate>
-          <TextInput
+      <section>
+        <h3>{t.inviteTitle}</h3>
+        <p>{t.inviteBody(arrivals)}</p>
+        <form onsubmit={sendInvite} novalidate>
+          <Field
             id="portal-invite-email"
             type="email"
             label={t.email}
@@ -191,18 +172,86 @@
             bind:value={email}
             disabled={busy !== null}
           />
-          <Button type="submit" fullWidth={false} disabled={busy !== null || email.trim().length === 0}>
-            {busy === "invite" ? t.inviting : t.invite}
-          </Button>
+          <div class="row">
+            <Button type="submit" kind="primary" working={busy === "invite"} disabled={email.trim().length === 0}>{t.invite}</Button>
+          </div>
         </form>
-        <p class="text-xs text-muted-foreground">
-          {t.howItGoes(word)}
-        </p>
-      </DrawerSection>
+        <p class="small">{t.howItGoes(word)}</p>
+      </section>
     {/if}
   </div>
-
-  {#snippet footer()}
-    <Button type="button" variant="secondary" fullWidth={false} onclick={onClose}>{t.close}</Button>
-  {/snippet}
 </Drawer>
+
+<style>
+  .sd {
+    display: grid;
+    gap: 22px;
+  }
+  section {
+    display: grid;
+    gap: 8px;
+  }
+  section + section {
+    padding-top: 20px;
+    border-top: 1px solid var(--t-hair);
+  }
+  h3 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  .small {
+    font-size: 12.5px;
+  }
+  form {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  /* Two fingerprints to compare, set so their characters line up. */
+  .keys {
+    display: grid;
+    margin: 4px 0;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--t-hair);
+  }
+  .keys div {
+    display: grid;
+    gap: 2px;
+    padding: 9px 12px;
+  }
+  .keys div + div {
+    border-top: 1px solid var(--t-hair);
+  }
+  .keys dt {
+    font-size: 12px;
+    color: var(--t-ink-2);
+  }
+  .keys dd {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+  .wait {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 40px 0;
+  }
+</style>

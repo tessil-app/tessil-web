@@ -13,6 +13,9 @@
   import DepositView from "$lib/components/portal/DepositView.svelte";
   import FormView from "$lib/components/form/FormView.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import V3Button from "$lib/components/v3/Button.svelte";
+  import V3Field from "$lib/components/v3/Field.svelte";
+  import Sheet from "$lib/components/v3/Sheet.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
   import { openPortalFromLink, type OpenedPortal } from "$lib/portal/deposit";
   import { DEFAULT_LOCALE, HTML_LANG, LOCALES, type Locale } from "$lib/i18n/locale";
@@ -68,6 +71,15 @@
   let password = $state("");
   let passwordError = $state<"wrong" | "wait" | null>(null);
   let unlocking = $state(false);
+  let passwordShown = $state(false);
+  let retrying = $state(false);
+
+  async function retry() {
+    if (retrying) return;
+    retrying = true;
+    await open();
+    retrying = false;
+  }
 
   async function open(withPassword?: string) {
     try {
@@ -115,7 +127,50 @@
 <Seo title={t.pageTitle} robots="noindex" />
 
 <PageLayout width="2xl">
-  {#if phase === "loading"}
+  {#if shown === "form" && phase !== "ready"}
+    <!-- A form's link before the form shows: the same sheet the form is on. -->
+    <div class="gate">
+      {#if phase === "loading"}
+        <Sheet roomy mood="shut" title={t.opening}>
+          <div class="bars" role="status" aria-label={t.opening}><i></i><i></i><i></i></div>
+        </Sheet>
+      {:else if phase === "locked"}
+        <Sheet roomy mood="shut" title={t.password.title}>
+          <p class="words">{t.password.body}</p>
+          <form onsubmit={unlock}>
+            <V3Field
+              roomy
+              id="portal-password"
+              label={t.password.label}
+              type={passwordShown ? "text" : "password"}
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck={false}
+              bind:value={password}
+              disabled={unlocking}
+              error={passwordError ? t.password[passwordError] : undefined}
+            >
+              {#snippet trail()}
+                <V3Button kind="plain" size="sm" onclick={() => (passwordShown = !passwordShown)}>
+                  {passwordShown ? t.password.hide : t.password.show}
+                </V3Button>
+              {/snippet}
+            </V3Field>
+            <V3Button kind="primary" size="lg" wide type="submit" working={unlocking} disabled={password.length === 0}>
+              {unlocking ? t.password.opening : t.password.open}
+            </V3Button>
+          </form>
+        </Sheet>
+      {:else}
+        <Sheet roomy mood={invalidReason === "not_found" ? "gone" : "trouble"} title={t.invalid[invalidReason].title}>
+          <p class="words">{t.invalid[invalidReason].body}</p>
+          {#if invalidReason === "offline"}
+            <div><V3Button kind="secondary" size="lg" working={retrying} onclick={retry}>{t.tryAgain}</V3Button></div>
+          {/if}
+        </Sheet>
+      {/if}
+    </div>
+  {:else if phase === "loading"}
     <div role="status" aria-live="polite" class="flex flex-col items-center gap-4 py-16 text-info">
       <Spinner class="size-8" aria-hidden="true" />
       <p class="text-muted-foreground">{t.opening}</p>
@@ -165,3 +220,53 @@
     </p>
   {/if}
 </PageLayout>
+
+<style>
+  .gate {
+    width: 100%;
+    max-width: 44rem;
+    margin-inline: auto;
+    color: var(--t-ink);
+  }
+  .words {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  form {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 8px;
+  }
+  form :global(.btn.lg) {
+    height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  /* Grey bars in the shape of what is coming. */
+  .bars {
+    display: grid;
+    gap: 14px;
+    padding-bottom: 12px;
+    animation: breathe 1.8s ease-in-out infinite;
+  }
+  .bars i {
+    height: 44px;
+    border-radius: 11px;
+    background: var(--t-sink);
+  }
+  .bars i:first-child {
+    height: 18px;
+    width: 60%;
+    border-radius: 6px;
+  }
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bars {
+      animation: none;
+    }
+  }
+</style>
