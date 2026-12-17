@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import ProsePage from "$lib/components/ProsePage.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import LiveChecks from "$lib/components/v3/verify/LiveChecks.svelte";
   import { localeFromPath } from "$lib/i18n/locale";
   import En from "./content/en.svelte";
   import Nl from "./content/nl.svelte";
@@ -29,6 +30,9 @@
 <Seo title={m.seoTitle} description={m.description} path="/verify" />
 
 <ProsePage title={m.title} tagline={m.tagline} current="verify">
+  {#snippet lead()}
+    <LiveChecks {locale} />
+  {/snippet}
   {#if locale === "nl"}
     <Nl />
   {:else}
