@@ -302,13 +302,14 @@
         {/each}
       </ul>
 
-      <ul class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-        {#each t.options as option (option.name)}
-          <li class="space-y-2 bg-card p-6">
-            <p class="flex items-center gap-2 font-medium text-foreground">
+      <ul class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {#each t.options as option, i (option.name)}
+          <li class="option">
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <p class="text-lg font-semibold tracking-tight text-foreground">
               {option.name}
             </p>
-            <p class="text-sm leading-relaxed text-muted-foreground">{option.about}</p>
+            <p class="text-[15px] leading-relaxed text-foreground/75">{option.about}</p>
           </li>
         {/each}
       </ul>
@@ -346,12 +347,30 @@
   /* The film sits in a frame like a window, lit from behind in the brand's blue. */
   .film {
     overflow: hidden;
-    border-radius: 1rem;
-    border: 1px solid var(--border);
+    border-radius: 1.25rem;
     background: var(--card);
     box-shadow:
-      0 1.5rem 4rem -1.5rem rgba(27, 77, 255, 0.35),
-      0 0.5rem 1.5rem -0.75rem rgba(0, 0, 0, 0.25);
+      0 1px 2px rgba(19, 20, 22, 0.05),
+      0 1.5rem 4rem -1.5rem rgba(27, 77, 255, 0.3),
+      0 0.75rem 2rem -1rem rgba(19, 20, 22, 0.22);
+  }
+  .option {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    border-radius: 1.25rem;
+    background: var(--card);
+    padding: 1.4rem 1.5rem 1.6rem;
+    box-shadow:
+      0 1px 2px rgba(19, 20, 22, 0.05),
+      0 10px 28px -14px rgba(19, 20, 22, 0.18);
+  }
+  .num {
+    margin-bottom: 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
   }
   .film video {
     display: block;

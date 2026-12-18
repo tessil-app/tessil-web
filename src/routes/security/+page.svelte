@@ -4,6 +4,7 @@
   import { page } from "$app/state";
   import ProsePage from "$lib/components/ProsePage.svelte";
   import Seo from "$lib/components/Seo.svelte";
+  import TwoViews from "$lib/components/v3/security/TwoViews.svelte";
   import { localeFromPath } from "$lib/i18n/locale";
   import En from "./content/en.svelte";
   import Nl from "./content/nl.svelte";
@@ -31,6 +32,9 @@
 <Seo title={m.seoTitle} description={m.description} path="/security" />
 
 <ProsePage title={m.title} tagline={m.tagline} updated={m.updated} current="security">
+  {#snippet lead()}
+    <TwoViews {locale} />
+  {/snippet}
   {#if locale === "nl"}
     <Nl />
   {:else}
