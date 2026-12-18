@@ -5,9 +5,9 @@
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte";
+  import "$lib/components/v3/tokens.css";
+  import Button from "$lib/components/v3/Button.svelte";
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import IconTranslateRegular from "phosphor-icons-svelte/IconTranslateRegular.svelte";
   import type { Cell, Comparison } from "$lib/compare/comparisons";
   import { SITE_URL } from "$lib/config/site";
@@ -136,22 +136,11 @@
 
 {#snippet cell(v: Cell)}
   {#if typeof v === "boolean"}
-    <span class="inline-flex items-center">
-      <span class="inline-flex" aria-hidden="true">
-        {#if v}
-          <IconCheckRegular class="size-5 text-primary" />
-        {:else}
-          <IconXRegular class="size-5 text-muted-foreground/40" />
-        {/if}
-      </span>
-      <span class="sr-only">{v ? t.yes : t.no}</span>
-    </span>
-  {:else}
-    <span class="text-sm">{v}</span>
-  {/if}
+    <span class="mark" class:yes={v} aria-hidden="true"></span><span class="sr-only">{v ? t.yes : t.no}</span>
+  {:else}{v}{/if}
 {/snippet}
 
-<PageLayout width="5xl">
+<PageLayout width="site">
   <div class="mb-8 flex items-center justify-between gap-4">
     <nav class="text-sm text-muted-foreground" aria-label="Breadcrumb">
       <a
@@ -185,117 +174,79 @@
     {/if}
   </div>
 
-  <header class="mb-10 max-w-2xl">
-    <h1
-      class="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground"
-      style="letter-spacing: -0.02em"
-    >
-      {c.heading}
-    </h1>
-    <p class="mt-3 text-lg text-muted-foreground leading-relaxed">{c.summary}</p>
-  </header>
+  <div class="t3 cmp">
+    <PageTitle title={c.heading} tagline={c.summary} />
 
-  <div
-    class="prose-tessil max-w-2xl space-y-4 text-muted-foreground leading-relaxed"
-  >
-    {#each c.intro as paragraph}
-      <p>{paragraph}</p>
-    {/each}
-  </div>
-
-  <!-- Comparison table -->
-  <div class="mt-10 overflow-x-auto rounded-xl border border-border bg-card/60">
-    <table class="w-full border-collapse text-left">
-      <caption class="sr-only">{t.tableCaption(c.competitor)}</caption>
-      <thead>
-        <tr class="border-b border-border">
-          <th scope="col" class="py-3.5 px-5 text-sm font-medium text-muted-foreground">
-            {t.feature}
-          </th>
-          <th scope="col" class="py-3.5 px-5 text-sm font-semibold text-foreground">Tessil</th>
-          <th scope="col" class="py-3.5 px-5 text-sm font-medium text-muted-foreground">
-            {c.competitor}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each c.rows as row (row.label)}
-          <tr class="border-b border-border/50 last:border-0">
-            <th scope="row" class="py-3.5 px-5 text-sm font-normal text-foreground align-top">
-              {row.label}
-            </th>
-            <td class="py-3.5 px-5 align-top">{@render cell(row.tessil)}</td>
-            <td class="py-3.5 px-5 align-top text-muted-foreground">
-              {@render cell(row.competitor)}
-            </td>
+    <div class="panel">
+      <table>
+        <caption class="sr-only">{t.tableCaption(c.competitor)}</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">{t.feature}</span></th>
+            <th scope="col"><i class="sq" aria-hidden="true"></i>Tessil</th>
+            <th scope="col">{c.competitor}</th>
           </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+        </thead>
+        <tbody>
+          {#each c.rows as row (row.label)}
+            <tr>
+              <th scope="row">{row.label}</th>
+              <td>{@render cell(row.tessil)}</td>
+              <td>{@render cell(row.competitor)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">{t.lastVerified(c.competitor, lastVerified)}</p>
 
-  <p class="mt-3 text-xs text-muted-foreground/80">
-    {t.lastVerified(c.competitor, lastVerified)}
-  </p>
-
-  {#if choose}
-    <section class="mt-12 max-w-3xl">
-      <h2 class="text-xl font-semibold text-foreground">{t.chooseHeading}</h2>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2">
-        {#each [{ title: t.chooseThem(c.competitor), items: choose.them }, { title: t.chooseTessil, items: choose.tessil }] as side (side.title)}
-          <div class="rounded-xl border border-border bg-card/60 p-5">
-            <h3 class="text-sm font-semibold text-foreground">{side.title}</h3>
-            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-              {#each side.items as item (item)}
-                <li>{item}</li>
-              {/each}
-            </ul>
+    {#if choose}
+      <section class="choose" aria-label={t.chooseHeading}>
+        <div class="card">
+          <h2>{t.chooseThem(c.competitor)}</h2>
+          <ul>
+            {#each choose.them as item (item)}<li>{item}</li>{/each}
+          </ul>
+        </div>
+        <div class="card">
+          <h2>{t.chooseTessil}</h2>
+          <ul>
+            {#each choose.tessil as item (item)}<li>{item}</li>{/each}
+          </ul>
+          <div class="go">
+            <Button kind="primary" href={ctaPrimaryHref}>{c.cta?.label ?? t.ctaPrimary}</Button>
+            <Button kind="secondary" href={ctaSecondaryHref}>{t.ctaSecondary}</Button>
           </div>
+        </div>
+      </section>
+    {/if}
+
+    <section class="read">
+      <h2>{t.backgroundHeading}</h2>
+      <div class="text">
+        {#each c.intro as paragraph (paragraph)}<p>{paragraph}</p>{/each}
+      </div>
+      <h2>{t.verdictHeading}</h2>
+      <div class="text">
+        {#each c.verdict as paragraph (paragraph)}<p>{paragraph}</p>{/each}
+        {#if !choose}
+          <div class="go">
+            <Button kind="primary" href={ctaPrimaryHref}>{c.cta?.label ?? t.ctaPrimary}</Button>
+            <Button kind="secondary" href={ctaSecondaryHref}>{t.ctaSecondary}</Button>
+          </div>
+        {/if}
+      </div>
+      <h2>{t.faqHeading}</h2>
+      <div class="faq">
+        {#each c.faq as item (item.q)}
+          <details>
+            <summary>{item.q}<span aria-hidden="true">+</span></summary>
+            <p>{item.a}</p>
+          </details>
         {/each}
       </div>
     </section>
-  {/if}
-
-  <!-- Verdict -->
-  <section class="mt-12 max-w-2xl">
-    <h2 class="text-xl font-semibold text-foreground">{t.verdictHeading}</h2>
-    <div class="mt-3 space-y-4 text-muted-foreground leading-relaxed">
-      {#each c.verdict as paragraph}
-        <p>{paragraph}</p>
-      {/each}
-    </div>
-  </section>
-
-  <!-- CTA -->
-  <div class="mt-10 flex flex-wrap items-center gap-3">
-    <Button href={ctaPrimaryHref} variant="primary" fullWidth={false}>
-      {c.cta?.label ?? t.ctaPrimary}
-    </Button>
-    <Button href={ctaSecondaryHref} variant="secondary" fullWidth={false}>
-      {t.ctaSecondary}
-    </Button>
   </div>
-
-  <!-- FAQ -->
-  <section class="mt-14 max-w-2xl">
-    <h2 class="text-xl font-semibold text-foreground">{t.faqHeading}</h2>
-    <div class="mt-4 divide-y divide-border/60 border-y border-border/60">
-      {#each c.faq as item (item.q)}
-        <details class="group py-4">
-          <summary
-            class="flex cursor-pointer items-center justify-between gap-4 text-foreground font-medium list-none [&::-webkit-details-marker]:hidden"
-          >
-            {item.q}
-            <span
-              class="text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-45"
-              aria-hidden="true">+</span
-            >
-          </summary>
-          <p class="mt-2 text-muted-foreground leading-relaxed">{item.a}</p>
-        </details>
-      {/each}
-    </div>
-  </section>
 
   <!-- Other comparisons -->
   {#if others.length > 0}
@@ -318,3 +269,245 @@
 
   <SiteFooter />
 </PageLayout>
+
+<style>
+  .cmp {
+    color: var(--t-ink);
+  }
+  .panel {
+    margin-top: 3rem;
+    border-radius: 20px;
+    background: var(--t-panel);
+    box-shadow: var(--t-shadow);
+    padding: 0.5rem 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 15.5px;
+  }
+  th,
+  td {
+    padding: 1.05rem 1.5rem;
+    vertical-align: middle;
+    width: 35%;
+  }
+  tr > :first-child {
+    width: 30%;
+    padding-left: 1.75rem;
+  }
+  tbody tr {
+    border-top: 1px solid var(--t-hair);
+    transition: background-color 150ms;
+  }
+  thead th {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 550;
+  }
+  .sq {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 0.5rem;
+    border-radius: 3px;
+    background: var(--t-blue);
+  }
+  .mark {
+    display: inline-block;
+    position: relative;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--t-sink);
+    vertical-align: middle;
+  }
+  .mark:not(.yes)::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    top: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--t-ink-3);
+  }
+  .mark.yes {
+    background: var(--t-ink);
+  }
+  .mark.yes::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 3px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--t-panel);
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg);
+  }
+  .fine {
+    margin-top: 0.9rem;
+    font-size: 13px;
+    color: var(--t-ink-3);
+  }
+  .choose {
+    margin-top: 4rem;
+    display: grid;
+    gap: 1rem;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: var(--t-panel);
+    box-shadow: var(--t-shadow);
+    padding: 2rem;
+  }
+  .card h2,
+  .read h2 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .card ul {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 30rem;
+    font-size: 17px;
+    line-height: 1.4;
+    color: color-mix(in srgb, var(--t-ink) 82%, transparent);
+  }
+  .card li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+  .card li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--t-ink-3);
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 1.75rem;
+  }
+  .read {
+    margin-top: 4.5rem;
+    display: grid;
+    gap: 0 3rem;
+  }
+  .read h2 {
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--t-hair-2);
+  }
+  .read > div {
+    padding: 1.75rem 0 3rem;
+    max-width: 46rem;
+  }
+  .text p {
+    font-size: 17px;
+    line-height: 1.6;
+    color: color-mix(in srgb, var(--t-ink) 82%, transparent);
+  }
+  .text p + p {
+    margin-top: 1rem;
+  }
+  .faq details {
+    border-bottom: 1px solid var(--t-hair);
+    padding: 1rem 0;
+  }
+  .faq details:first-child {
+    padding-top: 0;
+  }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 17px;
+    font-weight: 550;
+  }
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq summary span {
+    color: var(--t-ink-3);
+    transition: transform 200ms var(--t-move);
+  }
+  .faq details[open] summary span {
+    transform: rotate(45deg);
+  }
+  .faq p {
+    margin-top: 0.5rem;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--t-ink-2);
+  }
+  @media (min-width: 900px) {
+    .choose {
+      grid-template-columns: 1fr 1fr;
+    }
+    .read {
+      grid-template-columns: 18rem 1fr;
+    }
+    .read > div {
+      border-top: 1px solid var(--t-hair-2);
+      max-width: none;
+    }
+    .read > div > * {
+      max-width: 46rem;
+    }
+  }
+  @media (hover: hover) {
+    tbody tr:hover {
+      background: var(--t-sink);
+    }
+  }
+  /* On a phone: the point on its own line, the two answers under it. */
+  @media (max-width: 720px) {
+    table {
+      font-size: 14.5px;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    th,
+    td,
+    tr > :first-child {
+      width: auto;
+      padding: 0.25rem 1rem 0.9rem;
+    }
+    tbody th {
+      grid-column: 1 / -1;
+      padding: 0.9rem 1rem 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--t-ink-3);
+    }
+    thead th:first-child {
+      display: none;
+    }
+    thead th {
+      padding: 0.75rem 1rem;
+      font-size: 15.5px;
+    }
+    .card {
+      padding: 1.5rem;
+    }
+  }
+</style>

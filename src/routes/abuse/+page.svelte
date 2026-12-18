@@ -2,7 +2,7 @@
   import Alert from "$lib/components/Alert.svelte";
   import Button from "$lib/components/Button.svelte";
   import * as Frame from "$lib/components/frame";
-  import PageHeader from "$lib/components/PageHeader.svelte";
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import PageLayout from "$lib/components/PageLayout.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
@@ -47,12 +47,10 @@
   path="/abuse"
 />
 
-<PageLayout width="3xl">
-  <PageHeader
-    title={t.title}
-    tagline={t.tagline}
-  />
+<PageLayout width="site">
+  <PageTitle title={t.title} tagline={t.tagline} />
 
+  <div class="mt-12 max-w-2xl">
   <Frame.Root>
     <Frame.Panel>
       {#if submitted}
@@ -133,6 +131,7 @@
       {/if}
     </Frame.Panel>
   </Frame.Root>
+  </div>
 
   <SiteFooter current="abuse" />
 </PageLayout>

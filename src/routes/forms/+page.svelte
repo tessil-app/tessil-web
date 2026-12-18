@@ -101,7 +101,7 @@
 
 <div class="bg-background">
   <!-- The product itself, as large as the page allows. -->
-  <section class="mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-20 sm:pt-16 sm:pb-28">
+  <section class="mx-auto max-w-[76rem] px-4 pt-10 pb-20 sm:pt-16 sm:pb-28">
     <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-5">
         <h1 class="text-6xl font-semibold leading-none text-foreground sm:text-7xl lg:text-8xl" style="letter-spacing: -0.045em">
@@ -148,8 +148,8 @@
   </section>
 
   <!-- Two sides of the same answers. -->
-  <section class="border-t border-border">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-20 sm:py-28">
+  <section class="rule">
+    <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-4">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.typeHeading}
@@ -235,8 +235,8 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
-    <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
+  <section class="rule">
+    <div class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
       <div class="space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.askOnce}<br />{t.addUp}
@@ -282,8 +282,8 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
-    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+  <section class="rule">
+    <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
           {t.kinds}
@@ -302,13 +302,14 @@
         {/each}
       </ul>
 
-      <ul class="mt-12 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
-        {#each t.options as option (option.name)}
-          <li class="space-y-2 bg-card p-6">
-            <p class="flex items-center gap-2 font-medium text-foreground">
+      <ul class="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {#each t.options as option, i (option.name)}
+          <li class="option">
+            <span class="num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <p class="text-lg font-semibold tracking-tight text-foreground">
               {option.name}
             </p>
-            <p class="text-sm leading-relaxed text-muted-foreground">{option.about}</p>
+            <p class="text-[15px] leading-relaxed text-foreground/75">{option.about}</p>
           </li>
         {/each}
       </ul>
@@ -318,7 +319,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
+  <section class="rule">
     <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-24 text-center sm:py-32">
       <h2 class="text-4xl font-semibold leading-none tracking-tight text-foreground sm:text-6xl">
         {t.askAway}
@@ -339,19 +340,46 @@
 
   <CompareLinks kind="form" {locale} />
 
-  <SiteFooter class="mx-auto max-w-6xl px-4 pb-16 sm:px-6" />
+  <SiteFooter class="mx-auto max-w-[76rem] px-4 pb-16" />
 </div>
 
 <style>
+  /* A rule as wide as the page's content, like the footer's. */
+  .rule::before {
+    content: "";
+    display: block;
+    width: min(calc(100% - 2rem), 74rem);
+    height: 1px;
+    margin: 0 auto;
+    background: var(--border);
+  }
   /* The film sits in a frame like a window, lit from behind in the brand's blue. */
   .film {
     overflow: hidden;
-    border-radius: 1rem;
-    border: 1px solid var(--border);
+    border-radius: 1.25rem;
     background: var(--card);
     box-shadow:
-      0 1.5rem 4rem -1.5rem rgba(27, 77, 255, 0.35),
-      0 0.5rem 1.5rem -0.75rem rgba(0, 0, 0, 0.25);
+      0 1px 2px rgba(19, 20, 22, 0.05),
+      0 1.5rem 4rem -1.5rem rgba(27, 77, 255, 0.3),
+      0 0.75rem 2rem -1rem rgba(19, 20, 22, 0.22);
+  }
+  .option {
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    border-radius: 1.25rem;
+    background: var(--card);
+    padding: 1.4rem 1.5rem 1.6rem;
+    box-shadow:
+      0 1px 2px rgba(19, 20, 22, 0.05),
+      0 10px 28px -14px rgba(19, 20, 22, 0.18);
+  }
+  .num {
+    margin-bottom: 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
   }
   .film video {
     display: block;

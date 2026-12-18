@@ -4,6 +4,7 @@
   // narrow enough to read.
 
   import SiteFooter from "$lib/components/SiteFooter.svelte";
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import { cn } from "$lib/utils";
   import { page } from "$app/state";
   import { uiLocale } from "$lib/i18n/app.svelte";
@@ -16,10 +17,12 @@
     /** Shown under the tagline, e.g. "November 13, 2026". */
     updated?: string;
     current?: ComponentProps<typeof SiteFooter>["current"];
+    /** Something to try, between the title and the text. */
+    lead?: Snippet;
     children: Snippet;
   }
 
-  let { title, tagline, updated, current, children }: Props = $props();
+  let { title, tagline, updated, current, lead, children }: Props = $props();
 
   const c = $derived(chromeMessages[uiLocale(page.url.pathname)]);
 
@@ -68,23 +71,16 @@
 </script>
 
 <div class="bg-background text-foreground">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-14 sm:pt-20 pb-16 sm:pb-20">
-    <header class="max-w-3xl space-y-4 pb-10 sm:pb-14">
-      <h1
-        class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-none text-foreground"
-        style="letter-spacing: -0.035em"
-      >
-        {title}
-      </h1>
-      {#if tagline}
-        <p class="text-lg leading-relaxed text-muted-foreground">{tagline}</p>
-      {/if}
-      {#if updated}
-        <p class="text-sm text-muted-foreground">{c.lastUpdated(updated)}</p>
-      {/if}
-    </header>
+  <div class="mx-auto max-w-[76rem] px-4 pt-14 sm:pt-20 pb-16 sm:pb-20">
+    <div class="pb-10 sm:pb-14">
+      <PageTitle {title} {tagline} note={updated ? c.lastUpdated(updated) : undefined} />
+    </div>
 
-    <div class="grid gap-x-12 gap-y-8 border-t border-border pt-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    {#if lead}
+      <div class="pb-12 sm:pb-16">{@render lead()}</div>
+    {/if}
+
+    <div class="grid gap-x-12 gap-y-8 border-t border-border pt-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <nav aria-label={c.onThisPage} class="hidden lg:block">
         <div class="sticky top-24 space-y-3">
           <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.onThisPage}</p>
@@ -109,7 +105,7 @@
         </div>
       </nav>
 
-      <article bind:this={article} class="prose-page min-w-0 max-w-2xl">
+      <article bind:this={article} class="prose-page min-w-0 max-w-[46rem]">
         {@render children()}
       </article>
     </div>
@@ -128,10 +124,10 @@
     border-top: 1px solid var(--border);
   }
   .prose-page :global(h2) {
-    font-size: 1.375rem;
-    line-height: 1.2;
+    font-size: 1.625rem;
+    line-height: 1.15;
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
     scroll-margin-top: 6rem;
   }
   .prose-page :global(h3) {
@@ -139,8 +135,14 @@
     font-weight: 600;
     padding-top: 0.75rem;
   }
+  /* Darker and larger than the old pages: this is text to read. */
   .prose-page :global(p),
   .prose-page :global(li) {
+    font-size: 1.0625rem;
     line-height: 1.65;
+    color: color-mix(in srgb, var(--foreground) 82%, transparent);
+  }
+  .prose-page :global(strong) {
+    color: var(--foreground);
   }
 </style>

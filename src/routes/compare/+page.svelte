@@ -3,7 +3,7 @@
   // the comparisons that have a Dutch version.
   import { page } from "$app/state";
   import PageLayout from "$lib/components/PageLayout.svelte";
-  import PageHeader from "$lib/components/PageHeader.svelte";
+  import PageTitle from "$lib/components/v3/PageTitle.svelte";
   import Seo from "$lib/components/Seo.svelte";
   import SiteFooter from "$lib/components/SiteFooter.svelte";
   import { comparisons, type Comparison } from "$lib/compare/comparisons";
@@ -52,46 +52,152 @@
   {@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
 
-<PageLayout width="5xl">
-  <PageHeader title={t.title} tagline={t.tagline} />
+<PageLayout width="site">
+  <div class="t3 idx">
+    <PageTitle title={t.title} tagline={t.tagline} />
 
-  <div class="space-y-12">
-    <a
-      href={roundupPath(locale)}
-      class="block rounded-xl border border-border bg-card/60 p-5 transition-[border-color,background-color] duration-200 ease-out hover:bg-card focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <span class="text-xs font-medium text-muted-foreground">{roundupText[locale].group}</span>
-      <h2 class="mt-1 text-lg font-semibold text-foreground">{roundupText[locale].heading}</h2>
-      <p class="mt-1.5 text-sm text-muted-foreground leading-relaxed">{roundupText[locale].indexCard}</p>
+    <a class="card wide" href={roundupPath(locale)}>
+      <span class="kind">{roundupText[locale].group}</span>
+      <h2>{roundupText[locale].heading}</h2>
+      <p>{roundupText[locale].indexCard}</p>
+      <i class="arrow" aria-hidden="true"></i>
     </a>
+
     {#each groups as group (group.kind)}
-      <section class="space-y-4">
-        <h2 class="text-xl font-semibold tracking-tight text-foreground">{t.groups[group.kind]}</h2>
-        <ul class="grid gap-4 sm:grid-cols-2">
+      <section>
+        <h2 class="group">{t.groups[group.kind]}</h2>
+        <ul>
           {#each group.items as c (c.slug)}
             <li>
-              <a
-                href="{base}/{c.slug}"
-                class="group block h-full rounded-xl border border-border bg-card/60 p-5 transition-[border-color,background-color] duration-200 ease-out hover:border-border hover:bg-card focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <h3 class="text-lg font-semibold text-foreground">{c.heading}</h3>
-                <p class="mt-1.5 text-sm text-muted-foreground leading-relaxed">{c.summary}</p>
-                <span class="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-2">
-                  {t.read}
-                </span>
+              <a class="card" href="{base}/{c.slug}" aria-label="{c.heading}. {t.read}">
+                <span class="kind">Tessil vs</span>
+                <h3>{c.shortName}</h3>
+                <p>{c.summary}</p>
+                <i class="arrow" aria-hidden="true"></i>
               </a>
             </li>
           {/each}
         </ul>
       </section>
     {/each}
-  </div>
 
-  <p class="mt-10 text-sm text-muted-foreground">
-    {t.newBefore}
-    <a href={hrefFor("/", locale)} class="text-primary underline underline-offset-2">{t.send}</a>{t.newMiddle}
-    <a href={hrefFor("/security", locale)} class="text-primary underline underline-offset-2">{t.security}</a>.
-  </p>
+    <p class="new">
+      {t.newBefore}
+      <a href={hrefFor("/", locale)}>{t.send}</a>{t.newMiddle}
+      <a href={hrefFor("/security", locale)}>{t.security}</a>.
+    </p>
+  </div>
 
   <SiteFooter />
 </PageLayout>
+
+<style>
+  .idx {
+    color: var(--t-ink);
+  }
+  section {
+    display: grid;
+    gap: 1rem 3rem;
+    margin-top: 1rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--t-hair-2);
+  }
+  section + section {
+    margin-top: 3rem;
+  }
+  .group {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  ul {
+    display: grid;
+    gap: 1rem;
+  }
+  .card {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 20px;
+    background: var(--t-panel);
+    box-shadow: var(--t-shadow);
+    padding: 1.5rem 3.5rem 1.6rem 1.6rem;
+    transition: transform 200ms var(--t-move);
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .card.wide {
+    margin: 3rem 0 3rem;
+    padding: 2rem 4rem 2rem 2rem;
+  }
+  .kind {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--t-ink-3);
+  }
+  .card h2,
+  .card h3 {
+    margin-top: 0.15rem;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .card.wide h2 {
+    font-size: 30px;
+    max-width: 40rem;
+  }
+  .card p {
+    margin-top: 0.6rem;
+    max-width: 34rem;
+    font-size: 15.5px;
+    line-height: 1.5;
+    color: var(--t-ink-2);
+  }
+  /* An arrow drawn from two strokes. */
+  .arrow {
+    position: absolute;
+    top: 1.7rem;
+    right: 1.6rem;
+    width: 9px;
+    height: 9px;
+    border: solid var(--t-ink-3);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition:
+      transform 200ms var(--t-move),
+      border-color 200ms;
+  }
+  .new {
+    margin-top: 3.5rem;
+    font-size: 16px;
+    color: var(--t-ink-2);
+  }
+  .new a {
+    color: var(--t-blue);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @media (min-width: 640px) {
+    ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    section {
+      grid-template-columns: 18rem 1fr;
+    }
+  }
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-2px);
+    }
+    .card:hover .arrow {
+      transform: translateX(4px) rotate(45deg);
+      border-color: var(--t-blue);
+    }
+  }
+</style>

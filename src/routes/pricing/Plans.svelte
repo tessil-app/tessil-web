@@ -290,7 +290,7 @@
     line-height: 1.45;
   }
   .wrap {
-    max-width: 72rem;
+    max-width: 76rem;
     margin-inline: auto;
     padding: 0 max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
   }
@@ -654,19 +654,45 @@
     gap: 12px;
   }
   .same div {
+    position: relative;
     display: grid;
-    gap: 3px;
+    gap: 6px;
     align-content: start;
-    padding: 16px;
-    border-radius: 16px;
-    box-shadow: inset 0 0 0 1px var(--t-hair);
+    padding: 22px 22px 24px 50px;
+    border-radius: 20px;
+    background: var(--t-panel);
+    box-shadow: var(--t-shadow);
+  }
+  /* A ticked square, as on the homepage. */
+  .same div::before {
+    content: "";
+    position: absolute;
+    left: 22px;
+    top: 24px;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--t-green-mark);
+  }
+  .same div::after {
+    content: "";
+    position: absolute;
+    left: 28.5px;
+    top: 27px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(40deg);
   }
   .same b {
-    font-size: 14.5px;
-    font-weight: 560;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
   .same span {
-    font-size: 13px;
+    font-size: 15px;
+    line-height: 1.45;
     color: var(--t-ink-2);
   }
 

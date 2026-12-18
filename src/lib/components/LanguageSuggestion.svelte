@@ -36,7 +36,7 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
 
 {#if dutchPath && wantsDutch && !decided}
   <div class="border-b border-border bg-secondary" lang="nl">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2 text-sm sm:px-6">
+    <div class="mx-auto flex max-w-[76rem] items-center justify-between gap-3 px-4 py-2 text-sm">
       <p class="text-foreground">
         {t.suggestion}
         <a

@@ -3,17 +3,24 @@
   import type { Snippet } from "svelte";
 
   interface Props {
-    width?: "2xl" | "3xl" | "5xl";
+    width?: "2xl" | "3xl" | "5xl" | "site";
     class?: string;
     children: Snippet;
   }
 
   let { width = "2xl", class: className, children }: Props = $props();
 
-  // "5xl" is the site width (max-w-6xl), the same as the header, so wide
-  // pages line up with the logo. 2xl/3xl are for text and form pages.
+  // "site" is the width of every public page, the homepage included. "5xl" is
+  // the dashboard's. Both match the header there, so pages line up with the
+  // logo. 2xl/3xl are for text and form pages.
   const widthClass = $derived(
-    width === "5xl" ? "max-w-6xl sm:px-6" : width === "3xl" ? "max-w-3xl" : "max-w-2xl",
+    width === "site"
+      ? "max-w-[76rem]"
+      : width === "5xl"
+        ? "max-w-6xl sm:px-6"
+        : width === "3xl"
+          ? "max-w-3xl"
+          : "max-w-2xl",
   );
 </script>
 

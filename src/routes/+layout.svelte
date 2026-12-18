@@ -34,7 +34,7 @@
   import NavLinks from "$lib/components/v3/NavLinks.svelte";
   import { readChosenLocale, rememberLocale, uiLocale } from "$lib/i18n/app.svelte";
   import { HTML_LANG, localeFromPath } from "$lib/i18n/locale";
-import { canonicalPath, hrefFor } from "$lib/i18n/paths";
+import { hrefFor } from "$lib/i18n/paths";
   import { chromeMessages } from "$lib/i18n/messages/chrome";
   import { sendMessages } from "$lib/i18n/messages/send";
   import "../app.css";
@@ -161,11 +161,10 @@ import { canonicalPath, hrefFor } from "$lib/i18n/paths";
   });
 
   // The header is as wide as the page under it, so the logo sits on the
-  // content's left edge. These pages are wider than the rest.
-  const headerWidth = $derived.by(() => {
-    const path = canonicalPath($page.url.pathname);
-    return path === "/" || path === "/design" ? "max-w-[77rem]" : path === "/pricing" ? "max-w-[73rem]" : "max-w-6xl";
-  });
+  // content's left edge. Public pages share one width; the dashboard is narrower.
+  const headerWidth = $derived(
+    /^\/(dashboard|setup)(\/|$)/.test($page.url.pathname) ? "max-w-6xl" : "max-w-[77rem]",
+  );
   // A form or an upload page belongs to its owner: no menu of ours on it.
   const guestPage = $derived(/^\/(f|p)\//.test($page.url.pathname));
 
