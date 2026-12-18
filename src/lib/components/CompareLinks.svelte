@@ -17,8 +17,8 @@
 </script>
 
 {#if items.length > 0}
-  <section class="border-t border-border" aria-labelledby="compare-links">
-    <div class="mx-auto max-w-[76rem] px-4 py-12">
+  <section aria-labelledby="compare-links">
+    <div class="mx-auto max-w-[76rem] px-4 pb-14">
       <h2 id="compare-links" class="text-sm font-medium text-muted-foreground">{t.related[kind]}</h2>
       <ul class="mt-4 flex flex-wrap gap-2">
         {#each items as c (c.slug)}

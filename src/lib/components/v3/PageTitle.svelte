@@ -1,6 +1,5 @@
 <script lang="ts">
-  // The opening of a public page: one large title, one sentence beside it
-  // when there is room, under it otherwise.
+  // The opening of a public page: one large title with one sentence under it.
   import "./tokens.css";
 
   interface Props {
@@ -26,8 +25,7 @@
 <style>
   .head {
     display: grid;
-    gap: 1.25rem 3rem;
-    align-items: end;
+    gap: 1.25rem;
     color: var(--t-ink);
   }
   h1 {
@@ -38,7 +36,7 @@
     text-wrap: balance;
   }
   .tag {
-    max-width: 32rem;
+    max-width: 38rem;
     font-size: 19px;
     line-height: 1.45;
     color: var(--t-ink-2);
@@ -47,10 +45,5 @@
     margin-top: 0.6rem;
     font-size: 14px;
     color: var(--t-ink-3);
-  }
-  @media (min-width: 900px) {
-    .head {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
-    }
   }
 </style>

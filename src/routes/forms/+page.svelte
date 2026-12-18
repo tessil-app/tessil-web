@@ -148,7 +148,7 @@
   </section>
 
   <!-- Two sides of the same answers. -->
-  <section class="border-t border-border">
+  <section class="rule">
     <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-4">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
@@ -235,7 +235,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
+  <section class="rule">
     <div class="mx-auto grid max-w-[76rem] gap-12 px-4 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center">
       <div class="space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
@@ -282,7 +282,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
+  <section class="rule">
     <div class="mx-auto max-w-[76rem] px-4 py-20 sm:py-28">
       <div class="max-w-2xl space-y-5">
         <h2 class="text-3xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
@@ -319,7 +319,7 @@
     </div>
   </section>
 
-  <section class="border-t border-border">
+  <section class="rule">
     <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-24 text-center sm:py-32">
       <h2 class="text-4xl font-semibold leading-none tracking-tight text-foreground sm:text-6xl">
         {t.askAway}
@@ -344,6 +344,15 @@
 </div>
 
 <style>
+  /* A rule as wide as the page's content, like the footer's. */
+  .rule::before {
+    content: "";
+    display: block;
+    width: min(calc(100% - 2rem), 74rem);
+    height: 1px;
+    margin: 0 auto;
+    background: var(--border);
+  }
   /* The film sits in a frame like a window, lit from behind in the brand's blue. */
   .film {
     overflow: hidden;
