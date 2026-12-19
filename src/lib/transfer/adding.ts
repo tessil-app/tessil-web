@@ -66,6 +66,7 @@ export async function sendAddition(opts: {
   const { checkFileType } = await import("$lib/upload/fileTypeCheck");
   const { uploadEncryptedStreamMultipart } = await import("$lib/upload/multipart");
   const { runFiles } = await import("$lib/upload/pool");
+  const { sendThumb } = await import("$lib/media/thumb");
 
   for (const file of opts.files) {
     const blocked = await checkFileType(file);
@@ -101,6 +102,7 @@ export async function sendAddition(opts: {
           fileIv: encryptor.ivB64,
           size: encryptor.size,
         });
+        const thumb = sendThumb(api, { transferId: started.transferId, fileId: init.fileId, file, key, signal });
         await uploadEncryptedStreamMultipart({
           uploadId: init.uploadId,
           fileId: init.fileId,
@@ -111,6 +113,7 @@ export async function sendAddition(opts: {
           signal,
           onProgress: (p) => opts.onProgress?.(i, p.percent),
         });
+        await thumb;
         opts.onProgress?.(i, 100);
         done[i] = {
           id: init.fileId,

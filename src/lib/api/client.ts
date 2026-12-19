@@ -57,6 +57,8 @@ export interface FileInfo {
   /** Someone with the link added this file, and when. */
   added?: boolean;
   addedAt?: string;
+  /** The sender's browser stored an encrypted preview. Absent from an older server. */
+  thumb?: boolean;
 }
 
 export interface TransferMetadata {
@@ -513,6 +515,33 @@ export class ApiClient {
       method: "POST",
       body: JSON.stringify(data),
     });
+  }
+
+  // A file's encrypted preview goes up as one part of its own small upload.
+  async initThumb(data: {
+    transferId: string;
+    fileId: string;
+    size: number;
+  }): Promise<{ uploadId: string; partUrls: { partNumber: number; url: string; contentLength: number }[] }> {
+    return this.request("/api/upload/thumb/init", { method: "POST", body: JSON.stringify(data) });
+  }
+
+  async completeThumb(data: {
+    transferId: string;
+    fileId: string;
+    parts: { partNumber: number; etag: string }[];
+  }): Promise<{ fileId: string }> {
+    return this.request("/api/upload/thumb/complete", { method: "POST", body: JSON.stringify(data) });
+  }
+
+  /** Links to a transfer's previews. Fetching them counts as no download. */
+  async getThumbs(
+    transferId: string,
+    accessToken?: string,
+  ): Promise<{ thumbs: { fileId: string; url: string; expiresAt: string }[] }> {
+    const headers: Record<string, string> = {};
+    if (accessToken) headers["X-Transfer-Token"] = accessToken;
+    return this.request(`/api/download/transfer/${transferId}/thumbs`, { headers });
   }
 
   async abortMultipartUpload(data: AbortMultipartUploadRequest): Promise<void> {

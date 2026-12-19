@@ -10,6 +10,7 @@
   import { checkFileType } from "$lib/upload/fileTypeCheck";
   import { holdWhileUploading } from "$lib/upload/keepAwake";
   import { uploadEncryptedStreamMultipart } from "$lib/upload/multipart";
+  import { sendThumb } from "$lib/media/thumb";
   import { runFiles } from "$lib/upload/pool";
   import Alert from "$lib/components/Alert.svelte";
   import Button from "$lib/components/Button.svelte";
@@ -435,6 +436,15 @@
                 size: encryptor.size,
               });
 
+              // The preview goes up beside the file, and never holds it up.
+              const thumb = sendThumb(api, {
+                transferId: transfer.transferId,
+                fileId: initResponse.fileId,
+                file,
+                key,
+                signal: fileSignal,
+              });
+
               await uploadEncryptedStreamMultipart({
                 uploadId: initResponse.uploadId,
                 fileId: initResponse.fileId,
@@ -463,6 +473,7 @@
                 },
               });
 
+              await thumb;
               uploadStore.setFileStatus(i, "complete", 100);
             } catch (err) {
               if ((err as DOMException)?.name !== "AbortError") {
