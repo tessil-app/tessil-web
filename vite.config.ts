@@ -1,11 +1,12 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { pdfAssets } from './scripts/pdf-assets';
 
 const API_TARGET = process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:3000';
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	plugins: [tailwindcss(), sveltekit(), pdfAssets()],
 	resolve: {
 		// phosphor-icons-svelte declares only the "svelte" export condition.
 		// Make sure both the dev-server resolver and pre-bundling honor it.

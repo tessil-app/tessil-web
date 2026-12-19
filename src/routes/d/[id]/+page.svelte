@@ -321,9 +321,9 @@
     return fresh.downloadUrl;
   }
 
-  // ── looking at pictures and short films without saving them ──
+  // ── looking at pictures, short films and PDFs without saving them ──
   let viewer = $state<Lightbox | null>(null);
-  let views = $state<Record<string, { url?: string; loading?: boolean; progress?: number; failed?: boolean }>>({});
+  let views = $state<Record<string, { url?: string; data?: Blob; loading?: boolean; progress?: number; failed?: boolean }>>({});
   const blobs = new Map<string, Blob>();
   const viewable = $derived(files.filter((f) => viewKind(f.name, f.mimeType, f.size) !== null));
   const viewItems = $derived<ViewItem[]>(
@@ -350,6 +350,7 @@
     failed: t.viewFailed,
     of: t.viewOf,
     player: { play: t.viewPlay, pause: t.viewPause, mute: t.viewMute, unmute: t.viewUnmute, full: t.viewFull, seek: t.viewSeek },
+    pdf: { page: t.viewPage, zoomIn: t.viewZoomIn, zoomOut: t.viewZoomOut },
   });
 
   // Previews the sender's browser stored: fetched once, unlocked here.
@@ -444,7 +445,7 @@
       // Typed by us, never by the sender, so nothing is shown as a page.
       const blob = new Blob([plain], { type: kind.type });
       blobs.set(file.id, blob);
-      views[file.id] = { url: URL.createObjectURL(blob) };
+      views[file.id] = { url: URL.createObjectURL(blob), data: blob };
     } catch {
       views[file.id] = { failed: true };
     }
@@ -714,7 +715,7 @@
                     {@const ext = file.name.includes(".") ? file.name.split(".").pop()!.slice(0, 4) : ""}
                     <li>
                       {#if kind}
-                        <button type="button" class="tile" data-view={file.id} aria-label={t.viewFile(file.name)} onclick={() => openView(file)}>
+                        <button type="button" class="tile" class:paper={kind.kind === "pdf"} data-view={file.id} aria-label={t.viewFile(file.name)} onclick={() => openView(file)}>
                           {#if thumbs[file.id]}<img src={thumbs[file.id]} alt="" />{:else}<span class="ext">{ext}</span>{/if}
                           {#if kind.kind === "vid"}<i class="play" aria-hidden="true"><i></i></i>{/if}
                         </button>
@@ -935,6 +936,14 @@
     height: 100%;
     object-fit: cover;
     transition: transform 400ms var(--t-move);
+  }
+  /* A page is shown whole, lying on the tile. */
+  .tile.paper img {
+    inset: 9%;
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16));
   }
   .tile .ext {
     font-size: 11px;

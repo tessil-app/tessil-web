@@ -2,7 +2,7 @@
 // encrypted under the transfer's key before it leaves. The server stores
 // ciphertext beside the file and cannot tell what it shows.
 
-import { mediaKind } from "$lib/download/viewable";
+import { mediaKind, PDF_LIMIT } from "$lib/download/viewable";
 
 export const THUMB_SIDE = 480;
 /** What the server takes, encrypted. */
@@ -61,14 +61,30 @@ async function frameOf(file: File, type: string): Promise<Drawable> {
   return { source: video, width: video.videoWidth, height: video.videoHeight, done };
 }
 
+// The first page. The reader is only fetched when a PDF is sent.
+async function pageOf(file: File): Promise<Drawable> {
+  const { openPdf } = await import("$lib/pdf/reader");
+  const doc = await openPdf(file);
+  try {
+    const size = await doc.size(1);
+    const width = Math.round((THUMB_SIDE * 2 * size.width) / Math.max(size.width, size.height));
+    const canvas = await doc.render(1, { width, ratio: 1 });
+    return { source: canvas, width: canvas.width, height: canvas.height, done: () => void doc.close() };
+  } catch (err) {
+    void doc.close();
+    throw err;
+  }
+}
+
 /** A JPEG of at most THUMB_SIDE on its long side, or null when none can be made. */
 export async function makeThumb(file: File): Promise<Blob | null> {
   const kind = mediaKind(file.name);
   if (!kind || typeof document === "undefined") return null;
   if (kind.kind === "img" && file.size > PICTURE_LIMIT) return null;
+  if (kind.kind === "pdf" && file.size >= PDF_LIMIT) return null;
   let drawn: Drawable | null = null;
   try {
-    drawn = kind.kind === "img" ? await pictureOf(file, kind.type) : await frameOf(file, kind.type);
+    drawn = kind.kind === "img" ? await pictureOf(file, kind.type) : kind.kind === "vid" ? await frameOf(file, kind.type) : await pageOf(file);
     if (!drawn.width || !drawn.height) return null;
     for (const [side, quality] of [
       [THUMB_SIDE, 0.72],
