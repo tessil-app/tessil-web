@@ -19,16 +19,20 @@
   }
   let { data, label, labels }: Props = $props();
 
-  const ZOOMS = [1, 1.5, 2, 3];
-  const WIDEST = 920;
+  // Times the size at which the first page shows whole.
+  const ZOOMS = [1, 1.5, 2, 3, 4];
   let doc: PdfDoc | null = null;
   let sizes = $state<PdfSize[]>([]);
   let failed = $state(false);
   let zoom = $state(0);
-  let room = $state(0);
+  let room = $state({ width: 0, height: 0 });
   let now = $state(1);
   let scroller = $state<HTMLElement | null>(null);
-  const width = $derived(Math.round(Math.min(room, WIDEST) * ZOOMS[zoom]));
+  const whole = $derived.by(() => {
+    const first = sizes[0];
+    return first ? Math.min(room.width, (room.height * first.width) / first.height) : room.width;
+  });
+  const width = $derived(Math.round(whole * ZOOMS[zoom]));
 
   const seen = new Map<number, HTMLElement>();
   const drawn = new Map<number, { width: number; stop: AbortController }>();
@@ -106,7 +110,8 @@
   onMount(() => {
     let gone = false;
     const el = scroller!;
-    const measure = () => (room = Math.max(0, el.clientWidth - 24));
+    // Less the padding, and the tools under the page.
+    const measure = () => (room = { width: Math.max(0, el.clientWidth - 24), height: Math.max(0, el.clientHeight - 68) });
     measure();
     const sizer = new ResizeObserver(measure);
     sizer.observe(el);
