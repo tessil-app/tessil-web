@@ -689,17 +689,20 @@
             {#if anyDownloading}
               <div transition:unfold><V3ProgressLine value={overallDownloadProgress / 100} thick label={v3Title} /></div>
             {/if}
-            {#if hasThumbs}
+            {#if viewable.length > 0}
               <div class="modes" transition:unfold>
-                <V3Segmented
-                  label={t.viewMode}
-                  size="sm"
-                  bind:value={mode}
-                  options={[
-                    { value: "list", label: t.viewList },
-                    { value: "squares", label: t.viewSquares },
-                  ]}
-                />
+                <p class="hint">{t.viewHint}</p>
+                {#if hasThumbs}
+                  <V3Segmented
+                    label={t.viewMode}
+                    size="sm"
+                    bind:value={mode}
+                    options={[
+                      { value: "list", label: t.viewList },
+                      { value: "squares", label: t.viewSquares },
+                    ]}
+                  />
+                {/if}
               </div>
             {/if}
             <div class="area" bind:this={area}>
@@ -892,7 +895,16 @@
   }
   .modes {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--t-ink-2, var(--t-ink));
+    text-align: left;
   }
   .tiles {
     display: grid;
