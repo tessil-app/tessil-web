@@ -80,6 +80,8 @@ async function pageOf(file: File): Promise<Drawable> {
 export async function makeThumb(file: File): Promise<Blob | null> {
   const kind = mediaKind(file.name);
   if (!kind || typeof document === "undefined") return null;
+  // Sound and text have nothing to show.
+  if (kind.kind !== "img" && kind.kind !== "vid" && kind.kind !== "pdf") return null;
   if (kind.kind === "img" && file.size > PICTURE_LIMIT) return null;
   if (kind.kind === "pdf" && file.size >= PDF_LIMIT) return null;
   let drawn: Drawable | null = null;

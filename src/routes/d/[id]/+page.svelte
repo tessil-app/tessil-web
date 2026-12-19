@@ -321,7 +321,7 @@
     return fresh.downloadUrl;
   }
 
-  // ── looking at pictures, short films and PDFs without saving them ──
+  // ── looking at files without saving them ──
   let viewer = $state<Lightbox | null>(null);
   let views = $state<Record<string, { url?: string; data?: Blob; loading?: boolean; progress?: number; failed?: boolean }>>({});
   const blobs = new Map<string, Blob>();
@@ -351,6 +351,7 @@
     of: t.viewOf,
     player: { play: t.viewPlay, pause: t.viewPause, mute: t.viewMute, unmute: t.viewUnmute, full: t.viewFull, seek: t.viewSeek },
     pdf: { page: t.viewPage, zoomIn: t.viewZoomIn, zoomOut: t.viewZoomOut },
+    rows: t.viewRows,
   });
 
   // Previews the sender's browser stored: fetched once, unlocked here.

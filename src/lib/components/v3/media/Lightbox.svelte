@@ -5,10 +5,10 @@
     /** Under the name, e.g. a size. */
     meta: string;
     ext: string;
-    kind: "img" | "vid" | "pdf";
+    kind: "img" | "vid" | "pdf" | "snd" | "txt";
     /** An object URL once the file is decrypted. */
     url?: string;
-    /** The decrypted file itself, which a PDF is read from. */
+    /** The decrypted file itself, which a PDF or text is read from. */
     data?: Blob;
     /** A small preview, shown until the file itself is there. */
     thumb?: string;
@@ -28,15 +28,17 @@
     of: (n: number, total: number) => string;
     player: { play: string; pause: string; mute: string; unmute: string; full: string; seek: string };
     pdf: { page: (n: number, total: number) => string; zoomIn: string; zoomOut: string };
+    rows: (n: number) => string;
   }
 </script>
 
 <script lang="ts">
-  // Pictures, films and PDFs of a transfer, one at a time, over the page.
+  // The files of a transfer that can be shown, one at a time, over the page.
   import "../tokens.css";
   import { tick } from "svelte";
   import Player from "./Player.svelte";
   import PdfView from "./PdfView.svelte";
+  import TextView from "./TextView.svelte";
 
   interface Props {
     items: ViewItem[];
@@ -125,7 +127,7 @@
   let downX = 0;
   function swipe(e: PointerEvent) {
     const dx = e.clientX - downX;
-    if (items.length > 1 && Math.abs(dx) > 56 && !(e.target as HTMLElement).closest(".bar, .pdf")) go(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    if (items.length > 1 && Math.abs(dx) > 56 && !(e.target as HTMLElement).closest(".bar, .pdf, .text")) go(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
   }
   function keys(e: KeyboardEvent) {
     if (at < 0) return;
@@ -153,7 +155,7 @@
       <button class="lite x" type="button" bind:this={shut} onclick={close}>{labels.close}</button>
     </header>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="stage" class:free={cur.kind === "pdf" && !!cur.data} onpointerdown={(e) => (downX = e.clientX)} onpointerup={swipe}>
+    <div class="stage" class:free={(cur.kind === "pdf" || cur.kind === "txt") && !!cur.data} onpointerdown={(e) => (downX = e.clientX)} onpointerup={swipe}>
       <button class="nav" type="button" aria-label={labels.previous} onclick={() => go(at - 1, -1)}><i class="chev l"></i></button>
       {#key cur.id}
         <div class="fit" bind:this={fit} use:slide>
@@ -177,8 +179,10 @@
             </div>
           {:else if cur.kind === "pdf" && cur.data}
             <PdfView data={cur.data} label={cur.name} labels={{ ...labels.pdf, failed: labels.failed }} />
-          {:else if cur.kind === "vid"}
-            <Player src={cur.url} label={cur.name} labels={labels.player} />
+          {:else if cur.kind === "txt" && cur.data}
+            <TextView data={cur.data} label={cur.name} table={["csv", "tsv"].includes(cur.ext.toLowerCase())} labels={{ failed: labels.failed, rows: labels.rows }} />
+          {:else if cur.kind === "vid" || cur.kind === "snd"}
+            <Player src={cur.url} label={cur.name} sound={cur.kind === "snd"} labels={labels.player} />
           {:else}
             <img src={cur.url} alt={cur.name} />
           {/if}
@@ -305,7 +309,7 @@
     pointer-events: none;
     touch-action: pan-y;
   }
-  /* A PDF scrolls both ways, so a sideways drag does not change file. */
+  /* A PDF or a table scrolls both ways, so a sideways drag does not change file. */
   .stage.free {
     touch-action: auto;
   }
@@ -331,6 +335,9 @@
   }
   .fit :global(.player) {
     width: min(100%, calc((100svh - 11rem) * 1.6));
+  }
+  .fit :global(.player.sound) {
+    width: min(100%, 32rem);
   }
   .fit :global(.pdf) {
     height: calc(100svh - 10rem);

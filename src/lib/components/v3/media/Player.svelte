@@ -1,16 +1,19 @@
 <script lang="ts">
-  // Our own video player: the browser decodes, the controls are ours.
+  // Our own player for films and sound: the browser decodes, the controls are ours.
   import "../tokens.css";
 
   interface Props {
     src: string;
     /** What the film is, for screen readers. */
     label: string;
+    /** Sound only: no picture, and the controls stay. */
+    sound?: boolean;
     labels?: { play: string; pause: string; mute: string; unmute: string; full: string; seek: string };
   }
   let {
     src,
     label,
+    sound = false,
     labels = { play: "Play", pause: "Pause", mute: "Mute", unmute: "Sound on", full: "Full screen", seek: "Position" },
   }: Props = $props();
 
@@ -38,14 +41,14 @@
   function wake() {
     quiet = false;
     clearTimeout(timer);
-    timer = setTimeout(() => (quiet = !paused), 2200);
+    timer = setTimeout(() => (quiet = !paused && !sound), 2200);
   }
   function keys(e: KeyboardEvent) {
     if (e.key === " " || e.key === "k") toggle();
     else if (e.key === "ArrowRight") seek(time + 5);
     else if (e.key === "ArrowLeft") seek(time - 5);
     else if (e.key === "m") muted = !muted;
-    else if (e.key === "f") full();
+    else if (e.key === "f" && !sound) full();
     else return;
     e.preventDefault();
     e.stopPropagation();
@@ -61,6 +64,7 @@
 <div
   class="t3 player"
   class:quiet
+  class:sound
   bind:this={root}
   role="group"
   aria-label={label}
@@ -83,6 +87,8 @@
 
   {#if paused}
     <button class="big" type="button" aria-label={labels.play} onclick={toggle}><i class="tri"></i></button>
+  {:else if sound}
+    <span class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
   {/if}
 
   <div class="bar">
@@ -105,7 +111,7 @@
     <button type="button" class="ctl" aria-label={muted ? labels.unmute : labels.mute} aria-pressed={muted} onclick={() => (muted = !muted)}>
       <i class="spk" class:off={muted}></i>
     </button>
-    <button type="button" class="ctl" aria-label={labels.full} onclick={full}><i class="exp"></i></button>
+    {#if !sound}<button type="button" class="ctl" aria-label={labels.full} onclick={full}><i class="exp"></i></button>{/if}
   </div>
 </div>
 
@@ -265,6 +271,56 @@
       linear-gradient(#fff, #fff) 100% 100% / 5px 2px,
       linear-gradient(#fff, #fff) 100% 100% / 2px 5px;
     background-repeat: no-repeat;
+  }
+  /* Sound: a card with the play mark above the bar. */
+  .sound {
+    min-height: 11.5rem;
+    background: #17181c;
+  }
+  .sound video {
+    height: 0;
+  }
+  .sound .big {
+    translate: 0 -20px;
+  }
+  .waves {
+    position: absolute;
+    inset: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    pointer-events: none;
+  }
+  .waves i {
+    width: 5px;
+    height: 34px;
+    border-radius: 3px;
+    background: var(--t-blue);
+    transform-origin: 50% 50%;
+    animation: wave 900ms ease-in-out infinite alternate;
+  }
+  .waves i:nth-child(2) {
+    animation-delay: -300ms;
+  }
+  .waves i:nth-child(3) {
+    animation-delay: -650ms;
+  }
+  .waves i:nth-child(4) {
+    animation-delay: -150ms;
+  }
+  .waves i:nth-child(5) {
+    animation-delay: -500ms;
+  }
+  @keyframes wave {
+    from {
+      transform: scaleY(0.25);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .waves i {
+      animation: none;
+    }
   }
   @media (hover: hover) {
     .ctl:hover {
