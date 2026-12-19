@@ -143,7 +143,10 @@
     padding: 20px 22px 8px;
     background: var(--t-panel);
     border-radius: 14px 0 0 0;
-    clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+    /* The cut grows with the flap, so hovering folds the corner further. */
+    --cut: var(--fold);
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+    transition: clip-path 0.45s var(--t-move);
   }
   /* Margins, not a grid gap, so a part that folds away takes its space with it. */
   .body > :global(* + *) {
@@ -158,7 +161,7 @@
     width: var(--fold);
     height: var(--fold);
     transform-origin: 100% 0;
-    transition: transform 0.25s var(--t-move);
+    transition: transform 0.45s var(--t-move);
   }
   .fold {
     top: 0;
@@ -180,15 +183,21 @@
     clip-path: polygon(0 0, 100% 100%, 0 100%);
   }
   @media (hover: hover) {
+    .sheet:hover .body {
+      --cut: calc(var(--fold) * 1.45);
+    }
     .sheet:hover .fold,
     .sheet:hover .fold-shade {
-      transform: scale(1.14);
+      transform: scale(1.45);
     }
   }
   /* It opens further while a file is held over the page. */
+  .sheet.drag .body {
+    --cut: calc(var(--fold) * 1.7);
+  }
   .sheet.drag .fold,
   .sheet.drag .fold-shade {
-    transform: scale(1.42);
+    transform: scale(1.7);
   }
   .hem {
     display: block;
@@ -353,6 +362,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .body,
     .fold,
     .fold-shade,
     .stacked::before {

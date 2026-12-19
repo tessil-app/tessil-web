@@ -29,6 +29,11 @@
   import { unfold } from "$lib/components/v3/motion";
   import V3Notice from "$lib/components/v3/Notice.svelte";
   import { AddRefused, sendAddition } from "$lib/transfer/adding";
+  import Lightbox, { type ViewItem } from "$lib/components/v3/media/Lightbox.svelte";
+  import { viewKind } from "$lib/download/viewable";
+  import { openThumb } from "$lib/media/thumb";
+  import V3Segmented from "$lib/components/v3/Segmented.svelte";
+  import { untrack } from "svelte";
 
   type PageStatus = "loading" | "password_required" | "ready" | "error";
   type FileDownloadStatus = "idle" | "downloading" | "complete" | "error";
@@ -158,6 +163,7 @@
       });
     }
     files = decryptedFiles;
+    if (meta.files.some((f) => f.thumb)) void loadThumbs(meta.id, cryptoKey);
     canAdd = meta.canAdd === true;
     // Adding needs the key itself, to derive the token that proves the link.
     try {
@@ -315,9 +321,178 @@
     return fresh.downloadUrl;
   }
 
+  // ── looking at files without saving them ──
+  let viewer = $state<Lightbox | null>(null);
+  let views = $state<Record<string, { url?: string; data?: Blob; loading?: boolean; progress?: number; failed?: boolean }>>({});
+  const blobs = new Map<string, Blob>();
+  const viewable = $derived(files.filter((f) => viewKind(f.name, f.mimeType, f.size) !== null));
+  const viewItems = $derived<ViewItem[]>(
+    viewable.map((f) => {
+      const kind = viewKind(f.name, f.mimeType, f.size)!;
+      return {
+        id: f.id,
+        name: f.name,
+        meta: formatSize(f.size),
+        ext: f.name.includes(".") ? f.name.split(".").pop()!.slice(0, 4) : "",
+        kind: kind.kind,
+        thumb: thumbs[f.id],
+        ...views[f.id],
+      };
+    }),
+  );
+  const viewLabels = $derived({
+    save: t.viewSave,
+    close: t.viewClose,
+    previous: t.viewPrevious,
+    next: t.viewNext,
+    show: t.viewShow,
+    notLoaded: t.viewNotLoaded,
+    failed: t.viewFailed,
+    of: t.viewOf,
+    player: { play: t.viewPlay, pause: t.viewPause, mute: t.viewMute, unmute: t.viewUnmute, full: t.viewFull, seek: t.viewSeek },
+    pdf: { page: t.viewPage, zoomIn: t.viewZoomIn, zoomOut: t.viewZoomOut },
+    rows: t.viewRows,
+  });
+
+  // Previews the sender's browser stored: fetched once, unlocked here.
+  // They count as no download.
+  let thumbs = $state<Record<string, string>>({});
+  const hasThumbs = $derived(Object.keys(thumbs).length > 0);
+  let mode = $state<"list" | "squares">("list");
+  async function loadThumbs(id: string, cryptoKey: CryptoKey) {
+    try {
+      const { thumbs: links } = await api.getThumbs(id, accessToken ?? undefined);
+      await Promise.all(
+        links.map(async (link) => {
+          try {
+            const res = await fetch(link.url);
+            if (!res.ok) return;
+            const picture = await openThumb(new Uint8Array(await res.arrayBuffer()), cryptoKey);
+            thumbs[link.fileId] = URL.createObjectURL(picture);
+          } catch {
+            // A preview that does not open is left out.
+          }
+        }),
+      );
+    } catch {
+      // An older server, or none stored: the list is shown as before.
+    }
+  }
+
+  // Switching between list and squares: each file's mark moves from where
+  // it was to where it is now, and the sheet grows with it.
+  let col = $state<HTMLElement | null>(null);
+  let area = $state<HTMLElement | null>(null);
+  let was: { width: number; height: number; marks: Map<string, DOMRect> } | null = null;
+  const MOVE = "cubic-bezier(0.3, 0.7, 0, 1)";
+  $effect.pre(() => {
+    void mode;
+    if (!col || !area) return;
+    const marks = new Map<string, DOMRect>();
+    for (const el of area.querySelectorAll<HTMLElement>("[data-view]")) {
+      const r = el.getBoundingClientRect();
+      // The list stays in the page, hidden, while the squares show.
+      if (r.width) marks.set(el.dataset.view!, r);
+    }
+    was = { width: col.getBoundingClientRect().width, height: area.getBoundingClientRect().height, marks };
+  });
+  $effect(() => {
+    const squares = mode === "squares";
+    untrack(() => {
+      const from = was;
+      was = null;
+      if (!from || !col || !area || from.marks.size === 0) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (const el of [col, area]) for (const a of el.getAnimations()) a.cancel();
+      const opts = { duration: 440, easing: MOVE };
+      const width = col.getBoundingClientRect().width;
+      const height = area.getBoundingClientRect().height;
+      col.animate([{ width: `${from.width}px` }, { width: `${width}px` }], opts);
+      area.animate([{ height: `${from.height}px` }, { height: `${height}px` }], opts);
+      // Measured now, with the sheet back at the width it starts from.
+      let n = 0;
+      for (const el of area.querySelectorAll<HTMLElement>("[data-view]")) {
+        const a = from.marks.get(el.dataset.view!);
+        if (!a) continue;
+        const b = el.getBoundingClientRect();
+        if (!b.width) continue;
+        const s = a.width / b.width;
+        el.animate(
+          [
+            {
+              transformOrigin: "0 0",
+              transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`,
+              borderRadius: `${(squares ? 6 : 14) / s}px`,
+            },
+            { transformOrigin: "0 0", transform: "none", borderRadius: `${squares ? 14 : 6}px` },
+          ],
+          { ...opts, delay: Math.min(n++, 12) * 14, fill: "backwards" },
+        );
+      }
+    });
+  });
+
+  // Fetching a file to look at it spends a download, the same as saving it.
+  async function loadView(at: number) {
+    const file = viewable[at];
+    const kind = file && viewKind(file.name, file.mimeType, file.size);
+    if (!file || !kind || !key || views[file.id]?.url || views[file.id]?.loading) return;
+    views[file.id] = { loading: true, progress: 0 };
+    try {
+      const url = await downloadUrlFor(file.id);
+      const plain = await downloadAndDecrypt(url, file.fileIv, key, (p) => {
+        views[file.id] = { loading: true, progress: p.percent / 100 };
+      });
+      // Typed by us, never by the sender, so nothing is shown as a page.
+      const blob = new Blob([plain], { type: kind.type });
+      blobs.set(file.id, blob);
+      views[file.id] = { url: URL.createObjectURL(blob), data: blob };
+    } catch {
+      views[file.id] = { failed: true };
+    }
+  }
+  function openView(file: DecryptedFileInfo) {
+    const at = viewable.findIndex((f) => f.id === file.id);
+    if (at < 0) return;
+    void viewer?.open(at);
+    void loadView(at);
+  }
+  function saveView(at: number) {
+    const file = viewable[at];
+    const index = files.findIndex((f) => f.id === file?.id);
+    if (index < 0) return;
+    const blob = blobs.get(file.id);
+    if (!blob) return void downloadFile(index);
+    saveBlob(blob, file.name);
+    files[index].status = "complete";
+    files[index].progress = 100;
+  }
+  function saveBlob(blob: Blob, name: string) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  onMount(() => () => {
+    for (const v of Object.values(views)) if (v.url) URL.revokeObjectURL(v.url);
+    for (const url of Object.values(thumbs)) URL.revokeObjectURL(url);
+  });
+
   async function downloadFile(index: number) {
     const file = files[index];
     if (!key || file.status === "downloading") return;
+    // Already unlocked for viewing: no second fetch.
+    const seen = blobs.get(file.id);
+    if (seen) {
+      saveBlob(seen, file.name);
+      files[index].status = "complete";
+      files[index].progress = 100;
+      return;
+    }
 
     downloadSpeed = null;
     downloadEta = null;
@@ -373,14 +548,7 @@
         },
       );
 
-      const url = URL.createObjectURL(decryptedBlob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      saveBlob(decryptedBlob, file.name);
 
       files[index].status = "complete";
       files[index].progress = 100;
@@ -477,9 +645,19 @@
 
 <Seo title={t.seoTitle} robots="noindex" />
 
+<Lightbox
+  bind:this={viewer}
+  items={viewItems}
+  labels={viewLabels}
+  onwant={loadView}
+  onsave={saveView}
+  origin={(i) =>
+    [...document.querySelectorAll(`[data-view="${viewable[i]?.id}"]`)].map((el) => el.getBoundingClientRect()).find((r) => r.width > 0)}
+/>
+
 <div class="v3dl">
     <main>
-      <div class="col">
+      <div class="col" class:wide={mode === "squares" && hasThumbs} bind:this={col}>
         <V3Sheet mood={v3Mood} title={v3Title} sub={v3Sub}>
           {#snippet big()}
             {#if anyDownloading}{Math.floor(overallDownloadProgress)}<small>%</small>{:else if allComplete}{t.v3Done}{/if}
@@ -513,20 +691,84 @@
             {#if anyDownloading}
               <div transition:unfold><V3ProgressLine value={overallDownloadProgress / 100} thick label={v3Title} /></div>
             {/if}
-            <V3FileGroup>
-              {#each files as file, index (file.id)}
-                {@const row = v3Row(file)}
-                <V3FileRow name={file.name} meta={row.meta} state={row.state} mark={row.mark} progress={file.progress / 100}>
-                  {#snippet action()}
-                    {#if file.status === "idle" || file.status === "error"}
-                      <V3Button kind="plain" size="sm" icon aria-label={t.v3DownloadFile(file.name)} disabled={anyDownloading} onclick={() => downloadFile(index)}>
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 11.5 7M3 13.5h10" /></svg>
-                      </V3Button>
-                    {/if}
-                  {/snippet}
-                </V3FileRow>
-              {/each}
-            </V3FileGroup>
+            {#if viewable.length > 0}
+              <div class="modes" transition:unfold>
+                <p class="hint">{t.viewHint}</p>
+                {#if hasThumbs}
+                  <V3Segmented
+                    label={t.viewMode}
+                    size="sm"
+                    bind:value={mode}
+                    options={[
+                      { value: "list", label: t.viewList },
+                      { value: "squares", label: t.viewSquares },
+                    ]}
+                  />
+                {/if}
+              </div>
+            {/if}
+            <div class="area" bind:this={area}>
+              {#if mode === "squares" && hasThumbs}
+                <ul class="tiles">
+                  {#each files as file, index (file.id)}
+                    {@const row = v3Row(file)}
+                    {@const kind = viewKind(file.name, file.mimeType, file.size)}
+                    {@const ext = file.name.includes(".") ? file.name.split(".").pop()!.slice(0, 4) : ""}
+                    <li>
+                      {#if kind}
+                        <button type="button" class="tile" class:paper={kind.kind === "pdf"} data-view={file.id} aria-label={t.viewFile(file.name)} onclick={() => openView(file)}>
+                          {#if thumbs[file.id]}<img src={thumbs[file.id]} alt="" />{:else}<span class="ext">{ext}</span>{/if}
+                          {#if kind.kind === "vid"}<i class="play" aria-hidden="true"><i></i></i>{/if}
+                        </button>
+                      {:else}
+                        <div class="tile" data-view={file.id}>
+                          {#if thumbs[file.id]}<img src={thumbs[file.id]} alt="" />{:else}<span class="ext">{ext}</span>{/if}
+                        </div>
+                      {/if}
+                      <div class="under-tile">
+                        <span class="who">
+                          <b>{file.name}</b>
+                          <small class={row.state}>{row.mark ? `${row.meta} · ${row.mark}` : row.meta}</small>
+                        </span>
+                        {#if file.status === "idle" || file.status === "error"}
+                          <V3Button kind="plain" size="sm" icon aria-label={t.v3DownloadFile(file.name)} disabled={anyDownloading} onclick={() => downloadFile(index)}>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 11.5 7M3 13.5h10" /></svg>
+                          </V3Button>
+                        {/if}
+                      </div>
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+              <!-- Kept while the squares show, so its rows do not fold away and back. -->
+              <div class:away={mode === "squares" && hasThumbs}>
+                <V3FileGroup>
+                  {#each files as file, index (file.id)}
+                    {@const row = v3Row(file)}
+                    {@const canView = viewKind(file.name, file.mimeType, file.size) !== null}
+                    <V3FileRow
+                      name={file.name}
+                      meta={row.meta}
+                      state={row.state}
+                      mark={row.mark}
+                      progress={file.progress / 100}
+                      onview={canView ? () => openView(file) : undefined}
+                      viewLabel={t.viewFile(file.name)}
+                      viewId={file.id}
+                      thumb={thumbs[file.id]}
+                    >
+                      {#snippet action()}
+                        {#if file.status === "idle" || file.status === "error"}
+                          <V3Button kind="plain" size="sm" icon aria-label={t.v3DownloadFile(file.name)} disabled={anyDownloading} onclick={() => downloadFile(index)}>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8m0 0L4.5 7M8 10.5 11.5 7M3 13.5h10" /></svg>
+                          </V3Button>
+                        {/if}
+                      {/snippet}
+                    </V3FileRow>
+                  {/each}
+                </V3FileGroup>
+              </div>
+            </div>
             {#if canAdd && rawKey}
               <div class="add">
                 {#if adding.length > 0}
@@ -643,6 +885,153 @@
     width: min(34rem, 100%);
     display: grid;
     gap: 1.25rem;
+  }
+  .v3dl .col.wide {
+    width: min(48rem, 100%);
+  }
+  .area {
+    min-height: 0;
+  }
+  .away {
+    display: none;
+  }
+  .modes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--t-ink-2, var(--t-ink));
+    text-align: left;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .tiles li {
+    min-width: 0;
+    display: grid;
+    align-content: start;
+    gap: 6px;
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--t-sink);
+    will-change: transform;
+  }
+  .tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms var(--t-move);
+  }
+  /* A page is shown whole, lying on the tile. */
+  .tile.paper img {
+    inset: 9%;
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.16));
+  }
+  .tile .ext {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--t-ink-2);
+  }
+  button.tile:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+  }
+  .tile .play {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--t-blue);
+    transition: transform 200ms var(--t-move);
+  }
+  .tile .play i {
+    margin-left: 3px;
+    border-left: 11px solid #fff;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+  }
+  .under-tile {
+    display: flex;
+    align-items: start;
+    gap: 4px;
+    animation: tile-in 260ms 160ms ease-out both;
+  }
+  .under-tile .who {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+  }
+  .under-tile b {
+    font-size: 13px;
+    font-weight: 520;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .under-tile small {
+    font-size: 12px;
+    color: var(--t-ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .under-tile small.sent {
+    color: var(--t-green);
+  }
+  .under-tile small.stopped {
+    color: var(--t-red);
+  }
+  @keyframes tile-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) {
+    button.tile:hover img {
+      transform: scale(1.05);
+    }
+    button.tile:hover .play {
+      transform: scale(1.08);
+    }
+  }
+  @media (max-width: 760px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    .tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .under-tile {
+      animation: none;
+    }
   }
   .v3dl .gate {
     display: grid;
