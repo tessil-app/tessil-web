@@ -353,7 +353,8 @@
     height: 19px;
     padding: 0 6px;
     border-radius: 5px;
-    background: var(--t-green-mark);
+    /* Deeper than the mark, so white words on it can be read. */
+    background: #137f4e;
     color: #fff;
     font-size: 11px;
     font-weight: 600;
@@ -435,7 +436,7 @@
     gap: 7px;
     min-height: 19px;
     font-size: 12.5px;
-    opacity: 0.78;
+    color: color-mix(in srgb, currentColor 78%, transparent);
   }
   .plan > p {
     font-size: 14px;
