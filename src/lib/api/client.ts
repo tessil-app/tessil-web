@@ -371,17 +371,50 @@ export class ApiError extends Error {
   status: number;
   code?: string;
   upgradeUrl?: string;
+  /** Seconds until the server takes this request again, on a 429. */
+  retryAfter?: number;
 
   constructor(
     message: string,
     status: number,
-    extras: { code?: string; upgradeUrl?: string } = {},
+    extras: { code?: string; upgradeUrl?: string; retryAfter?: number } = {},
   ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = extras.code;
     this.upgradeUrl = extras.upgradeUrl;
+    this.retryAfter = extras.retryAfter;
+  }
+}
+
+// The limits per minute are there to spread requests out. Sending or saving
+// many small files runs into them, so wait for the next minute and go on.
+// Longer limits (a day, a month) are for the person to hear about.
+const MINUTE_LIMIT_S = 60;
+const MINUTE_LIMIT_TRIES = 10;
+
+async function waitOutMinuteLimit<T>(send: () => Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await send();
+    } catch (err) {
+      const wait = err instanceof ApiError && err.status === 429 ? err.retryAfter : undefined;
+      if (wait === undefined || wait > MINUTE_LIMIT_S || attempt >= MINUTE_LIMIT_TRIES) throw err;
+      await new Promise<void>((resolve, reject) => {
+        const stop = () => {
+          clearTimeout(timer);
+          reject(new DOMException("aborted", "AbortError"));
+        };
+        // Spread out, so files waiting together do not all ask at once.
+        const timer = setTimeout(() => {
+          signal?.removeEventListener("abort", stop);
+          resolve();
+        }, wait * 1000 + Math.random() * 1000);
+        if (signal?.aborted) stop();
+        else signal?.addEventListener("abort", stop, { once: true });
+      });
+    }
   }
 }
 
@@ -449,6 +482,7 @@ export class ApiClient {
         code: typeof body.code === "string" ? body.code : undefined,
         upgradeUrl:
           typeof body.upgradeUrl === "string" ? body.upgradeUrl : undefined,
+        retryAfter: Number(response.headers.get("Retry-After")) || undefined,
       });
     }
 
@@ -499,11 +533,12 @@ export class ApiClient {
 
   async initMultipartUpload(
     data: InitMultipartUploadRequest,
+    signal?: AbortSignal,
   ): Promise<InitMultipartUploadResponse> {
-    return this.request("/api/upload/init-multipart", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
+    return waitOutMinuteLimit(
+      () => this.request("/api/upload/init-multipart", { method: "POST", body: JSON.stringify(data) }),
+      signal,
+    );
   }
 
   async completeMultipartUpload(
@@ -541,7 +576,8 @@ export class ApiClient {
           body: JSON.stringify(body),
         });
       } catch (err) {
-        const dropped = err instanceof Error && err.message.startsWith("Network error");
+        // A proxy answers 502 to 504 while the API restarts.
+        const dropped = err instanceof Error && /^(Network error|API error: 50[234])/.test(err.message);
         if (!dropped || attempt >= delays.length) throw err;
         await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
       }
@@ -648,7 +684,7 @@ export class ApiClient {
   async getDownloadUrl(fileId: string, accessToken?: string): Promise<DownloadUrlResponse> {
     const headers: Record<string, string> = {};
     if (accessToken) headers["X-Transfer-Token"] = accessToken;
-    return this.request(`/api/download/file/${fileId}/url`, { headers });
+    return waitOutMinuteLimit(() => this.request(`/api/download/file/${fileId}/url`, { headers }));
   }
 
   async downloadFile(fileId: string, accessToken?: string): Promise<ArrayBuffer> {
@@ -799,8 +835,13 @@ export class ApiClient {
   }
 
   /** One file out of a finished transfer; the last one takes the transfer with it. */
-  async deleteMyTransferFile(transferId: string, fileId: string): Promise<{ remaining: number }> {
-    return this.request(`/api/me/transfers/${transferId}/files/${fileId}`, { method: "DELETE" });
+  /** `keepalive` lets the request finish while the page is closing. */
+  async deleteMyTransferFile(
+    transferId: string,
+    fileId: string,
+    keepalive = false,
+  ): Promise<{ remaining: number }> {
+    return this.request(`/api/me/transfers/${transferId}/files/${fileId}`, { method: "DELETE", keepalive });
   }
 
   /** `keepalive` lets the request finish while the page is closing. */

@@ -100,7 +100,7 @@ export async function sendAddition(opts: {
           encryptedNameIv: iv,
           fileIv: encryptor.ivB64,
           size: encryptor.size,
-        });
+        }, signal);
         await uploadEncryptedStreamMultipart({
           uploadId: init.uploadId,
           fileId: init.fileId,

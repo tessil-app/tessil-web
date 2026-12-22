@@ -22,7 +22,7 @@
   import Spinner from "$lib/components/Spinner.svelte";
   import Textarea from "$lib/components/Textarea.svelte";
   import TextInput from "$lib/components/TextInput.svelte";
-  import { MAX_TOTAL_UPLOAD_SIZE } from "$lib/config/limits";
+  import { sendLimits } from "$lib/config/limits";
   import { encryptFilename, encryptString } from "$lib/crypto/encrypt";
   import { encryptFileStream } from "$lib/crypto/streaming";
   import { exportKey, generateKey } from "$lib/crypto/key";
@@ -161,6 +161,10 @@
     return "uploading";
   }
 
+  const limits = $derived(sendLimits(auth.user?.tier));
+  // "1.00 GB" reads as "1 GB".
+  const roundSize = (bytes: number) => formatSize(bytes).replace(/\.0+(?=\s)/, "");
+
   function handleFilesSelect(files: File[]) {
     const tooLong = files.find(
       (f) => new TextEncoder().encode(f.name).length > MAX_FILENAME_BYTES,
@@ -179,12 +183,18 @@
     const newFilesSize = files.reduce((sum, f) => sum + f.size, 0);
     const projectedTotal = currentTotal + newFilesSize;
 
-    if (projectedTotal > MAX_TOTAL_UPLOAD_SIZE) {
-      const remaining = MAX_TOTAL_UPLOAD_SIZE - currentTotal;
-      uploadStore.setError(
-        t.notEnoughSpace(formatSize(remaining)),
-      );
-      return;
+    // Before the account is known the server is left to say no.
+    if (auth.loaded) {
+      const upgrade = isPaid(auth.user?.tier) ? null : "/pricing";
+      const tooBig = files.find((f) => f.size > limits.file);
+      if (tooBig) {
+        uploadStore.setError(t.fileTooBig(tooBig.name, roundSize(limits.file)), upgrade);
+        return;
+      }
+      if (projectedTotal > limits.transfer) {
+        uploadStore.setError(t.tooMuch(roundSize(limits.transfer)), upgrade);
+        return;
+      }
     }
 
     uploadStore.addFiles(files);
@@ -363,6 +373,16 @@
       const keepKey = vaultChoice === "unlocked";
 
       const key = await generateKey();
+
+      // Now, while the vault is open: it may lock before a long upload ends.
+      let vaultWrap: { wrappedKey: string } | undefined;
+      lastUploadVaulted = false;
+      if (keepKey && auth.user) {
+        const rawTransferKey = await crypto.subtle.exportKey("raw", key);
+        const wrapped = await wrapTransferKey(auth.user.id, rawTransferKey);
+        vaultWrap = { wrappedKey: wrapped };
+        lastUploadVaulted = true;
+      }
       const password =
         uploadStore.password.length >= MIN_PASSWORD_LENGTH
           ? uploadStore.password
@@ -433,7 +453,7 @@
                 encryptedNameIv: nameIv,
                 fileIv: encryptor.ivB64,
                 size: encryptor.size,
-              });
+              }, fileSignal);
 
               await uploadEncryptedStreamMultipart({
                 uploadId: initResponse.uploadId,
@@ -492,15 +512,6 @@
       }
 
       uploadStore.setStatus("uploading");
-
-      let vaultWrap: { wrappedKey: string } | undefined;
-      lastUploadVaulted = false;
-      if (keepKey && auth.user) {
-        const rawTransferKey = await crypto.subtle.exportKey("raw", key);
-        const wrapped = await wrapTransferKey(auth.user.id, rawTransferKey);
-        vaultWrap = { wrappedKey: wrapped };
-        lastUploadVaulted = true;
-      }
 
       const completeResponse = await api.completeTransfer(
         transfer.transferId,
@@ -679,8 +690,6 @@
     if (isProcessing) return uploadStore.status === "validating" ? t.checking : t.sheetSending(uploadStore.files.length);
     return hasFiles ? t.fileCount(uploadStore.files.length) : t.sheetAsk;
   });
-  // "1.00 GB" reads as "1 GB".
-  const roundSize = (bytes: number) => formatSize(bytes).replace(/\.00(?=\s)/, "");
   const sheetSub = $derived.by(() => {
     if (uploadStore.status === "error") return undefined;
     if (isSuccess)
@@ -690,7 +699,7 @@
       if (isSending && uploadSpeed) return uploadEta ? t.speedLeft(formatSpeed(uploadSpeed), formatEta(uploadEta)) : formatSpeed(uploadSpeed);
       return formatSize(totalSize);
     }
-    return hasFiles ? formatSize(totalSize) : t.upTo(roundSize(MAX_TOTAL_UPLOAD_SIZE));
+    return hasFiles ? formatSize(totalSize) : t.upTo(roundSize(limits.transfer));
   });
   function sheetRow(f: FileUploadState) {
     const size = formatSize(f.file.size);
@@ -822,6 +831,9 @@
       </div>
     {:else if !hasFiles}
       <div class="sheet-empty" transition:unfold>
+        {#if uploadStore.status === "error" && uploadStore.error}
+          <V3Notice kind="bad" title={uploadStore.error} />
+        {/if}
         <div class="sheet-drop" class:over={isDraggingOver}>
           <strong>{t.sheetDropAnywhere}</strong>
           <V3Button kind="primary" size="lg" picks="send-file-input">{t.sheetChoose}</V3Button>
@@ -1066,7 +1078,7 @@
               </span>
             </span>
             {#if !hasFiles}
-              <span class="text-xs text-muted-foreground">Up to {formatSize(MAX_TOTAL_UPLOAD_SIZE)} per transfer</span>
+              <span class="text-xs text-muted-foreground">Up to {formatSize(limits.transfer)} per transfer</span>
             {/if}
           </button>
         {/if}
@@ -1213,7 +1225,7 @@
             </p>
           </div>
           <span class="mt-4 text-[11px] text-muted-foreground/80">
-            {t.upTo(formatSize(MAX_TOTAL_UPLOAD_SIZE))}
+            {t.upTo(formatSize(limits.transfer))}
           </span>
         </button>
       {:else}
