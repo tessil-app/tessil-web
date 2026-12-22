@@ -281,7 +281,7 @@
     waiting = null;
     clearTimeout(timer);
     try {
-      await api.deleteMyTransferFile(transfer.id, file.id);
+      await api.deleteMyTransferFile(transfer.id, file.id, closing);
       if (!closing) transfer = await api.getMyTransfer(transfer.id).catch(() => transfer);
     } catch {
       if (closing) return;

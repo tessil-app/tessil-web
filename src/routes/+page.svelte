@@ -88,7 +88,7 @@
 
 <div class="v3page">
   <div class="wrap">
-    <main class="duo">
+    <div class="duo">
       <div class="col">
         <div class="info">
           <ul class="facts rise">{#each v.facts as fact (fact)}<li>{fact}</li>{/each}</ul>
@@ -101,7 +101,7 @@
         </div>
       </div>
       <div class="col sheetcol rise"><SendPanel layout="sheet" {locale} returnTo={href("/")} stacked /></div>
-    </main>
+    </div>
 
     <FeatureGrid {locale} />
 
@@ -469,7 +469,7 @@
 
   @media (max-width: 900px) {
     .duo {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       padding-block: 1.5rem 2.5rem;
     }
     .col {
@@ -504,6 +504,12 @@
     .read {
       grid-template-columns: 1fr;
       padding-block: 2.5rem;
+    }
+  }
+  /* The three facts are 353px wide on one line. */
+  @media (max-width: 389px) {
+    .facts {
+      flex-wrap: wrap;
     }
   }
 </style>

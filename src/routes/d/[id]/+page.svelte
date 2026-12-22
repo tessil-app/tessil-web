@@ -60,6 +60,9 @@
   let files = $state<DecryptedFileInfo[]>([]);
   let key = $state<CryptoKey | null>(null);
   let accessToken = $state<string | null>(null);
+  let accessTokenEnds = 0;
+  // What the server checks, never the password itself on current transfers.
+  let verifier: string | null = null;
   let downloadAllInProgress = $state(false);
   let decryptedTitle = $state<string | null>(null);
 
@@ -182,6 +185,19 @@
     pageStatus = "ready";
   }
 
+  function keepToken(meta: TransferMetadata) {
+    accessToken = meta.accessToken ?? null;
+    accessTokenEnds = meta.accessTokenExpiresAt ? new Date(meta.accessTokenExpiresAt).getTime() : Infinity;
+  }
+
+  // The pass a password gives lasts minutes; a page can stay open for hours.
+  async function currentToken(): Promise<string | undefined> {
+    if (accessToken && verifier && transferId && accessTokenEnds - Date.now() < 60_000) {
+      keepToken(await api.verifyTransferPassword(transferId, verifier));
+    }
+    return accessToken ?? undefined;
+  }
+
   async function handlePasswordSubmit() {
     if (!transferId || isVerifyingPassword) return;
 
@@ -199,12 +215,11 @@
         : (transfer?.passwordSalt ?? null);
       const derived = salt ? await deriveTransferPassword(password, salt) : null;
 
-      const meta = await api.verifyTransferPassword(
-        transferId,
-        derived ? derived.verifier : password,
-      );
+      const proof = derived ? derived.verifier : password;
+      const meta = await api.verifyTransferPassword(transferId, proof);
       transfer = meta;
-      accessToken = meta.accessToken ?? null;
+      verifier = proof;
+      keepToken(meta);
 
       let cryptoKey: CryptoKey;
       if (protectedFragment && derived) {
@@ -265,7 +280,7 @@
         transferId,
         rawKey,
         files: picked,
-        accessToken: accessToken ?? undefined,
+        accessToken: await currentToken(),
         onProgress: (i, percent) => {
           if (adding[i]) adding[i].percent = percent;
         },
@@ -307,7 +322,7 @@
   async function downloadUrlFor(fileId: string): Promise<string> {
     const cached = downloadUrls.get(fileId);
     if (cached && cached.expiresAt - Date.now() > URL_REUSE_MARGIN_MS) return cached.url;
-    const fresh = await api.getDownloadUrl(fileId, accessToken ?? undefined);
+    const fresh = await api.getDownloadUrl(fileId, await currentToken());
     downloadUrls.set(fileId, {
       url: fresh.downloadUrl,
       expiresAt: new Date(fresh.expiresAt).getTime(),
@@ -478,7 +493,7 @@
 <Seo title={t.seoTitle} robots="noindex" />
 
 <div class="v3dl">
-    <main>
+    <div class="page">
       <div class="col">
         <V3Sheet mood={v3Mood} title={v3Title} sub={v3Sub}>
           {#snippet big()}
@@ -531,7 +546,7 @@
               <div class="add">
                 {#if adding.length > 0}
                   <V3FileGroup>
-                    {#each adding as up (up.name)}
+                    {#each adding as up, i (i)}
                       <V3FileRow name={up.name} meta={formatSize(up.size)} state="sending" mark={`${Math.floor(up.percent)}%`} progress={up.percent / 100} />
                     {/each}
                   </V3FileGroup>
@@ -586,7 +601,7 @@
         </V3Sheet>
         <p class="under">{t.v3Under} <a href={hrefFor("/security", locale)}>{t.v3How}</a></p>
       </div>
-    </main>
+    </div>
 </div>
 
 <style>
@@ -632,7 +647,7 @@
     font-size: 14px;
     line-height: 1.45;
   }
-  .v3dl main {
+  .v3dl .page {
     display: grid;
     align-content: center;
     justify-items: center;

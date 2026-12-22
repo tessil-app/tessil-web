@@ -233,4 +233,16 @@ describe("the CSV export", () => {
     expect(lines[1]).toBe(`7F3A-91C2,2026-11-16 10:00,"'=HYPERLINK(""x"")","two\nlines, with ""quotes""",`);
     expect(lines[2]).toBe("0000-0001,2026-11-15 09:00,,,kept");
   });
+
+  it("stops a formula that starts after a semicolon, and leaves lists alone", () => {
+    const cell = (value: string) =>
+      answersCsv(QUESTIONS.slice(0, 1), [
+        { reference: "R", receivedAt: "D", answers: [{ id: "name01", type: "short", label: "Your name", value }] },
+      ]).split("\r\n")[1];
+    expect(cell("x;=1+1")).toBe("R,D,x;'=1+1");
+    expect(cell("x; @SUM(A1)")).toBe("R,D,x; '@SUM(A1)");
+    expect(cell("two\n=1+1")).toBe('R,D,"two\n\'=1+1"');
+    expect(cell("list\n- one\n- two")).toBe('R,D,"list\n- one\n- two"');
+    expect(cell("a-b; c-d")).toBe("R,D,a-b; c-d");
+  });
 });

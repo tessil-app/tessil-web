@@ -43,7 +43,7 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
     role="group"
     aria-label="Language / Taal"
   >
-    <span class="inline-flex pr-1 text-muted-foreground" aria-hidden="true">
+    <span class="inline-flex pr-1 text-muted-foreground max-[359px]:hidden" aria-hidden="true">
       <IconGlobeSimpleRegular class="size-4" />
     </span>
     {#each LOCALES as locale (locale)}

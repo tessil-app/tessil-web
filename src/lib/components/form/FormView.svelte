@@ -444,7 +444,7 @@
           {#if phase === "sending" && rows.length > 0}
             <Button kind="plain" wide onclick={() => controller?.abort()}>{d.cancel}</Button>
           {/if}
-          <p class="cap">{t.footnote(form.title)} <a href="/security">{d.howItWorks}</a></p>
+          <p class="cap">{t.footnote(form.title)} <a href="/security" target="_blank" rel="noopener">{d.howItWorks}</a></p>
         </div>
       </form>
     </Sheet>
