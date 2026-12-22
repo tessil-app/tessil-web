@@ -177,11 +177,15 @@ export interface CsvResponse {
   answers: FormAnswer[];
 }
 
-// A spreadsheet runs a cell that starts with one of these as a formula.
+// A spreadsheet runs a cell that starts with one of these as a formula. One
+// set to Dutch splits this file on semicolons, so an answer holding one can
+// start a cell of its own halfway. "- " after a line break is a list.
 const FORMULA_START = /^[=+\-@\t\r]/;
+const FORMULA_INSIDE = /([;\t]\s*|[\r\n]\s*(?!- ))([=+\-@])/g;
 
 function csvCell(text: string): string {
-  const safe = FORMULA_START.test(text) ? `'${text}` : text;
+  const inside = text.replace(FORMULA_INSIDE, "$1'$2");
+  const safe = FORMULA_START.test(text) ? `'${inside}` : inside;
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 

@@ -280,8 +280,10 @@ export class FormDraft {
     this.saveError = null;
     try {
       this.leaving = this.mode === "create";
-      await this.onSave(this.settings);
-      this.baseline = JSON.stringify(this.settings);
+      // What is typed while this is under way is not saved yet.
+      const sent = $state.snapshot(this.settings) as typeof this.settings;
+      await this.onSave(sent);
+      this.baseline = JSON.stringify(sent);
       this.saved = true;
       this.triedSave = false;
     } catch (err) {
