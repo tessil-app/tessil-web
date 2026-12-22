@@ -133,7 +133,7 @@
   const counts = $derived.by(() => {
     if (!owned) return [];
     return [
-      ...(owned.maxPortals > 0 ? [{ label: t.portals, used: owned.portals, max: owned.maxPortals }] : []),
+      ...(owned.portals > 0 ? [{ label: t.portals, used: owned.portals, max: owned.maxPortals }] : []),
       ...(FORMS_ANNOUNCED && owned.maxForms > 0 ? [{ label: t.forms, used: owned.forms, max: owned.maxForms }] : []),
     ];
   });

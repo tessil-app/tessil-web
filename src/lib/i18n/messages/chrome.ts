@@ -4,6 +4,11 @@ import type { Locale } from "../locale";
 
 const en = {
   skip: "Skip to main content",
+  notFoundTitle: "There is nothing here",
+  notFound: "The address may be mistyped, or the page was moved. If someone sent you this link, ask them to copy it again.",
+  brokenTitle: "This page did not load",
+  broken: "Something went wrong on our side or the connection dropped. Load the page again to retry.",
+  toHome: "To the homepage",
   home: "Tessil - home",
   accountNav: "Account",
   accountMenu: "Account menu",
@@ -85,6 +90,11 @@ const en = {
 
 const nl: typeof en = {
   skip: "Ga naar de inhoud",
+  notFoundTitle: "Hier is niets",
+  notFound: "Misschien staat er een typefout in het adres, of is de pagina verplaatst. Kreeg je deze link van iemand, vraag dan of die hem opnieuw kopieert.",
+  brokenTitle: "Deze pagina is niet geladen",
+  broken: "Er ging iets mis bij ons, of de verbinding viel weg. Laad de pagina opnieuw om het nog eens te proberen.",
+  toHome: "Naar de homepage",
   home: "Tessil - home",
   accountNav: "Account",
   accountMenu: "Accountmenu",
