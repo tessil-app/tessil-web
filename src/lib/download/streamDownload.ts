@@ -254,10 +254,20 @@ export async function streamingDownloadToDisk(opts: StreamDownloadOptions): Prom
   const channel = new MessageChannel();
   let resolveAck: (() => void) | null = null;
   let resolveStarted: (() => void) | null = null;
+  // The browser stopped writing the file, which no fetch of ours notices.
+  const stopped = new AbortController();
+  const onOuterAbort = () => stopped.abort();
+  if (signal?.aborted) stopped.abort();
+  signal?.addEventListener("abort", onOuterAbort, { once: true });
+  let cancelled = false;
   channel.port1.onmessage = (ev) => {
     const type = ev.data?.type;
     if (type === "ack") resolveAck?.();
     else if (type === "started") resolveStarted?.();
+    else if (type === "cancelled") {
+      cancelled = true;
+      stopped.abort();
+    }
   };
 
   // Register the download with the worker and wait for its ack before triggering
@@ -315,16 +325,18 @@ export async function streamingDownloadToDisk(opts: StreamDownloadOptions): Prom
 
   try {
     await started; // bail to the buffered fallback if the worker never engaged
-    await pumpParallel(downloadUrl, key, ciphertextSize, feed, signal);
+    await pumpParallel(downloadUrl, key, ciphertextSize, feed, stopped.signal);
+    if (cancelled) throw new Error("download cancelled in the browser");
     channel.port1.postMessage({ type: "end" });
     onProgress?.(1);
     removeIframe();
   } catch (err) {
     onAbort();
     removeIframe();
-    const aborted = (err as DOMException)?.name === "AbortError";
-    throw written > 0 && !aborted ? new StreamInterruptedError(err) : err;
+    const aborted = (err as DOMException)?.name === "AbortError" && !cancelled;
+    throw cancelled || (written > 0 && !aborted) ? new StreamInterruptedError(err) : err;
   } finally {
     signal?.removeEventListener("abort", onAbort);
+    signal?.removeEventListener("abort", onOuterAbort);
   }
 }

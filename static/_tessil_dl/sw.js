@@ -28,6 +28,8 @@ self.addEventListener("message", (event) => {
     },
     cancel() {
       downloads.delete(data.id);
+      // Stopped by the browser: cancelled by the user, or the disk is full.
+      port.postMessage({ type: "cancelled" });
     },
   });
 
@@ -58,6 +60,27 @@ self.addEventListener("message", (event) => {
   port.postMessage({ type: "ack" });
 });
 
+// A header takes no character above U+00FF, so the plain name is reduced to
+// ASCII. Browsers use the encoded one, which holds the real name.
+function downloadHeaders(meta) {
+  const name = meta.filename || "download";
+  const whole = name.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "_");
+  const type = meta.mimeType || "";
+  const headers = new Headers({
+    "Content-Type": /^[\w.+-]+\/[\w.+-]+$/.test(type) ? type : "application/octet-stream",
+    "Content-Disposition":
+      'attachment; filename="' +
+      whole.replace(/[^\x20-\x7e]|["\\]/g, "_") +
+      "\"; filename*=UTF-8''" +
+      encodeURIComponent(whole).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()),
+    "Cache-Control": "no-store",
+  });
+  if (typeof meta.size === "number" && meta.size >= 0) {
+    headers.set("Content-Length", String(meta.size));
+  }
+  return headers;
+}
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   const match = url.pathname.match(/^\/_tessil_dl\/([^/]+)$/);
@@ -72,26 +95,15 @@ self.addEventListener("fetch", (event) => {
   }
   downloads.delete(id); // one-shot
 
+  const response = new Response(entry.stream, { headers: downloadHeaders(entry.meta) });
+
   // Tell the page the download genuinely started, so it can distinguish a real
-  // start from a blocked/failed trigger and only then feed the stream.
+  // start from a blocked/failed trigger and only then feed the stream. Said
+  // last: when anything above fails, the page falls back to its other way.
   try {
     entry.port.postMessage({ type: "started" });
   } catch (_e) {
     /* port closed */
   }
-
-  const filename = entry.meta.filename || "download";
-  const headers = new Headers({
-    "Content-Type": entry.meta.mimeType || "application/octet-stream",
-    "Content-Disposition":
-      'attachment; filename="' +
-      filename.replace(/["\\]/g, "") +
-      "\"; filename*=UTF-8''" +
-      encodeURIComponent(filename),
-    "Cache-Control": "no-store",
-  });
-  if (typeof entry.meta.size === "number" && entry.meta.size >= 0) {
-    headers.set("Content-Length", String(entry.meta.size));
-  }
-  event.respondWith(new Response(entry.stream, { headers }));
+  event.respondWith(response);
 });
