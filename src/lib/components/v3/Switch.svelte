@@ -29,6 +29,7 @@
 
 <style>
   .sw {
+    position: relative;
     width: 30px;
     height: 18px;
     padding: 2px;
@@ -38,6 +39,14 @@
     cursor: pointer;
     flex: none;
     transition: background-color 0.15s;
+  }
+  /* A thumb gets more room than the eye sees. */
+  @media (pointer: coarse) {
+    .sw::before {
+      content: "";
+      position: absolute;
+      inset: -11px -7px;
+    }
   }
   .sw::after {
     content: "";

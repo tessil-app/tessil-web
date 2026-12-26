@@ -82,6 +82,7 @@
     background: color-mix(in srgb, var(--t-blue) 6%, transparent);
   }
   .sel {
+    position: relative;
     display: grid;
     opacity: 0;
     transition: opacity 0.12s;
@@ -90,6 +91,14 @@
   .picked .sel,
   .sel:focus-within {
     opacity: 1;
+  }
+  /* A thumb gets more room than the eye sees. */
+  @media (pointer: coarse) {
+    .sel::after {
+      content: "";
+      position: absolute;
+      inset: -12px;
+    }
   }
   .sel input {
     appearance: none;

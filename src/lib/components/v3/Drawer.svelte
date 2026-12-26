@@ -3,6 +3,10 @@
   // phone. The list behind it stays as it was.
 
   import type { Snippet } from "svelte";
+  import { page } from "$app/state";
+  import { uiLocale } from "$lib/i18n/app.svelte";
+  import { closeWords } from "$lib/i18n/messages";
+  import { outsidePress } from "./outside";
 
   interface Props {
     open: boolean;
@@ -16,6 +20,8 @@
   }
   let { open, title, onClose, meta, children, actions }: Props = $props();
 
+  const uid = $props.id();
+  const outside = outsidePress(() => onClose());
   let dialog = $state<HTMLDialogElement | null>(null);
 
   $effect(() => {
@@ -31,17 +37,16 @@
     e.preventDefault();
     onClose();
   }}
-  onclick={(e) => {
-    if (e.target === dialog) onClose();
-  }}
+  {...outside}
+  aria-labelledby="{uid}-title"
 >
   <div class="panel">
     <header>
       <div>
-        <h2>{title}</h2>
+        <h2 id="{uid}-title">{title}</h2>
         {#if meta}{@render meta()}{/if}
       </div>
-      <button type="button" class="x" aria-label="Close" onclick={onClose}>
+      <button type="button" class="x" aria-label={closeWords[uiLocale(page.url.pathname)]} onclick={onClose}>
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
       </button>
     </header>
@@ -109,6 +114,7 @@
     overflow-wrap: anywhere;
   }
   .x {
+    position: relative;
     width: 26px;
     height: 26px;
     flex: none;
@@ -130,6 +136,14 @@
   .x:focus-visible {
     outline: 2px solid var(--t-blue);
     outline-offset: 2px;
+  }
+  /* A thumb gets more room than the eye sees. */
+  @media (pointer: coarse) {
+    .x::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+    }
   }
   .x svg {
     width: 15px;

@@ -80,6 +80,7 @@
 
 <style>
   .btn {
+    position: relative;
     --bg: var(--t-panel);
     --bg-h: var(--bg);
     --bg-p: var(--bg);
@@ -192,6 +193,20 @@
     border-radius: 11px;
     font-size: 14.5px;
     gap: 8px;
+  }
+  /* A thumb gets more room than the eye sees: at least 40 px high. */
+  @media (pointer: coarse) {
+    .btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+    }
+    .btn.sm::after {
+      inset: -7px 0;
+    }
+    .btn.icon.sm::after {
+      inset: -7px;
+    }
   }
   .icon {
     width: 32px;

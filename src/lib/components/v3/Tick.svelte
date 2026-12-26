@@ -58,6 +58,11 @@
     color: var(--t-ink-3);
     cursor: not-allowed;
   }
+  @media (pointer: coarse) {
+    .tick {
+      padding-block: 6px;
+    }
+  }
   input {
     appearance: none;
     width: 16px;

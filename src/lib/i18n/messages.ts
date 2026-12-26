@@ -375,13 +375,16 @@ export const depositStrings: Record<Locale, DepositStrings> = {
   },
 };
 
+/** The cross of a dialog or drawer, for a screen reader. */
+export const closeWords: Record<Locale, string> = { en: "Close", nl: "Sluiten" };
+
 /** A form's page: what differs from a portal's. File rows and upload errors come from `depositStrings`. */
 export interface FormStrings {
   pageTitle: string;
   opening: string;
   optional: string;
   required: string;
-  dateWords: { choose: string; previous: string; next: string; clear: string };
+  dateWords: { choose: string; previous: string; next: string; clear: string; year: string };
   yes: string;
   no: string;
   choosePlaceholder: string;
@@ -416,7 +419,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Opening form…",
     optional: "optional",
     required: "required",
-    dateWords: { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear" },
+    dateWords: { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear", year: "choose a year" },
     yes: "Yes",
     no: "No",
     choosePlaceholder: "Choose…",
@@ -454,7 +457,7 @@ export const formStrings: Record<Locale, FormStrings> = {
     opening: "Formulier openen…",
     optional: "optioneel",
     required: "verplicht",
-    dateWords: { choose: "Kies een datum", previous: "Vorige maand", next: "Volgende maand", clear: "Wissen" },
+    dateWords: { choose: "Kies een datum", previous: "Vorige maand", next: "Volgende maand", clear: "Wissen", year: "kies een jaar" },
     yes: "Ja",
     no: "Nee",
     choosePlaceholder: "Kies…",

@@ -2,6 +2,10 @@
   import { cn } from "$lib/utils";
   import IconXRegular from "phosphor-icons-svelte/IconXRegular.svelte";
   import type { Snippet } from "svelte";
+  import { page } from "$app/state";
+  import { uiLocale } from "$lib/i18n/app.svelte";
+  import { closeWords } from "$lib/i18n/messages";
+  import { outsidePress } from "./v3/outside";
 
   interface Props {
     open: boolean;
@@ -26,6 +30,7 @@
     class: className,
   }: Props = $props();
 
+  const uid = $props.id();
   let dialog = $state<HTMLDialogElement | null>(null);
 
   $effect(() => {
@@ -46,16 +51,16 @@
     onClose?.();
   }
 
-  function handleBackdrop(e: MouseEvent) {
-    if (!dismissible || !dialog) return;
-    if (e.target === dialog) onClose?.();
-  }
+  const outside = outsidePress(() => {
+    if (dismissible) onClose?.();
+  });
 </script>
 
 <dialog
   bind:this={dialog}
   oncancel={handleCancel}
-  onclick={handleBackdrop}
+  {...outside}
+  aria-labelledby="{uid}-title"
   class={cn(
     "fixed inset-0 m-auto max-w-lg w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 bg-transparent backdrop:bg-[rgb(10_11_13/0.4)]",
     "open:animate-in open:fade-in",
@@ -69,7 +74,7 @@
   >
     <div class="shrink-0 flex items-start justify-between gap-3 px-6 py-4 border-b border-border">
       <div class="space-y-1 min-w-0">
-        <h2 class="font-semibold text-base leading-snug text-foreground">{title}</h2>
+        <h2 id="{uid}-title" class="font-semibold text-base leading-snug text-foreground">{title}</h2>
         {#if description}
           <p class="text-sm text-muted-foreground leading-relaxed">{description}</p>
         {/if}
@@ -78,7 +83,7 @@
         <button
           type="button"
           onclick={onClose}
-          aria-label="Close"
+          aria-label={closeWords[uiLocale(page.url.pathname)]}
           class="shrink-0 p-1 rounded transition-colors duration-200 ease-out hover:bg-accent hover:cursor-pointer text-muted-foreground hover:text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <IconXRegular class="size-4" />

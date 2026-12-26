@@ -90,6 +90,7 @@
 
 <style>
   .dots {
+    position: relative;
     width: 28px;
     height: 28px;
     flex: none;
@@ -103,6 +104,14 @@
     transition:
       background-color 0.15s,
       color 0.15s;
+  }
+  /* A thumb gets more room than the eye sees. */
+  @media (pointer: coarse) {
+    .dots::after {
+      content: "";
+      position: absolute;
+      inset: -6px -1px;
+    }
   }
   .dots svg {
     width: 16px;
@@ -166,6 +175,11 @@
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .menu button {
+      height: 40px;
+    }
   }
   .menu button.careful {
     color: var(--t-red);
