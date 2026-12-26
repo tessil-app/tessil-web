@@ -150,7 +150,7 @@ const ABOUT = [
     : []),
   "- A command-line tool and MCP server (`npx tessil`) send and fetch files without a browser; it never gives an AI assistant the link.",
   "",
-  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 1 GB per transfer on Free, 5 GB per file on Pro; uploads must finish within 4 hours.",
+  "What Tessil does not do: general file storage, editing or previewing files, organisations or seats. Limits: up to 500 MB per transfer without an account, 1 GB with a free account, 5 GB per file on Pro; uploads must finish within 4 hours.",
 ];
 
 const RAW = "https://raw.githubusercontent.com/tessil-app";

@@ -50,7 +50,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "End-to-end versleuteld", tessil: TESSIL_NL.e2e, competitor: "Alleen bij Enterprise (50+ gebruikers), op aanvraag" },
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: "Niet op gratis of gewone abonnementen" },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: "Nee; versturen vraagt een gratis account" },
-      { label: "Gratis limieten", tessil: "1 GB per transfer, 2 GB per maand, links tot 7 dagen", competitor: "3 GB of 10 transfers per 30 dagen, links 3 dagen" },
+      { label: "Gratis limieten", tessil: "500 MB per transfer, links tot 3 dagen; met een gratis account 1 GB, 2 GB per maand, 7 dagen", competitor: "3 GB of 10 transfers per 30 dagen, links 3 dagen" },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
       {
         label: "Hosting / jurisdictie",
@@ -68,7 +68,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
     ],
     verdict: [
       "Wil je gewoon snel een bestand naar iemand sturen en speelt privacy geen rol, dan is WeTransfer prima zodra je een account hebt. Wil je dat de dienst je bestanden simpelweg niet kán lezen, voor klantwerk, documenten of wat dan ook dat gevoelig ligt, dan geeft Tessil je dat zonder dat je de simpele link-flow opgeeft.",
-      "De gratis limieten liggen inmiddels dicht bij elkaar: WeTransfer staat 3 GB per 30 dagen toe, Tessil 1 GB per transfer en 2 GB per maand. De betaalde abonnementen van WeTransfer versturen veel grotere bestanden; daar staat bij Tessil end-to-end versleuteling op elk abonnement tegenover, ook het gratis, en geen advertenties.",
+      "De gratis limieten liggen inmiddels dicht bij elkaar: WeTransfer staat 3 GB per 30 dagen toe, Tessil 1 GB per transfer en 2 GB per maand met een gratis account, of 500 MB per transfer zonder. De betaalde abonnementen van WeTransfer versturen veel grotere bestanden; daar staat bij Tessil end-to-end versleuteling op elk abonnement tegenover, ook het gratis, en geen advertenties.",
     ],
     faq: [
       {
@@ -77,7 +77,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik met Tessil grote bestanden versturen zoals met WeTransfer?",
-        a: "Tot 1 GB per transfer gratis en 5 GB per bestand bij Pro. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
+        a: "Tot 500 MB per transfer zonder account, 1 GB met een gratis account en 5 GB per bestand bij Pro. De betaalde abonnementen van WeTransfer gaan veel verder; de gratis versie staat in totaal 3 GB per 30 dagen toe.",
       },
       {
         q: "Heb ik een account nodig om Tessil te gebruiken?",
@@ -199,7 +199,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: true },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
-      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "5 GB" },
+      { label: "Grootste transfer, gratis", tessil: "1 GB; 500 MB zonder account", competitor: "5 GB" },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Zwitsers bedrijf (onderdeel van Swiss Post)" },
       { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen" },
       { label: "Prijs", tessil: TESSIL_NL.price, competitor: "Send gratis + betaalde Tresorit" },
@@ -246,7 +246,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: true },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: "Alleen de versleutelingsbibliotheek" },
-      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "5 GB opgeslagen; tot 10 GB live verstuurd" },
+      { label: "Grootste transfer, gratis", tessil: "1 GB; 500 MB zonder account", competitor: "5 GB opgeslagen; tot 10 GB live verstuurd" },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Verenigde Staten (Socket)" },
       { label: "Advertenties en tracking van derden", tessil: TESSIL_NL.tracking, competitor: "Geen" },
       { label: "Optionele accounts / lijst met transfers", tessil: true, competitor: false },
@@ -264,7 +264,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Verwijdert Tessil transfers automatisch, zoals Wormhole?",
-        a: "Ja. Transfers verlopen op basis van de tijd en de downloadlimiet die je instelt. Bij Wormhole kiest de afzender tot 24 uur; bij Tessil kan het gratis tot 7 dagen.",
+        a: "Ja. Transfers verlopen op basis van de tijd en de downloadlimiet die je instelt. Bij Wormhole kiest de afzender tot 24 uur; bij Tessil kan het tot 3 dagen zonder account en 7 dagen met een gratis account.",
       },
       {
         q: "Waar worden beide diensten gehost?",
@@ -291,7 +291,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       { label: "End-to-end versleuteld", tessil: TESSIL_NL.e2e, competitor: "Nee; versleuteld tijdens verzending en in opslag" },
       { label: "Sleutel bereikt de server nooit", tessil: TESSIL_NL.keyServer, competitor: false },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
-      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "50 GB" },
+      { label: "Grootste transfer, gratis", tessil: "1 GB; 500 MB zonder account", competitor: "50 GB" },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "Zwitserland (eigen datacenters van Infomaniak)" },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: "Geen openbare servercode gevonden" },
       { label: "Wachtwoord", tessil: TESSIL_NL.password, competitor: true },
@@ -308,7 +308,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Kan ik 50 GB versturen met Tessil?",
-        a: "Nee. Gratis transfers bij Tessil gaan tot 1 GB, Pro tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
+        a: "Nee. Gratis transfers bij Tessil gaan tot 500 MB, of 1 GB met een gratis account, Pro tot 5 GB per bestand. Moet je 50 GB aan niet-gevoelige bestanden versturen, dan past SwissTransfer beter.",
       },
       {
         q: "Is Zwitserland of de EU beter voor privacy?",
@@ -335,7 +335,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
     rows: [
       { label: "Versleuteld in je browser, sleutel nooit op de server", tessil: TESSIL_NL.keyServer, competitor: "Niet zoals de beveiligingspagina het beschrijft" },
       { label: "Werkt zonder account", tessil: TESSIL_NL.noAccount, competitor: true },
-      { label: "Grootste transfer, gratis", tessil: "1 GB", competitor: "Geen limiet" },
+      { label: "Grootste transfer, gratis", tessil: "1 GB; 500 MB zonder account", competitor: "Geen limiet" },
       { label: "Hosting / jurisdictie", tessil: TESSIL_NL.hosting, competitor: "AWS, meerdere regio's; Frankrijk bij zakelijke abonnementen" },
       { label: "Open source", tessil: TESSIL_NL.openSource, competitor: false },
       { label: "Wachtwoord", tessil: TESSIL_NL.password, competitor: true },
@@ -352,7 +352,7 @@ const sendComparisonsNl: LocalizedComparison[] = [
       },
       {
         q: "Heeft Tessil een limiet op de bestandsgrootte?",
-        a: "Ja: 1 GB per transfer op het gratis abonnement en 5 GB per bestand bij Pro. Dat is de eerlijke prijs van alles in de browser versleutelen.",
+        a: "Ja: 500 MB per transfer zonder account, 1 GB met een gratis account en 5 GB per bestand bij Pro. Dat is de eerlijke prijs van alles in de browser versleutelen.",
       },
       {
         q: "Waar worden bestanden bewaard?",

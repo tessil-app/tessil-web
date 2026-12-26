@@ -591,7 +591,8 @@
     border: 1px solid var(--t-hair);
     border-radius: 11px;
     background: var(--t-panel);
-    overflow: hidden;
+    /* Not "hidden", which would keep the head from sticking. */
+    overflow: clip;
   }
   .cr {
     display: grid;
@@ -605,7 +606,13 @@
   .cr + .cr {
     border-top: 1px solid var(--t-hair);
   }
+  /* The plan names stay in view under the site's bar. */
   .cr.head {
+    position: sticky;
+    top: var(--header-h, 4.25rem);
+    z-index: 1;
+    background: var(--t-panel);
+    box-shadow: 0 1px 0 var(--t-hair);
     min-height: 38px;
   }
   .cr.head b {

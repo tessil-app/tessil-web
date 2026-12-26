@@ -32,7 +32,10 @@ export const ROUNDUP_SERVICES: RoundupService[] = [
     name: "Tessil",
     tier: "browser",
     country: { en: "Netherlands; hosted in the EU", nl: "Nederland; gehost in de EU" },
-    free: { en: "1 GB per transfer, links up to 7 days", nl: "1 GB per transfer, links tot 7 dagen" },
+    free: {
+      en: "500 MB, links up to 3 days; with a free account 1 GB, 7 days",
+      nl: "500 MB, links tot 3 dagen; met een gratis account 1 GB, 7 dagen",
+    },
     account: { en: "No", nl: "Nee" },
     openSource: { en: "Yes (AGPL-3.0)", nl: "Ja (AGPL-3.0)" },
     note: {
