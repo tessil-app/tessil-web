@@ -102,6 +102,14 @@
     outline: 2px solid var(--t-blue);
     outline-offset: 2px;
   }
+  /* A thumb gets more room than the eye sees. */
+  @media (pointer: coarse) {
+    button::after {
+      content: "";
+      position: absolute;
+      inset: -6px -1px;
+    }
+  }
   .thumb {
     position: absolute;
     top: 2px;
@@ -117,6 +125,11 @@
   }
   .cold .thumb {
     transition: none;
+  }
+  @media (pointer: coarse) {
+    .sm button::after {
+      inset: -9px -1px;
+    }
   }
   .sm button {
     height: 22px;

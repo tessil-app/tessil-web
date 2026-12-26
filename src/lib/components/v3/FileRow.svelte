@@ -135,6 +135,9 @@
     background: none;
   }
   @media (max-width: 520px) {
+    .frow {
+      grid-template-columns: 24px minmax(0, 1fr) auto 26px;
+    }
     .rate {
       display: none;
     }

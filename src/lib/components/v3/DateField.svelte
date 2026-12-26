@@ -1,5 +1,8 @@
 <script lang="ts">
-  // One day, picked from a month. The value is "2026-12-08" or empty. The
+  import { tick } from "svelte";
+
+  // One day, picked from a month. The month's name leads to the years, for a
+  // date far away. The value is "2026-12-08" or empty. The
   // calendar opens in the top layer, so nothing around it clips it.
 
   interface Props {
@@ -16,7 +19,7 @@
     disabled?: boolean;
     id?: string;
     /** Words in the page's language. */
-    words?: { choose: string; previous: string; next: string; clear: string };
+    words?: { choose: string; previous: string; next: string; clear: string; year: string };
   }
   let {
     label,
@@ -29,7 +32,7 @@
     hideLabel = false,
     disabled = false,
     id,
-    words = { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear" },
+    words = { choose: "Choose a date", previous: "Previous month", next: "Next month", clear: "Clear", year: "choose a year" },
   }: Props = $props();
 
   const uid = $props.id();
@@ -51,9 +54,13 @@
   /** The day the arrow keys are on; its month is the one shown. */
   let cursor = $state(new Date());
 
+  /** Days, or on the way to a far date: the year, then its month. */
+  let view = $state<"days" | "years" | "months">("days");
+
   const today = iso(new Date());
   const longFmt = $derived(new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric" }));
   const monthFmt = $derived(new Intl.DateTimeFormat(lang, { month: "long", year: "numeric" }));
+  const shortMonth = $derived(new Intl.DateTimeFormat(lang, { month: "short" }));
   const dayFmt = $derived(new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }));
   const shown = $derived(parse(value));
 
@@ -69,6 +76,12 @@
     const out: (Date | null)[] = Array.from({ length: lead }, () => null);
     for (let d = 1; d <= count; d++) out.push(new Date(cursor.getFullYear(), cursor.getMonth(), d));
     return out;
+  });
+  const years = $derived.by(() => {
+    const now = new Date().getFullYear();
+    const from = Math.min(min ? Number(min.slice(0, 4)) : now - 120, cursor.getFullYear());
+    const to = Math.max(now + 20, cursor.getFullYear());
+    return Array.from({ length: to - from + 1 }, (_, i) => from + i);
   });
   const cursorIso = $derived(iso(cursor));
   const canGoBack = $derived(!min || iso(new Date(cursor.getFullYear(), cursor.getMonth(), 0)) >= min);
@@ -99,6 +112,7 @@
   }
 
   function onKey(e: KeyboardEvent) {
+    if (view !== "days") return bigKey(e, view === "years" ? 4 : 3);
     const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     if (e.key in step) {
       e.preventDefault();
@@ -107,6 +121,33 @@
       e.preventDefault();
       shift(e.key === "PageUp" ? -1 : 1);
     }
+  }
+
+  /** Another view: in place, on the year, month or day the cursor is on. */
+  async function show(to: typeof view) {
+    view = to;
+    await tick();
+    place();
+    if (to === "days") return focusCursor();
+    const on = panel?.querySelector<HTMLButtonElement>('.big[tabindex="0"]');
+    const list = on?.parentElement;
+    if (on && list) list.scrollTop = on.offsetTop - list.offsetTop - (list.clientHeight - on.offsetHeight) / 2;
+    on?.focus({ preventScroll: true });
+  }
+
+  /** Same day where the month has it, never before `min`. */
+  function goTo(year: number, month: number) {
+    const last = new Date(year, month + 1, 0).getDate();
+    const to = new Date(year, month, Math.min(cursor.getDate(), last));
+    cursor = min && iso(to) < min ? parse(min)! : to;
+  }
+
+  function bigKey(e: KeyboardEvent, columns: number) {
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
+    if (!(e.key in step)) return;
+    e.preventDefault();
+    const all = [...(panel?.querySelectorAll<HTMLButtonElement>(".big:not(:disabled)") ?? [])];
+    all[all.indexOf(document.activeElement as HTMLButtonElement) + step[e.key]]?.focus();
   }
 
   function pick(d: Date | null) {
@@ -158,19 +199,65 @@
     if (!open) return;
     const start = shown ?? new Date();
     cursor = min && iso(start) < min ? parse(min)! : start;
+    view = "days";
     place();
     focusCursor();
   }}
 >
   <div class="head">
-    <b aria-live="polite">{monthFmt.format(cursor)}</b>
+    <button
+      type="button"
+      class="when"
+      aria-expanded={view !== "days"}
+      aria-label="{monthFmt.format(cursor)}, {words.year}"
+      onclick={() => show(view === "days" ? "years" : "days")}
+    >
+      <b aria-live="polite">{view === "months" ? cursor.getFullYear() : monthFmt.format(cursor)}</b>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5" /></svg>
+    </button>
+    {#if view === "days"}
     <button type="button" class="nav" aria-label={words.previous} disabled={!canGoBack} onclick={() => shift(-1)}>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" /></svg>
     </button>
     <button type="button" class="nav" aria-label={words.next} onclick={() => shift(1)}>
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5 11 8l-4.5 4.5" /></svg>
     </button>
+    {/if}
   </div>
+  {#if view === "years"}
+    <div class="many years">
+      {#each years as year (year)}
+        <button
+          type="button"
+          class="big"
+          class:on={year === cursor.getFullYear()}
+          aria-current={year === cursor.getFullYear() ? "true" : undefined}
+          tabindex={year === cursor.getFullYear() ? 0 : -1}
+          onclick={() => {
+            goTo(year, cursor.getMonth());
+            void show("months");
+          }}>{year}</button
+        >
+      {/each}
+    </div>
+  {:else if view === "months"}
+    <div class="many">
+      {#each { length: 12 } as _, m (m)}
+        <button
+          type="button"
+          class="big"
+          class:on={m === cursor.getMonth()}
+          aria-current={m === cursor.getMonth() ? "true" : undefined}
+          tabindex={m === cursor.getMonth() ? 0 : -1}
+          disabled={!!min && iso(new Date(cursor.getFullYear(), m + 1, 0)) < min}
+          onclick={() => {
+            goTo(cursor.getFullYear(), m);
+            void show("days");
+          }}>{shortMonth.format(new Date(2024, m, 1))}</button
+        >
+      {/each}
+    </div>
+  {:else}
   <div class="grid" aria-hidden="true">
     {#each weekdays as w, i (i)}<span class="wd">{w}</span>{/each}
   </div>
@@ -196,7 +283,8 @@
       {/if}
     {/each}
   </div>
-  {#if value}
+  {/if}
+  {#if value && view === "days"}
     <div class="foot">
       <button type="button" class="clear" onclick={() => pick(null)}>{words.clear}</button>
     </div>
@@ -326,10 +414,31 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    padding-left: 6px;
+  }
+  .when {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 28px;
+    margin-right: auto;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .when svg {
+    width: 14px;
+    height: 14px;
+    color: var(--t-ink-3);
+    transition: transform 0.15s;
+  }
+  .when[aria-expanded="true"] svg {
+    transform: rotate(180deg);
   }
   .head b {
-    flex: 1;
     font-size: 13.5px;
     font-weight: 560;
   }
@@ -361,6 +470,43 @@
     grid-template-columns: repeat(7, 1fr);
     gap: 2px;
     justify-items: center;
+  }
+  .many {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .years {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    max-height: 13.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .big {
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--t-ink);
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  .big.on {
+    box-shadow: inset 0 0 0 1px var(--t-hair-2);
+    font-weight: 560;
+  }
+  .big:disabled {
+    color: var(--t-ink-3);
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .big:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: -2px;
   }
   .wd {
     font-size: 11.5px;
@@ -416,6 +562,10 @@
     cursor: pointer;
   }
   @media (hover: hover) {
+    .big:hover:not(:disabled),
+    .when:hover {
+      background: var(--t-sink);
+    }
     .nav:hover:not(:disabled),
     .clear:hover {
       background: var(--t-sink);
@@ -425,11 +575,29 @@
       background: var(--t-sink);
     }
   }
+  .when:focus-visible,
   .nav:focus-visible,
   .day:focus-visible,
   .clear:focus-visible {
     outline: 2px solid var(--t-blue);
     outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .cal {
+      width: 20rem;
+    }
+    .nav {
+      width: 40px;
+      height: 40px;
+    }
+    .when,
+    .big,
+    .clear {
+      height: 40px;
+    }
+    .day {
+      max-width: 40px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .cal:popover-open {

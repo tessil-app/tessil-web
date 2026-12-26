@@ -3,6 +3,7 @@
   // needed. The safe button comes first. On a phone it rises from the bottom.
 
   import type { Snippet } from "svelte";
+  import { outsidePress } from "./outside";
 
   interface Props {
     open: boolean;
@@ -14,6 +15,8 @@
   }
   let { open, title, onClose, children, actions }: Props = $props();
 
+  const uid = $props.id();
+  const outside = outsidePress(() => onClose());
   let dialog = $state<HTMLDialogElement | null>(null);
 
   $effect(() => {
@@ -29,12 +32,11 @@
     e.preventDefault();
     onClose();
   }}
-  onclick={(e) => {
-    if (e.target === dialog) onClose();
-  }}
+  {...outside}
+  aria-labelledby="{uid}-title"
 >
   <div class="sheet">
-    <h2>{title}</h2>
+    <h2 id="{uid}-title">{title}</h2>
     {#if children}<div class="body">{@render children()}</div>{/if}
     <div class="acts">{@render actions()}</div>
   </div>

@@ -99,6 +99,7 @@ const en = {
   sheetReady: "Your link is ready",
   sheetSentWord: "Sent",
   sheetName: "Name",
+  optional: "optional",
   sheetLasts: "Lasts",
   sheetLastsHint: (duration: string) => `The files are deleted after ${duration}.`,
   sheetDuration: (hours: number) =>
@@ -221,6 +222,7 @@ const nl: typeof en = {
   sheetReady: "Je link is klaar",
   sheetSentWord: "Verstuurd",
   sheetName: "Naam",
+  optional: "optioneel",
   sheetLasts: "Blijft staan",
   sheetLastsHint: (duration: string) => `De bestanden worden na ${duration} verwijderd.`,
   sheetDuration: (hours: number) =>

@@ -887,6 +887,7 @@
             <V3Field
               label={t.sheetName}
               optional
+              optionalWord={t.optional}
               placeholder={t.titlePlaceholder}
               value={uploadStore.title}
               oninput={(e) => uploadStore.setTitle((e.currentTarget as HTMLInputElement).value)}
@@ -917,7 +918,7 @@
               onChange={(v) => uploadStore.setMaxDownloads(v === "any" ? null : Number(v))}
             />
           </div>
-          <div class="sheet-opt row">
+          <div class="sheet-opt row wraps">
             <div>
               <b>{t.sheetCan}</b>
               <p>{!mayLetAdd ? t.sheetCanNeedsAccount : linkCan === "add" ? t.sheetCanAddHint : t.sheetCanGetHint}</p>
@@ -1547,6 +1548,14 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 16px;
     align-items: center;
+  }
+  /* The choice goes below the text when both do not fit on one line. */
+  .sheet-opt.wraps {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .sheet-opt.wraps > div {
+    flex: 1 1 10rem;
   }
   .sheet-opt b {
     display: block;
