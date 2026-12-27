@@ -3,9 +3,9 @@
   // whichever of password, recovery phrase and passkey this vault has and
   // the caller allows, and hands back the chosen proof.
 
-  import TextLink from "$lib/components/TextLink.svelte";
-  import PasswordInput from "$lib/components/PasswordInput.svelte";
-  import Textarea from "$lib/components/Textarea.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import PasswordField from "$lib/components/v3/PasswordField.svelte";
   import {
     passkeysThatUnlock,
     vaultHasPassword,
@@ -71,40 +71,44 @@
   }
 </script>
 
-{#if kind === "password"}
-  <PasswordInput
-    id="{idPrefix}-password"
-    label={passwordLabel ?? t.vaultPassword}
-    autocomplete="current-password"
-    required
-    bind:value={password}
-    {disabled}
-  />
-{:else if kind === "phrase"}
-  <Textarea
-    id="{idPrefix}-phrase"
-    label={t.phrase}
-    placeholder={t.phrasePlaceholder}
-    rows={3}
-    bind:value={phrase}
-    {disabled}
-  />
-{:else if kind === "passkey"}
-  <p class="text-sm text-muted-foreground">
-    {t.passkeyNote}
-  </p>
-{/if}
+<div class="proof">
+  {#if kind === "password"}
+    <PasswordField
+      id="{idPrefix}-password"
+      label={passwordLabel ?? t.vaultPassword}
+      autocomplete="current-password"
+      required
+      bind:value={password}
+      {disabled}
+    />
+  {:else if kind === "phrase"}
+    <Field id="{idPrefix}-phrase" label={t.phrase} placeholder={t.phrasePlaceholder} area rows={2} bind:value={phrase} {disabled} />
+  {:else if kind === "passkey"}
+    <p>{t.passkeyNote}</p>
+  {/if}
 
-{#if available.length > 1}
-  <p class="text-xs text-muted-foreground">
-    {#each available.filter((k) => k !== kind) as other, i (other)}
-      {#if i > 0}<span> · </span>{/if}
-      <TextLink
-        onclick={() => (kind = other)}
-        {disabled}
-      >
-        {t.useInstead[other]}
-      </TextLink>
-    {/each}
-  </p>
-{/if}
+  {#if available.length > 1}
+    <div class="other">
+      {#each available.filter((k) => k !== kind) as other (other)}
+        <Button kind="soft" size="sm" onclick={() => (kind = other)} {disabled}>{t.useInstead[other]}</Button>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .proof {
+    display: grid;
+    gap: 8px;
+  }
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--t-ink-2);
+  }
+  .other {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+</style>

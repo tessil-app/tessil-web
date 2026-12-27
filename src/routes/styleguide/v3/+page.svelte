@@ -13,13 +13,17 @@
   import List from "$lib/components/v3/List.svelte";
   import ListRow from "$lib/components/v3/ListRow.svelte";
   import DateField from "$lib/components/v3/DateField.svelte";
+  import Loading from "$lib/components/v3/Loading.svelte";
   import ListSort from "$lib/components/v3/ListSort.svelte";
   import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
   import Menu from "$lib/components/v3/Menu.svelte";
   import Notice from "$lib/components/v3/Notice.svelte";
+  import PasswordField from "$lib/components/v3/PasswordField.svelte";
   import ProBadge from "$lib/components/v3/ProBadge.svelte";
   import ProgressLine from "$lib/components/v3/ProgressLine.svelte";
   import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import SettingGroup from "$lib/components/v3/SettingGroup.svelte";
   import Status from "$lib/components/v3/Status.svelte";
   import Switch from "$lib/components/v3/Switch.svelte";
   import Tick from "$lib/components/v3/Tick.svelte";
@@ -80,7 +84,7 @@
 
 <div class="sg">
   <div class="wrap">
-    <h1>Components v3<span>The redesign, piece by piece. Not used on any page yet.</span></h1>
+    <h1>Components v3<span>The redesign, piece by piece. New screens are built from these.</span></h1>
 
     <section>
       <header><h2>Ghost</h2><p>The mascot. It appears where something happens, one per screen.</p></header>
@@ -161,6 +165,24 @@
         <Tick round name="who" checked help="The link is the key.">Anyone with the link</Tick>
         <Tick round name="who" help="Link and password, sent separately.">Only with a password</Tick>
       </div>
+      </div>
+    </section>
+
+    <section>
+      <header><h2>Settings</h2><p>Every setting is one row: what it is on the left, the control or value on the right. A form opens inside the row. While loading, bars in the same shape.</p></header>
+      <div style="display: grid; gap: 1rem; max-width: 38rem">
+        <SettingGroup title="A group">
+          <Setting title="Your data" body="Everything we have on you, as one file.">
+            {#snippet control()}<Button>Export</Button>{/snippet}
+          </Setting>
+          <Setting title="A link can last">
+            {#snippet control()}up to 90 days{/snippet}
+          </Setting>
+          <Setting title="Vault password">
+            <PasswordField label="Current password" autocomplete="off" />
+          </Setting>
+        </SettingGroup>
+        <SettingGroup><Loading label="Loading" rows={2} /></SettingGroup>
       </div>
     </section>
 

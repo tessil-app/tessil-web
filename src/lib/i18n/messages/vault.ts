@@ -40,7 +40,7 @@ const en = {
     changeTitle: "Change vault password",
     addTitle: "Add a vault password",
     changeBody:
-      "Your recovery phrase and any passkeys keep working after this. Forgot the password? Use your recovery phrase below to set a new one.",
+      "Your recovery phrase and any passkeys keep working after this. Forgot the password? Use your recovery phrase here to set a new one.",
     addBody:
       "Your vault opens with a passkey and your recovery phrase. A password is optional: it gives you another way in on a device without your passkey.",
     currentPassword: "Current password",
@@ -53,6 +53,8 @@ const en = {
     updatedBody: "Your new password is now in effect on every device. The old one no longer works.",
     updating: "Updating password…",
     update: "Update password",
+    change: "Change",
+    cancel: "Cancel",
     add: "Add password",
     phraseTitle: "Recovery phrase",
     phraseBody:
@@ -61,17 +63,11 @@ const en = {
     regenFailed: "Couldn't regenerate phrase",
     regenFailedBody: "Couldn't regenerate the phrase.",
     generating: "Generating…",
-    generate: "Generate a new phrase",
+    generate: "New phrase",
+    replace: "Replace the old phrase",
     saveNewTitle: "Save the new phrase before leaving this page",
     saveNewBody:
       "The old phrase no longer works. If you lose this one and forget your password, your vault is unrecoverable.",
-    savedNew: "I've saved the new phrase",
-    revealFirst: "Reveal the phrase first: we need you to look at it before confirming.",
-    modalTitle: "Have you saved the new phrase?",
-    modalBody:
-      "The old phrase is already retired. Without this new one, a forgotten password means losing access to your vault.",
-    modalCheck:
-      "I've written down or stored the new 12-word recovery phrase somewhere I can get back to. I understand Tessil can't recover it for me.",
     done: "Done",
   },
 
@@ -176,7 +172,7 @@ const nl: typeof en = {
     changeTitle: "Kluiswachtwoord wijzigen",
     addTitle: "Kluiswachtwoord toevoegen",
     changeBody:
-      "Je herstelzin en passkeys blijven hierna werken. Wachtwoord vergeten? Stel met je herstelzin hieronder een nieuw in.",
+      "Je herstelzin en passkeys blijven hierna werken. Wachtwoord vergeten? Stel hier met je herstelzin een nieuw in.",
     addBody:
       "Je kluis opent met een passkey en je herstelzin. Een wachtwoord is optioneel: het geeft je nog een manier om erin te komen op een apparaat zonder je passkey.",
     currentPassword: "Huidig wachtwoord",
@@ -189,6 +185,8 @@ const nl: typeof en = {
     updatedBody: "Je nieuwe wachtwoord geldt nu op elk apparaat. Het oude werkt niet meer.",
     updating: "Wachtwoord wijzigen…",
     update: "Wachtwoord wijzigen",
+    change: "Wijzigen",
+    cancel: "Annuleren",
     add: "Wachtwoord toevoegen",
     phraseTitle: "Herstelzin",
     phraseBody:
@@ -197,17 +195,11 @@ const nl: typeof en = {
     regenFailed: "Geen nieuwe zin gemaakt",
     regenFailedBody: "Er kon geen nieuwe zin worden gemaakt.",
     generating: "Maken…",
-    generate: "Maak een nieuwe zin",
+    generate: "Nieuwe zin",
+    replace: "Vervang de oude zin",
     saveNewTitle: "Bewaar de nieuwe zin voordat je deze pagina verlaat",
     saveNewBody:
       "De oude zin werkt niet meer. Raak je deze kwijt en vergeet je je wachtwoord, dan is je kluis niet meer te openen.",
-    savedNew: "Ik heb de nieuwe zin bewaard",
-    revealFirst: "Toon de zin eerst: we willen dat je hem gezien hebt voordat je bevestigt.",
-    modalTitle: "Heb je de nieuwe zin bewaard?",
-    modalBody:
-      "De oude zin is al ongeldig. Zonder deze nieuwe betekent een vergeten wachtwoord dat je niet meer in je kluis komt.",
-    modalCheck:
-      "Ik heb de nieuwe herstelzin van 12 woorden opgeschreven of opgeslagen op een plek waar ik weer bij kan. Ik begrijp dat Tessil hem niet voor me kan herstellen.",
     done: "Klaar",
   },
 

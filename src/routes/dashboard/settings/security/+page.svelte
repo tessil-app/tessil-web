@@ -3,16 +3,15 @@
   // set to unlock the vault. Removing one never loses data: the vault
   // password and recovery phrase still open it.
 
-  import TextLink from "$lib/components/TextLink.svelte";
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import * as Frame from "$lib/components/frame";
-  import Modal from "$lib/components/Modal.svelte";
-  import PasskeyRow from "$lib/components/PasskeyRow.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Loading from "$lib/components/v3/Loading.svelte";
+  import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import SettingGroup from "$lib/components/v3/SettingGroup.svelte";
   import VaultProof from "$lib/components/VaultProof.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
-  import IconPlusRegular from "phosphor-icons-svelte/IconPlusRegular.svelte";
   import { api, type PasskeySummary } from "$lib/api/client";
   import { goto } from "$app/navigation";
   import { auth } from "$lib/stores/auth.svelte";
@@ -33,6 +32,7 @@
   import { settingsMessages } from "$lib/i18n/messages/settings";
 
   const t = $derived(settingsMessages[appLocale()].security);
+  const r = $derived(settingsMessages[appLocale()].passkeyRow);
 
   let passkeySupported = $state(false);
   let passkeys = $state<PasskeySummary[] | null>(null);
@@ -141,7 +141,8 @@
     enrollError = null;
   }
 
-  async function addPasskey() {
+  async function addPasskey(e: SubmitEvent) {
+    e.preventDefault();
     if (isEnrolling) return;
     enrollError = null;
     isEnrolling = true;
@@ -177,7 +178,8 @@
     renameError = null;
   }
 
-  async function saveRename() {
+  async function saveRename(e: SubmitEvent) {
+    e.preventDefault();
     if (!renamingId || isRenaming) return;
     isRenaming = true;
     renameError = null;
@@ -230,19 +232,32 @@
   }));
 
   function passkeyMeta(p: PasskeySummary): string {
-    const where = p.deviceType === "multiDevice" ? t.synced : t.thisDevice;
-    const when = p.lastUsedAt
-      ? t.lastUsed(dateFmt.format(new Date(p.lastUsedAt)))
-      : t.neverUsed;
-    return `${where} · ${when}`;
+    const when = p.lastUsedAt ? t.lastUsed(dateFmt.format(new Date(p.lastUsedAt))) : t.neverUsed;
+    const parts = [
+      p.deviceType === "multiDevice" ? t.synced : t.thisDevice,
+      when,
+      ...(auth.user?.currentAuthenticatorId === p.id ? [r.current] : []),
+      ...(vaultIsSetup && unlocksVault.has(p.id) ? [t.opensVault] : []),
+    ];
+    return parts.map((part, i) => (i === 0 ? part : part[0].toLowerCase() + part.slice(1))).join(", ") + ".";
   }
 
-  const showFraming = $derived(
-    passkeySupported && !(passkeys !== null && passkeys.length === 0),
-  );
-  const showFooter = $derived(
-    passkeySupported && passkeys !== null && (passkeys.length > 0 || isAdding),
-  );
+  function choices(p: PasskeySummary) {
+    const idle = vaultBusyId !== p.id;
+    return [
+      { label: t.rename, onSelect: () => startRename(p) },
+      ...(vaultIsSetup
+        ? [
+            unlocksVault.has(p.id)
+              ? { label: t.stopVault, onSelect: () => void stopVaultUnlock(p), disabled: !idle }
+              : { label: t.startVault, onSelect: () => askVaultUnlock(p), disabled: !idle },
+          ]
+        : []),
+      { label: t.remove, careful: true, onSelect: () => askDelete(p) },
+    ];
+  }
+
+  const removing = $derived(passkeys?.find((p) => p.id === deleteConfirmId) ?? null);
 
   // ─── signing out everywhere ───────────────────────────────────────────────
   let confirmingSignOut = $state(false);
@@ -263,335 +278,157 @@
   }
 </script>
 
-<Frame.Root>
-  <Frame.Header>
-    <Frame.Title class="text-base">{t.passkeys}</Frame.Title>
-    {#if showFraming}
-      <Frame.Description class="mt-1 block">{t.framing}</Frame.Description>
+<SettingGroup title={t.passkeys} body={passkeySupported && passkeys?.length !== 0 ? t.framing : undefined}>
+  {#if !passkeySupported}
+    <Setting><Notice title={t.unsupportedTitle}>{t.unsupportedBody}</Notice></Setting>
+  {:else if passkeys === null}
+    <Loading label={t.loading} rows={2} />
+  {:else}
+    {#if passkeysError || vaultError}
+      <Setting>
+        {#if passkeysError}<Notice kind="bad" title={passkeysError} />{/if}
+        {#if vaultError}<Notice kind="bad" title={vaultError} />{/if}
+      </Setting>
     {/if}
-  </Frame.Header>
-
-  <Frame.Panel>
-    {#if !passkeySupported}
-      <Alert tone="info" title={t.unsupportedTitle}>{t.unsupportedBody}</Alert>
-    {:else if passkeys === null}
-      <ul class="flex flex-col">
-        {#each [0, 1, 2] as i (i)}
-          <li class="py-3.5 first:pt-0 last:pb-0 {i > 0 ? 'border-t border-border' : ''}">
-            <div class="flex items-center gap-3.5">
-              <div class="size-8 shrink-0 rounded-md bg-muted animate-pulse" aria-hidden="true"></div>
-              <div class="flex-1 min-w-0 space-y-1.5">
-                <div class="h-3.5 w-1/3 rounded bg-muted animate-pulse"></div>
-                <div class="h-3 w-1/2 rounded bg-muted animate-pulse"></div>
-              </div>
-              <div class="flex gap-1.5 shrink-0">
-                <div class="h-7 w-17 rounded bg-muted animate-pulse"></div>
-                <div class="h-7 w-17 rounded bg-muted animate-pulse"></div>
-              </div>
-            </div>
-          </li>
-        {/each}
-      </ul>
-      <span class="sr-only" role="status" aria-live="polite">{t.loading}</span>
-    {:else if passkeys.length === 0}
-      <div class="flex flex-col items-center gap-3 py-4 text-center">
-        <p class="text-sm text-muted-foreground max-w-md text-pretty">{t.empty}</p>
-        <div class="w-full max-w-64">
-          <Button onclick={startAddPasskey}>
-            <IconPlusRegular class="size-4" />
-            {t.add}
-          </Button>
-        </div>
-        {#if passkeysError}
-          <Alert tone="destructive" class="w-full text-left">{passkeysError}</Alert>
-        {/if}
-      </div>
-    {:else}
-      {#if passkeysError}
-        <Alert tone="destructive" class="mb-4">{passkeysError}</Alert>
-      {/if}
-      {#if vaultError}
-        <Alert tone="destructive" class="mb-4">{vaultError}</Alert>
-      {/if}
-      <ul class="flex flex-col divide-y divide-border">
-        {#each passkeys as p (p.id)}
-          {@const isCurrent = auth.user?.currentAuthenticatorId === p.id}
-          {@const meta = passkeyMeta(p)}
-          {@const isRenamingThis = renamingId === p.id}
-          {@const isConfirmingThis = deleteConfirmId === p.id}
-          {@const showVaultLine = vaultIsSetup && !isRenamingThis && !isConfirmingThis}
-          {@const showBelow =
-            (isRenamingThis && renameError !== null) || isConfirmingThis || showVaultLine}
-          <PasskeyRow
-            nickname={p.nickname}
-            {meta}
-            {isCurrent}
-            showBody={isRenamingThis}
-            {showBelow}
-          >
-            {#snippet body()}
-              <div class="flex flex-col gap-1">
-                <TextInput
-                  id={`rename-${p.id}`}
-                  bind:value={renameDraft}
-                  maxlength={64}
-                  disabled={isRenaming}
-                  placeholder={t.nicknameExample}
-                  aria-label={t.nickname}
-                />
-                <div class="text-xs text-muted-foreground">{meta}</div>
-              </div>
-            {/snippet}
-
-            {#snippet actions()}
-              {#if renamingId === p.id}
-                <Button
-                  variant="secondary"
-                  fullWidth={false}
-                  onclick={cancelRename}
-                  disabled={isRenaming}
-                >
-                  {t.cancel}
-                </Button>
-                <Button
-                  variant="primary"
-                  fullWidth={false}
-                  onclick={saveRename}
-                  disabled={isRenaming}
-                >
-                  {#if isRenaming}
-                    <Spinner aria-hidden="true" />
-                    {t.saving}
-                  {:else}
-                    {t.save}
-                  {/if}
-                </Button>
-              {:else if deleteConfirmId !== p.id}
-                <Button
-                  variant="ghost"
-                  fullWidth={false}
-                  onclick={() => startRename(p)}
-                  disabled={deletingId === p.id}
-                >
-                  {t.rename}
-                </Button>
-                <Button
-                  variant="ghost"
-                  fullWidth={false}
-                  onclick={() => askDelete(p)}
-                  disabled={deletingId === p.id}
-                >
-                  {t.remove}
-                </Button>
-              {/if}
-            {/snippet}
-
-            {#snippet below()}
-              {#if showVaultLine}
-                <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                  <span>
-                    {unlocksVault.has(p.id)
-                      ? t.unlocks
-                      : t.canUnlock}
-                  </span>
-                  <TextLink
-                    onclick={() => (unlocksVault.has(p.id) ? stopVaultUnlock(p) : askVaultUnlock(p))}
-                    disabled={vaultBusyId === p.id}
-                  >
-                    {unlocksVault.has(p.id) ? t.stop : t.setUp}
-                  </TextLink>
-                </p>
-              {/if}
-
-              {#if isRenamingThis && renameError}
-                <Alert tone="destructive">{renameError}</Alert>
-              {/if}
-
-              {#if isConfirmingThis}
-                {#if isCurrent}
-                  <Alert tone="warning">{t.currentWarning}</Alert>
-                {/if}
-                {#if deleteError}
-                  <Alert tone="destructive">{deleteError}</Alert>
-                {/if}
-                <div class="flex flex-wrap items-center gap-2">
-                  <p class="flex-1 basis-32 text-sm text-foreground">
-                    {t.removeAsk}
-                  </p>
-                  <Button
-                    variant="secondary"
-                    fullWidth={false}
-                    onclick={cancelDelete}
-                    disabled={deletingId === p.id}
-                  >
-                    {t.cancel}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    fullWidth={false}
-                    onclick={() => confirmDelete(p.id)}
-                    disabled={deletingId === p.id}
-                  >
-                    {#if deletingId === p.id}
-                      <Spinner aria-hidden="true" />
-                      {t.removing}
-                    {:else}
-                      {t.confirmRemove}
-                    {/if}
-                  </Button>
-                </div>
-              {/if}
-            {/snippet}
-          </PasskeyRow>
-        {/each}
-      </ul>
-    {/if}
-  </Frame.Panel>
-
-  {#if showFooter}
-    <Frame.Footer>
-      {#if isAdding}
-        <div class="rounded-md bg-muted p-3.5 flex flex-col gap-3">
-          {#if enrollError}
-            <Alert tone="destructive">{enrollError}</Alert>
-          {/if}
-          <div class="flex flex-wrap items-end gap-2">
-            <div class="flex-1 basis-56 min-w-0">
-              <TextInput
-                id="new-passkey-nickname"
-                label={t.nicknameOptional}
-                placeholder={t.nicknameExample}
-                bind:value={newNickname}
-                maxlength={64}
-                disabled={isEnrolling}
-              />
-            </div>
-            <Button
-              variant="secondary"
-              fullWidth={false}
-              onclick={cancelAddPasskey}
-              disabled={isEnrolling}
-            >
-              {t.cancel}
-            </Button>
-            <Button
-              variant="primary"
-              fullWidth={false}
-              onclick={addPasskey}
-              disabled={isEnrolling}
-            >
-              {#if isEnrolling}
-                <Spinner aria-hidden="true" />
-                {t.waiting}
-              {:else}
-                {t.continue}
-              {/if}
-            </Button>
-          </div>
-          <p class="text-xs text-muted-foreground">
-            {#if isEnrolling}
-              {t.confirmOnDevice}
-            {:else}
-              {t.browserWillAsk}
-            {/if}
-          </p>
-        </div>
-      {:else}
-        <div>
-          <Button variant="secondary" fullWidth={false} onclick={startAddPasskey}>
-            <IconPlusRegular class="size-4" />
-            {t.add}
-          </Button>
-        </div>
-      {/if}
-    </Frame.Footer>
+    {#each passkeys as p (p.id)}
+      <Setting title={p.nickname ?? r.unnamed} body={passkeyMeta(p)} beside>
+        {#snippet control()}<MoreMenu label={t.moreFor(p.nickname ?? r.unnamed)} items={choices(p)} />{/snippet}
+      </Setting>
+    {/each}
+    <Setting body={passkeys.length === 0 ? t.empty : undefined} title={passkeys.length === 0 ? t.noneYet : undefined}>
+      {#snippet control()}
+        <Button kind={passkeys?.length === 0 ? "primary" : "secondary"} onclick={startAddPasskey}>{t.add}</Button>
+      {/snippet}
+    </Setting>
   {/if}
-</Frame.Root>
+</SettingGroup>
 
-<Frame.Root>
-  <Frame.Header>
-    <Frame.Title class="text-base">{t.devicesTitle}</Frame.Title>
-    <Frame.Description class="mt-1 block">{t.devicesBody}</Frame.Description>
-  </Frame.Header>
-  <Frame.Panel>
-    <Button
-      variant="secondary"
-      fullWidth={false}
-      onclick={() => {
-        signOutError = null;
-        confirmingSignOut = true;
-      }}
-    >
-      {t.signOutEverywhere}
+<SettingGroup title={t.devicesTitle}>
+  <Setting title={t.signOutEverywhere} body={t.devicesBody}>
+    {#snippet control()}
+      <Button
+        kind="careful"
+        onclick={() => {
+          signOutError = null;
+          confirmingSignOut = true;
+        }}>{t.signOutEverywhere}</Button
+      >
+    {/snippet}
+  </Setting>
+</SettingGroup>
+
+<Dialog open={isAdding} title={t.add} onClose={cancelAddPasskey}>
+  <form id="add-passkey" onsubmit={addPasskey} novalidate>
+    <p>{isEnrolling ? t.confirmOnDevice : t.browserWillAsk}</p>
+    <Field
+      id="new-passkey-nickname"
+      label={t.nickname}
+      optional
+      optionalWord={t.optional}
+      placeholder={t.nicknameExample}
+      bind:value={newNickname}
+      maxlength={64}
+      disabled={isEnrolling}
+    />
+    {#if enrollError}<Notice kind="bad" title={enrollError} />{/if}
+  </form>
+  {#snippet actions()}
+    <Button kind="soft" onclick={cancelAddPasskey} disabled={isEnrolling}>{t.cancel}</Button>
+    <Button kind="primary" type="submit" form="add-passkey" working={isEnrolling} ghost="locking">
+      {isEnrolling ? t.waiting : t.continue}
     </Button>
-  </Frame.Panel>
-</Frame.Root>
+  {/snippet}
+</Dialog>
 
-<Modal
+<Dialog open={renamingId !== null} title={t.rename} onClose={cancelRename}>
+  <form id="rename-passkey" onsubmit={saveRename} novalidate>
+    <Field
+      id="passkey-nickname"
+      label={t.nickname}
+      placeholder={t.nicknameExample}
+      bind:value={renameDraft}
+      maxlength={64}
+      disabled={isRenaming}
+      error={renameError ?? undefined}
+    />
+  </form>
+  {#snippet actions()}
+    <Button kind="soft" onclick={cancelRename} disabled={isRenaming}>{t.cancel}</Button>
+    <Button kind="strong" type="submit" form="rename-passkey" working={isRenaming}>{isRenaming ? t.saving : t.save}</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog open={removing !== null} title={t.removeAsk} onClose={cancelDelete}>
+  <div class="stack">
+    <p><b>{removing?.nickname ?? r.unnamed}</b></p>
+    <p>{removing && auth.user?.currentAuthenticatorId === removing.id ? t.currentWarning : t.removeBody}</p>
+    {#if deleteError}<Notice kind="bad" title={deleteError} />{/if}
+  </div>
+  {#snippet actions()}
+    <Button kind="soft" onclick={cancelDelete} disabled={deletingId !== null}>{t.keepIt}</Button>
+    <Button kind="final" onclick={() => removing && confirmDelete(removing.id)} working={deletingId !== null}>
+      {deletingId ? t.removing : t.confirmRemove}
+    </Button>
+  {/snippet}
+</Dialog>
+
+<Dialog
   open={confirmingSignOut}
   title={t.signOutAsk}
-  description={t.signOutBody}
   onClose={() => {
     if (!signingOut) confirmingSignOut = false;
   }}
 >
-  {#if signOutError}
-    <Alert tone="destructive">{signOutError}</Alert>
-  {/if}
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (confirmingSignOut = false)} disabled={signingOut}>
-      {t.staySignedIn}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={signOutEverywhere} disabled={signingOut}>
-      {#if signingOut}
-        <Spinner aria-hidden="true" />
-        {t.signingOut}
-      {:else}
-        {t.signOutEverywhere}
-      {/if}
+  <div class="stack">
+    <p>{t.signOutBody}</p>
+    {#if signOutError}<Notice kind="bad" title={signOutError} />{/if}
+  </div>
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (confirmingSignOut = false)} disabled={signingOut}>{t.staySignedIn}</Button>
+    <Button kind="final" onclick={signOutEverywhere} working={signingOut}>
+      {signingOut ? t.signingOut : t.signOutEverywhere}
     </Button>
   {/snippet}
-</Modal>
+</Dialog>
 
-<Modal
+<Dialog
   open={enableFor !== null}
   title={t.unlockTitle}
-  description={t.unlockBody}
   onClose={() => {
     if (!isEnabling) enableFor = null;
   }}
 >
-  <form id="enable-passkey-unlock" onsubmit={submitEnable} class="space-y-4" novalidate>
+  <form id="enable-passkey-unlock" onsubmit={submitEnable} novalidate>
+    <p>{t.unlockBody}</p>
     {#if enableFor}
       <VaultProof bind:access={enableProof} idPrefix="enable-passkey" disabled={isEnabling} />
     {/if}
-    {#if enableError}
-      <Alert tone="destructive">{enableError}</Alert>
-    {/if}
+    {#if enableError}<Notice kind="bad" title={enableError} />{/if}
   </form>
-
-  {#snippet footer()}
-    <Button
-      type="button"
-      variant="ghost"
-      fullWidth={false}
-      onclick={() => (enableFor = null)}
-      disabled={isEnabling}
-    >
-      {t.cancel}
-    </Button>
-    <Button
-      type="submit"
-      form="enable-passkey-unlock"
-      fullWidth={false}
-      disabled={isEnabling || !enableProof}
-    >
-      {#if isEnabling}
-        <Spinner aria-hidden="true" />
-        {t.waiting}
-      {:else}
-        {t.continue}
-      {/if}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (enableFor = null)} disabled={isEnabling}>{t.cancel}</Button>
+    <Button kind="primary" type="submit" form="enable-passkey-unlock" working={isEnabling} ghost="locking" disabled={!enableProof}>
+      {isEnabling ? t.waiting : t.continue}
     </Button>
   {/snippet}
-</Modal>
+</Dialog>
+
+<style>
+  form,
+  .stack {
+    display: grid;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  form :global(label) {
+    color: var(--t-ink);
+  }
+  p {
+    margin: 0;
+  }
+  b {
+    font-weight: 520;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+</style>
