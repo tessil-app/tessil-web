@@ -112,9 +112,22 @@
     color: var(--t-ink);
     font-size: 14px;
     line-height: 1.45;
-    /* A tight contact shadow and a wide soft one. */
-    filter: drop-shadow(0 1px 1px rgba(19, 20, 22, 0.06)) drop-shadow(0 22px 34px rgba(19, 20, 22, 0.11));
+    isolation: isolate;
     transition: opacity 0.3s;
+  }
+  /* A tight contact shadow and a wide soft one, on a still box behind the
+     sheet. A filter on the sheet itself flickers when a part of it moves.
+     The box ends above the lowest point of the wave. */
+  .sheet::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 14px;
+    border-radius: 14px var(--fold) 8px 8px;
+    box-shadow:
+      0 1px 2px rgba(19, 20, 22, 0.06),
+      0 30px 68px rgba(19, 20, 22, 0.1);
+    pointer-events: none;
   }
   .stacked::before {
     content: "";
@@ -124,8 +137,13 @@
     border-radius: 16px;
     background: var(--t-panel);
     opacity: 0.8;
+    box-shadow:
+      0 1px 2px rgba(19, 20, 22, 0.08),
+      0 20px 60px -12px rgba(19, 20, 22, 0.05);
     transform: rotate(3deg);
     transition: transform 0.3s var(--t-move);
+    /* Its own layer all the time, not only while it moves. */
+    will-change: transform;
   }
   @media (hover: hover) {
     .stacked:hover::before {
@@ -159,6 +177,7 @@
     height: var(--fold);
     transform-origin: 100% 0;
     transition: transform 0.25s var(--t-move);
+    will-change: transform;
   }
   .fold {
     top: 0;
@@ -195,6 +214,9 @@
     width: 100%;
     height: 22px;
     margin-top: -1px;
+    /* The contact shadow follows the wave, and stays off the sheet above it. */
+    filter: drop-shadow(0 1px 1px rgba(19, 20, 22, 0.06));
+    clip-path: inset(0 -4px -6px);
   }
   .hem path {
     fill: var(--t-panel);
