@@ -348,12 +348,11 @@ import { hrefFor } from "$lib/i18n/paths";
             {#if !isActive("/dashboard", true) && !isActive("/dashboard/new")}
               <a
                 href="/dashboard/new"
-                class="mr-1 hidden h-8 items-center rounded-[9px] bg-foreground px-3 text-[13.5px] font-medium text-background transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:inline-flex"
+                class="mr-1 hidden h-8 items-center rounded-[9px] bg-primary px-3 text-[13.5px] font-medium text-white transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.98] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:inline-flex"
               >
                 {c.newTransfer}
               </a>
             {/if}
-            <LanguageSwitch />
             <DropdownMenu
               align="end"
               label={c.accountMenu}
@@ -433,6 +432,11 @@ import { hrefFor } from "$lib/i18n/paths";
                     {c.unlockVault}
                   </DropdownMenuItem>
                 {/if}
+                <LanguageSwitch
+                  inMenu
+                  onPick={close}
+                  class="mt-1 w-full border-t border-border px-2 pt-1"
+                />
                 <div class="my-1 h-px bg-border" role="separator"></div>
                 <DropdownMenuItem
                   variant="destructive"

@@ -12,7 +12,8 @@
 
   import { settingsMessages } from "$lib/i18n/messages/settings";
   const t = $derived(settingsMessages[appLocale()].language);
-  let value = $state<string>(appLocale());
+  // Follows a choice made in the account menu too.
+  let value = $derived<string>(appLocale());
   let error = $state<string | null>(null);
 
   async function save(next: string) {
