@@ -3,12 +3,15 @@
   // old password, the recovery phrase (a forgotten password) or a passkey
   // (a vault that has none yet). A new phrase needs the password or a
   // passkey, not the phrase it replaces.
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import * as Frame from "$lib/components/frame";
-  import Modal from "$lib/components/Modal.svelte";
-  import PasswordInput from "$lib/components/PasswordInput.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import { unfold } from "$lib/components/v3/motion";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import PasswordField from "$lib/components/v3/PasswordField.svelte";
+  import ProgressLine from "$lib/components/v3/ProgressLine.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import SettingGroup from "$lib/components/v3/SettingGroup.svelte";
+  import Tick from "$lib/components/v3/Tick.svelte";
   import { auth } from "$lib/stores/auth.svelte";
   import VaultProof from "$lib/components/VaultProof.svelte";
   import {
@@ -18,7 +21,6 @@
     type VaultAccess,
   } from "$lib/vault/client";
   import { vaultFailureMessage } from "$lib/vault/messages";
-  import SegmentedControl from "$lib/components/SegmentedControl.svelte";
   import {
     readVaultHoldDays,
     setVaultHoldDays,
@@ -38,17 +40,11 @@
     MIN_PASSWORD_LENGTH,
     type PasswordStrength,
   } from "$lib/vault/strength";
-  import IconCheckRegular from "phosphor-icons-svelte/IconCheckRegular.svelte";
-  import IconCopyRegular from "phosphor-icons-svelte/IconCopyRegular.svelte";
-  import IconDownloadSimpleRegular from "phosphor-icons-svelte/IconDownloadSimpleRegular.svelte";
-  import IconEyeRegular from "phosphor-icons-svelte/IconEyeRegular.svelte";
-  import IconEyeSlashRegular from "phosphor-icons-svelte/IconEyeSlashRegular.svelte";
 
   // ─── Change password ──────────────────────────────────────────────────────
 
   let hasPassword = $state(true);
   let pwProof = $state<VaultAccess | null>(null);
-  let pwProofField = $state<{ reset: () => void } | null>(null);
   let pwNew = $state("");
 
   onMount(async () => {
@@ -113,7 +109,7 @@
       }
       changePwSuccess = true;
       hasPassword = true;
-      pwProofField?.reset();
+      open = null;
       pwNew = "";
       pwConfirm = "";
     } catch (err) {
@@ -124,29 +120,41 @@
     }
   }
 
-  const pwStrengthBarColor = $derived(
-    [
-      "bg-destructive",
-      "bg-destructive",
-      "bg-warning",
-      "bg-success",
-      "bg-success",
-    ][pwStrength.score],
+  const strengthLine = $derived(
+    pwNew.length === 0
+      ? m.strength.hint(MIN_PASSWORD_LENGTH)
+      : isEvaluatingPw
+        ? m.strength.checking
+        : pwSameAsCurrent
+          ? t.sameAsCurrent
+          : pwNew.length < MIN_PASSWORD_LENGTH
+            ? `${m.strength.scores[pwStrength.score]}, ${m.strength.more(MIN_PASSWORD_LENGTH - pwNew.length)}`
+            : !pwStrength.acceptable && pwStrength.warning
+              ? `${m.strength.scores[pwStrength.score]}. ${pwStrength.warning}`
+              : m.strength.scores[pwStrength.score],
   );
-  const pwStrengthBarWidth = $derived(
-    `${((pwStrength.score + 1) / 5) * 100}%`,
-  );
+
+  // One of the two forms is open at a time.
+  let open = $state<"password" | "phrase" | null>(null);
+
+  function show(which: "password" | "phrase") {
+    open = open === which ? null : which;
+    pwProof = null;
+    pwNew = "";
+    pwConfirm = "";
+    changePwError = null;
+    changePwSuccess = false;
+    regenProof = null;
+    regenError = null;
+  }
 
   // ─── Regenerate recovery phrase ───────────────────────────────────────────
 
   let regenProof = $state<VaultAccess | null>(null);
-  let regenProofField = $state<{ reset: () => void } | null>(null);
   let isRegenerating = $state(false);
   let regenError = $state<string | null>(null);
   let regenNewPhrase = $state<string | null>(null);
-  let regenRevealed = $state(false);
   let regenCopied = $state(false);
-  let regenDoneModalOpen = $state(false);
   let regenDoneChecked = $state(false);
 
   const canRegenerate = $derived(
@@ -165,8 +173,7 @@
         return;
       }
       regenNewPhrase = result.recoveryPhrase;
-      regenProofField?.reset();
-      regenRevealed = false;
+      regenDoneChecked = false;
     } catch (err) {
       regenError =
         err instanceof Error ? err.message : t.regenFailedBody;
@@ -199,10 +206,9 @@
   }
 
   function finishRegen() {
-    regenDoneModalOpen = false;
     regenDoneChecked = false;
     regenNewPhrase = null;
-    regenRevealed = false;
+    open = null;
   }
 
   const regenWords = $derived(regenNewPhrase ? regenNewPhrase.split(" ") : []);
@@ -229,143 +235,99 @@
   }
 </script>
 
-<Frame.Root>
-  <Frame.Header>
-    <Frame.Title class="text-base">{t.holdTitle}</Frame.Title>
-    <Frame.Description class="mt-1 block">{t.holdBody}</Frame.Description>
-  </Frame.Header>
-  <Frame.Panel>
-    <div class="space-y-3">
-      <SegmentedControl
+<SettingGroup>
+  <Setting title={t.holdTitle} body={t.holdBody}>
+    {#snippet control()}
+      <Segmented
         label={t.holdLabel}
-        options={VAULT_HOLD_DAYS.map((d) => ({ value: d, label: t.days(d) }))}
-        value={holdDays}
-        onChange={(v: VaultHoldDays) => void chooseHold(v)}
-        class="max-w-sm"
+        options={VAULT_HOLD_DAYS.map((d) => ({ value: String(d), label: t.days(d) }))}
+        value={String(holdDays)}
+        onChange={(v) => void chooseHold(Number(v) as VaultHoldDays)}
       />
-      <p class="text-sm text-muted-foreground" aria-live="polite">
-        {#if openUntil}
-          {t.openUntil(untilFmt.format(openUntil))}
-        {:else}
-          {t.locked}
-        {/if}
-      </p>
-    </div>
-  </Frame.Panel>
-</Frame.Root>
+    {/snippet}
+    <p class="quiet" aria-live="polite">{openUntil ? t.openUntil(untilFmt.format(openUntil)) : t.locked}</p>
+  </Setting>
+</SettingGroup>
 
-<Frame.Root>
-  <Frame.Header>
-    <Frame.Title class="text-base">
-      {hasPassword ? t.changeTitle : t.addTitle}
-    </Frame.Title>
-    <Frame.Description class="mt-1 block">
-      {#if hasPassword}
-        {t.changeBody}
-      {:else}
-        {t.addBody}
-      {/if}
-    </Frame.Description>
-  </Frame.Header>
-
-  <Frame.Panel>
-    <form onsubmit={handleChangePassword} class="space-y-5" novalidate>
-      <VaultProof
-        bind:this={pwProofField}
-        bind:access={pwProof}
-        idPrefix="vault-current"
-        passwordLabel={t.currentPassword}
-        disabled={isChangingPassword}
-      />
-
-      <div class="space-y-2">
-        <PasswordInput
-          id="vault-new-password"
-          label={t.newPassword}
-          autocomplete="new-password"
-          required
-          bind:value={pwNew}
+<SettingGroup>
+  <Setting title={hasPassword ? t.changeTitle : t.addTitle} body={hasPassword ? t.changeBody : t.addBody}>
+    {#snippet control()}
+      <Button kind={open === "password" ? "soft" : "secondary"} aria-expanded={open === "password"} onclick={() => show("password")} disabled={isChangingPassword}>
+        {open === "password" ? t.cancel : hasPassword ? t.change : t.add}
+      </Button>
+    {/snippet}
+    {#if changePwSuccess}
+      <Notice kind="ok" title={t.updatedTitle}>{t.updatedBody}</Notice>
+    {/if}
+    {#if open === "password"}
+      <form onsubmit={handleChangePassword} novalidate transition:unfold={{ duration: 200 }}>
+        <VaultProof
+          bind:access={pwProof}
+          idPrefix="vault-current"
+          passwordLabel={t.currentPassword}
           disabled={isChangingPassword}
         />
-        <div class="space-y-1">
-          <div class="h-1.5 w-full rounded-full bg-muted overflow-hidden">
-            <div
-              class="h-full transition-[width,background-color] duration-200 ease-out {pwStrengthBarColor}"
-              style:width={pwNew.length === 0 ? "0%" : pwStrengthBarWidth}
-            ></div>
+        <div class="new">
+          <PasswordField
+            id="vault-new-password"
+            label={t.newPassword}
+            autocomplete="new-password"
+            required
+            bind:value={pwNew}
+            disabled={isChangingPassword}
+          />
+          <div class="strength" class:ok={pwStrength.acceptable && !pwSameAsCurrent}>
+            <ProgressLine value={pwNew.length === 0 ? 0 : (pwStrength.score + 1) / 5} label={m.setup.strengthLabel} />
+            <span aria-live="polite">{strengthLine}</span>
           </div>
-          <div class="flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              {#if pwNew.length === 0}
-                {m.strength.hint(MIN_PASSWORD_LENGTH)}
-              {:else if isEvaluatingPw}
-                {m.strength.checking}
-              {:else}
-                {m.strength.scores[pwStrength.score]}
-                {#if pwNew.length < MIN_PASSWORD_LENGTH}
-                  · {m.strength.more(MIN_PASSWORD_LENGTH - pwNew.length)}
-                {/if}
-              {/if}
-            </span>
-            {#if pwStrength.acceptable}
-              <span class="inline-flex items-center gap-1 text-success-foreground">
-                <IconCheckRegular class="size-3.5" /> {m.strength.ok}
-              </span>
-            {/if}
-          </div>
-          {#if pwNew.length > 0 && !pwStrength.acceptable && pwStrength.warning}
-            <p class="text-xs text-warning-foreground">{pwStrength.warning}</p>
-          {/if}
-          {#if pwSameAsCurrent}
-            <p class="text-xs text-warning-foreground">
-              {t.sameAsCurrent}
-            </p>
-          {/if}
         </div>
-      </div>
-
-      <PasswordInput
-        id="vault-confirm-password"
-        label={t.confirmNew}
-        autocomplete="new-password"
-        required
-        bind:value={pwConfirm}
-        disabled={isChangingPassword}
-        error={pwConfirm.length > 0 && !pwMatches
-          ? m.strength.noMatch
-          : undefined}
-      />
-
-      {#if changePwError}
-        <Alert tone="destructive" title={t.changeFailed}>{changePwError}</Alert>
-      {/if}
-      {#if changePwSuccess}
-        <Alert tone="success" title={t.updatedTitle}>{t.updatedBody}</Alert>
-      {/if}
-
-      <Button type="submit" disabled={!canChangePassword}>
-        {#if isChangingPassword}
-          <Spinner aria-hidden="true" />
-          {t.updating}
-        {:else}
-          {hasPassword ? t.update : t.add}
+        <PasswordField
+          id="vault-confirm-password"
+          label={t.confirmNew}
+          autocomplete="new-password"
+          required
+          bind:value={pwConfirm}
+          disabled={isChangingPassword}
+          error={pwConfirm.length > 0 && !pwMatches ? m.strength.noMatch : undefined}
+        />
+        {#if changePwError}
+          <Notice kind="bad" title={t.changeFailed}>{changePwError}</Notice>
         {/if}
-      </Button>
-    </form>
-  </Frame.Panel>
-</Frame.Root>
+        <div>
+          <Button kind="primary" type="submit" disabled={!canChangePassword && !isChangingPassword} working={isChangingPassword}>
+            {isChangingPassword ? t.updating : hasPassword ? t.update : t.add}
+          </Button>
+        </div>
+      </form>
+    {/if}
+  </Setting>
 
-<Frame.Root>
-  <Frame.Header>
-    <Frame.Title class="text-base">{t.phraseTitle}</Frame.Title>
-    <Frame.Description class="mt-1 block">{t.phraseBody}</Frame.Description>
-  </Frame.Header>
-
-  <Frame.Panel>
-    {#if regenNewPhrase === null}
-      <form onsubmit={handleRegenerate} class="space-y-4" novalidate>
+  <Setting title={t.phraseTitle} body={t.phraseBody}>
+    {#snippet control()}
+      {#if regenNewPhrase === null}
+        <Button kind={open === "phrase" ? "soft" : "secondary"} aria-expanded={open === "phrase"} onclick={() => show("phrase")} disabled={isRegenerating}>
+          {open === "phrase" ? t.cancel : t.generate}
+        </Button>
+      {/if}
+    {/snippet}
+    {#if regenNewPhrase !== null}
+      <div class="fresh" transition:unfold={{ duration: 200 }}>
+        <Notice kind="warn" title={t.saveNewTitle}>{t.saveNewBody}</Notice>
+        <ol class="words" translate="no">
+          {#each regenWords as word, i (i)}<li><span>{i + 1}</span>{word}</li>{/each}
+        </ol>
+        <div class="row">
+          <Button size="sm" onclick={copyRegenPhrase}>
+            {#key regenCopied}<span class="t-in">{regenCopied ? m.phrase.copied : m.phrase.copy}</span>{/key}
+          </Button>
+          <Button size="sm" onclick={downloadRegenPhrase}>{m.phrase.download}</Button>
+        </div>
+        <Tick bind:checked={regenDoneChecked} help={m.setup.tickHelp}>{m.setup.tick}</Tick>
+        <div><Button kind="primary" disabled={!regenDoneChecked} onclick={finishRegen}>{t.done}</Button></div>
+      </div>
+    {:else if open === "phrase"}
+      <form onsubmit={handleRegenerate} novalidate transition:unfold={{ duration: 200 }}>
         <VaultProof
-          bind:this={regenProofField}
           bind:access={regenProof}
           allow={["password", "passkey"]}
           idPrefix="regen-current"
@@ -373,122 +335,76 @@
           disabled={isRegenerating}
         />
         {#if regenError}
-          <Alert tone="destructive" title={t.regenFailed}>{regenError}</Alert>
+          <Notice kind="bad" title={t.regenFailed}>{regenError}</Notice>
         {/if}
-        <Button
-          type="submit"
-          variant="secondary"
-          fullWidth={false}
-          disabled={!canRegenerate}
-        >
-          {#if isRegenerating}
-            <Spinner aria-hidden="true" />
-            {t.generating}
-          {:else}
-            {t.generate}
-          {/if}
-        </Button>
-      </form>
-    {:else}
-      <div class="space-y-4">
-        <Alert tone="warning" title={t.saveNewTitle}>{t.saveNewBody}</Alert>
-
-        <div class="rounded-md border border-border bg-muted/30 p-4">
-          {#if !regenRevealed}
-            <div class="flex items-center justify-between">
-              <p class="text-sm text-muted-foreground">
-                {m.phrase.hidden}
-              </p>
-              <Button
-                variant="secondary"
-                fullWidth={false}
-                onclick={() => (regenRevealed = true)}
-              >
-                <IconEyeRegular class="size-4" /> {m.phrase.reveal}
-              </Button>
-            </div>
-          {:else}
-            <ol class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 mb-3">
-              {#each regenWords as word, i (i)}
-                <li class="flex items-baseline gap-2 font-mono text-sm">
-                  <span class="text-xs text-muted-foreground tabular-nums w-5 text-right">
-                    {i + 1}.
-                  </span>
-                  <span class="text-foreground">{word}</span>
-                </li>
-              {/each}
-            </ol>
-            <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-border">
-              <Button variant="secondary" fullWidth={false} onclick={copyRegenPhrase}>
-                {#if regenCopied}
-                  <IconCheckRegular class="size-4" /> {m.phrase.copied}
-                {:else}
-                  <IconCopyRegular class="size-4" /> {m.phrase.copy}
-                {/if}
-              </Button>
-              <Button variant="secondary" fullWidth={false} onclick={downloadRegenPhrase}>
-                <IconDownloadSimpleRegular class="size-4" /> {m.phrase.download}
-              </Button>
-              <Button
-                variant="ghost"
-                fullWidth={false}
-                onclick={() => (regenRevealed = false)}
-              >
-                <IconEyeSlashRegular class="size-4" /> {m.phrase.hide}
-              </Button>
-            </div>
-          {/if}
+        <div>
+          <Button kind="careful" type="submit" disabled={!canRegenerate && !isRegenerating} working={isRegenerating}>
+            {isRegenerating ? t.generating : t.replace}
+          </Button>
         </div>
-
-        <Button
-          onclick={() => (regenDoneModalOpen = true)}
-          disabled={!regenRevealed}
-        >
-          {t.savedNew}
-        </Button>
-        {#if !regenRevealed}
-          <p class="text-xs text-muted-foreground text-center">
-            {t.revealFirst}
-          </p>
-        {/if}
-      </div>
+      </form>
     {/if}
-  </Frame.Panel>
-</Frame.Root>
+  </Setting>
+</SettingGroup>
 
-<Modal
-  open={regenDoneModalOpen}
-  title={t.modalTitle}
-  description={t.modalBody}
-  onClose={() => {
-    regenDoneModalOpen = false;
-    regenDoneChecked = false;
-  }}
->
-  <label class="flex items-start gap-3 cursor-pointer select-none">
-    <input
-      type="checkbox"
-      bind:checked={regenDoneChecked}
-      class="mt-0.5 size-4 rounded border-input focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    />
-    <span class="text-sm text-foreground leading-relaxed">
-      {t.modalCheck}
-    </span>
-  </label>
-
-  {#snippet footer()}
-    <Button
-      variant="ghost"
-      fullWidth={false}
-      onclick={() => {
-        regenDoneModalOpen = false;
-        regenDoneChecked = false;
-      }}
-    >
-      {m.phrase.notYet}
-    </Button>
-    <Button fullWidth={false} disabled={!regenDoneChecked} onclick={finishRegen}>
-      {t.done}
-    </Button>
-  {/snippet}
-</Modal>
+<style>
+  form,
+  .fresh {
+    display: grid;
+    gap: 14px;
+    max-width: 25rem;
+  }
+  .new {
+    display: grid;
+    gap: 8px;
+  }
+  .strength {
+    display: grid;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+  }
+  .strength.ok span {
+    color: var(--t-green);
+  }
+  .quiet {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--t-ink-2);
+  }
+  .words {
+    margin: 0;
+    padding: 14px 16px;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 12px;
+    border-radius: 11px;
+    background: var(--t-paper);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+  }
+  .words li {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+  .words span {
+    width: 1.2em;
+    text-align: right;
+    font-size: 11.5px;
+    color: var(--t-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  @media (max-width: 420px) {
+    .words {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

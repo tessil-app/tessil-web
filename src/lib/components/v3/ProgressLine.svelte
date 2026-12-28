@@ -4,7 +4,7 @@
   interface Props {
     /** 0 to 1. */
     value: number;
-    state?: "moving" | "locking" | "held" | "stopped" | "done";
+    state?: "moving" | "locking" | "held" | "near" | "stopped" | "done";
     /** The 4 px line for a total. */
     thick?: boolean;
     label?: string;
@@ -42,6 +42,9 @@
   }
   .held i {
     background: var(--t-ink-3);
+  }
+  .near i {
+    background: var(--t-amber-mark);
   }
   .stopped i {
     background: var(--t-red-mark);

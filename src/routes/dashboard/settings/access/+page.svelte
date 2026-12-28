@@ -6,17 +6,16 @@
 
   import { page } from "$app/state";
   import { goto } from "$app/navigation";
-  import Alert from "$lib/components/Alert.svelte";
-  import Badge from "$lib/components/Badge.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import DetailItem from "$lib/components/DetailItem.svelte";
-  import DetailList from "$lib/components/DetailList.svelte";
-  import * as Frame from "$lib/components/frame";
-  import Modal from "$lib/components/Modal.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
-  import TextLink from "$lib/components/TextLink.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Loading from "$lib/components/v3/Loading.svelte";
+  import MoreMenu from "$lib/components/v3/MoreMenu.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import SettingGroup from "$lib/components/v3/SettingGroup.svelte";
+  import Status from "$lib/components/v3/Status.svelte";
+  import Tick from "$lib/components/v3/Tick.svelte";
   import { api, ApiError, type AccessKey } from "$lib/api/client";
   import { base64UrlToBytes } from "$lib/crypto/base64url";
   import { grantPortalToKey } from "$lib/portal/accessKeys";
@@ -250,6 +249,28 @@
     return iso ? Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000) : 0;
   }
 
+  function may(key: AccessKey): string {
+    const parts: string[] = key.permissions.map((p) => t.permissions[p]?.label ?? p);
+    return parts.map((part, i) => (i === 0 ? part : part[0].toLowerCase() + part.slice(1))).join(", ") + ".";
+  }
+
+  function about(key: AccessKey): string {
+    const used = key.lastUsedAt ? t.lastUsed(dayFmt.format(new Date(key.lastUsedAt))) : t.notUsed;
+    if (!key.expiresAt) return `${used}.`;
+    return `${used}, ${(key.active ? t.worksUntil : t.stoppedOn)(dayFmt.format(new Date(key.expiresAt)))}.`;
+  }
+
+  function choices(key: AccessKey) {
+    const disabled = busyId !== null;
+    return [
+      ...(key.active && key.permissions.includes("portals:read")
+        ? [{ label: t.portals, onSelect: () => void openPortals(key), disabled }]
+        : []),
+      { label: t.renew, onSelect: () => void renew(key), disabled },
+      { label: t.revoke, careful: true, onSelect: () => (revokeId = key.id), disabled },
+    ];
+  }
+
   onMount(() => {
     void load();
     void loadAccountKey();
@@ -263,257 +284,276 @@
   });
 </script>
 
-<div class="space-y-6">
-  <Frame.Root>
-    <Frame.Panel>
-      <div class="space-y-4">
-        <div class="space-y-1">
-          <h2 class="text-xl font-semibold text-foreground">{t.title}</h2>
-          <p class="text-sm text-muted-foreground">{t.intro}</p>
+<SettingGroup title={t.title} body={t.intro}>
+  <Setting>
+    {#if approved}<Notice kind="ok" title={t.approved(approved)} />{/if}
+    {#if !pending}
+      <form class="code" onsubmit={lookUp}>
+        <Field
+          id="pairing-code"
+          label={t.codeLabel}
+          placeholder="ABCD-EFGH"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck={false}
+          maxlength={12}
+          bind:value={code}
+          disabled={looking}
+          error={lookError ?? undefined}
+        />
+        <Button type="submit" working={looking} disabled={code.trim().length === 0}>{looking ? t.looking : t.continue}</Button>
+      </form>
+    {:else}
+      <div class="ask">
+        <div>
+          <h3>{t.askingTitle}</h3>
+          <p>{t.askingBody}</p>
         </div>
-
-        {#if approved}
-          <Alert tone="success">{t.approved(approved)}</Alert>
-        {/if}
-
-        {#if !pending}
-          <form onsubmit={lookUp} class="flex flex-wrap items-end gap-2">
-            <TextInput
-              id="pairing-code"
-              label={t.codeLabel}
-              placeholder="ABCD-EFGH"
-              mono
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck={false}
-              maxlength={12}
-              bind:value={code}
-              disabled={looking}
-              class="w-48"
-            />
-            <Button type="submit" variant="secondary" fullWidth={false} disabled={looking || code.trim().length === 0}>
-              {#if looking}
-                <Spinner aria-hidden="true" />
-                {t.looking}
-              {:else}
-                {t.continue}
-              {/if}
-            </Button>
-          </form>
-          {#if lookError}
-            <Alert tone="destructive">{lookError}</Alert>
-          {/if}
-        {:else}
-          <div class="space-y-4 rounded-lg border border-border p-4">
-            <div class="space-y-1">
-              <h3 class="text-sm font-medium text-foreground">{t.askingTitle}</h3>
-              <p class="text-sm text-muted-foreground">{t.askingBody}</p>
-            </div>
-            <DetailList>
-              <DetailItem label={t.callsItself}>{pending.name}</DetailItem>
-              <DetailItem label={t.itsKey}>
-                <span class="font-mono text-xs">{pending.fingerprint}</span>
-              </DetailItem>
-            </DetailList>
-
-            <TextInput id="key-name" label={t.nameIt} maxlength={80} bind:value={pendingName} disabled={approving} />
-
-            <fieldset class="space-y-3" disabled={approving}>
-              <legend class="text-sm font-medium text-foreground">{t.mayDo}</legend>
-              {#each PERMISSIONS as permission (permission.id)}
-                <div>
-                  <Checkbox bind:checked={chosen[permission.id]}>{permission.label}</Checkbox>
-                  <p class="ml-7 text-xs text-muted-foreground">{permission.about}</p>
-                </div>
-              {/each}
-            </fieldset>
-
-            <p class="text-xs text-muted-foreground">
-              {t.lasts}
-            </p>
-
-            {#if approveError}
-              <Alert tone="destructive">{approveError}</Alert>
-            {/if}
-
-            <div class="flex flex-wrap gap-2">
-              <Button fullWidth={false} onclick={approve} disabled={approving || chosenList.length === 0}>
-                {#if approving}
-                  <Spinner aria-hidden="true" />
-                  {t.approving}
-                {:else}
-                  {t.approve}
-                {/if}
-              </Button>
-              <Button variant="ghost" fullWidth={false} onclick={cancelApprove} disabled={approving}>
-                {t.dontApprove}
-              </Button>
-            </div>
-          </div>
-        {/if}
-      </div>
-    </Frame.Panel>
-  </Frame.Root>
-
-  <Frame.Root>
-    <Frame.Panel>
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="text-xl font-semibold text-foreground">{t.yourKeys}</h2>
-          {#if !loading && maxKeys > 0}
-            <span class="text-sm text-muted-foreground">{t.onPlan(activeCount, maxKeys)}</span>
-          {/if}
+        <dl>
+          <div><dt>{t.callsItself}</dt><dd>{pending.name}</dd></div>
+          <div><dt>{t.itsKey}</dt><dd class="key">{pending.fingerprint}</dd></div>
+        </dl>
+        <Field id="key-name" label={t.nameIt} maxlength={80} bind:value={pendingName} disabled={approving} />
+        <fieldset disabled={approving}>
+          <legend>{t.mayDo}</legend>
+          {#each PERMISSIONS as permission (permission.id)}
+            <Tick bind:checked={chosen[permission.id]} help={permission.about}>{permission.label}</Tick>
+          {/each}
+        </fieldset>
+        <p>{t.lasts}</p>
+        {#if approveError}<Notice kind="bad" title={approveError} />{/if}
+        <div class="row">
+          <Button kind="primary" onclick={approve} working={approving} disabled={chosenList.length === 0}>
+            {approving ? t.approving : t.approve}
+          </Button>
+          <Button kind="soft" onclick={cancelApprove} disabled={approving}>{t.dontApprove}</Button>
         </div>
-
-        {#if loadError}
-          <Alert tone="destructive">{loadError}</Alert>
-        {:else if loading}
-          <div class="flex items-center gap-2 text-sm text-muted-foreground">
-            <Spinner aria-hidden="true" />
-            {t.loading}
-          </div>
-        {:else if shown.length === 0}
-          <p class="text-sm text-muted-foreground">{t.none}</p>
-        {:else}
-          {#if rowError}
-            <Alert tone="destructive">{rowError}</Alert>
-          {/if}
-          <ul class="divide-y divide-border">
-            {#each shown as key (key.id)}
-              {@const left = daysLeft(key.expiresAt)}
-              <li class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
-                <div class="min-w-0 space-y-1">
-                  <p class="flex flex-wrap items-center gap-2 font-medium text-foreground">
-                    <span class="break-words">{key.name}</span>
-                    {#if !key.active}
-                      <Badge tone="muted">{t.expired}</Badge>
-                    {:else if left <= 14}
-                      <Badge tone="warning">{t.daysLeft(left)}</Badge>
-                    {/if}
-                  </p>
-                  <p class="text-xs text-muted-foreground">
-                    {key.permissions.map((p) => t.permissions[p]?.label ?? p).join(" · ")}
-                  </p>
-                  <p class="text-xs text-muted-foreground">
-                    {key.lastUsedAt ? t.lastUsed(dayFmt.format(new Date(key.lastUsedAt))) : t.notUsed}
-                    {#if key.expiresAt}
-                      · {(key.active ? t.worksUntil : t.stoppedOn)(dayFmt.format(new Date(key.expiresAt)))}
-                    {/if}
-                  </p>
-                </div>
-                <div class="flex shrink-0 items-center gap-3">
-                  {#if key.active && key.permissions.includes("portals:read")}
-                    <TextLink class="text-sm" onclick={() => openPortals(key)} disabled={busyId !== null}>
-                      {t.portals}
-                    </TextLink>
-                  {/if}
-                  <TextLink class="text-sm" onclick={() => renew(key)} disabled={busyId !== null}>
-                    {busyId === key.id && !revokeId ? t.renewing : t.renew}
-                  </TextLink>
-                  <Button
-                    variant="secondary"
-                    fullWidth={false}
-                    class="py-2 px-3 text-sm"
-                    onclick={() => (revokeId = key.id)}
-                    disabled={busyId !== null}
-                  >
-                    {t.revoke}
-                  </Button>
-                </div>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-
-        {#if portalsAllowed && accountKey}
-          <div class="space-y-1 rounded-md border border-border p-3">
-            <p class="text-sm font-medium text-foreground">{t.accountKey}</p>
-            <p class="font-mono text-xs text-foreground">{accountKey.fingerprint}</p>
-            <p class="text-xs text-muted-foreground">
-              {t.accountKeyBody} (<code>tessil trust</code>).
-              {t.accountKeyConfirm}
-              {#if !accountKey.checked}
-                {t.serverReported}
-                <TextLink onclick={() => unlockPrompt.request()}>{t.unlockVault}</TextLink>
-                {t.checkFirst}
-              {:else}
-                {t.checked}
-              {/if}
-            </p>
-          </div>
-        {/if}
-
-        <p class="text-xs text-muted-foreground">
-          {t.signOutNote}
-        </p>
       </div>
-    </Frame.Panel>
-  </Frame.Root>
-</div>
+    {/if}
+  </Setting>
+</SettingGroup>
 
-<Modal
+<SettingGroup title={t.yourKeys}>
+  {#snippet aside()}
+    {#if !loading && maxKeys > 0}<span class="count">{t.onPlan(activeCount, maxKeys)}</span>{/if}
+  {/snippet}
+  {#if loadError}
+    <Setting><Notice kind="bad" title={loadError} /></Setting>
+  {:else if loading}
+    <Loading label={t.loading} rows={2} />
+  {:else}
+    {#if rowError}<Setting><Notice kind="bad" title={rowError} /></Setting>{/if}
+    {#each shown as key (key.id)}
+      {@const left = daysLeft(key.expiresAt)}
+      <Setting title={key.name} body={about(key)} beside>
+        {#snippet control()}
+          {#if busyId === key.id && !revokeId}
+            <Status>{t.renewing}</Status>
+          {:else if !key.active}
+            <Status kind="off">{t.expired}</Status>
+          {:else if left <= 14}
+            <Status kind="warn">{t.daysLeft(left)}</Status>
+          {/if}
+          <MoreMenu label={t.moreFor(key.name)} items={choices(key)} />
+        {/snippet}
+        <p class="may">{may(key)}</p>
+      </Setting>
+    {:else}
+      <Setting><p>{t.none}</p></Setting>
+    {/each}
+  {/if}
+  {#if portalsAllowed && accountKey}
+    <Setting title={t.accountKey}>
+      <p class="key">{accountKey.fingerprint}</p>
+      <p>
+        {t.accountKeyBody} (<code>tessil trust</code>). {t.accountKeyConfirm}
+        {#if !accountKey.checked}
+          {t.serverReported}
+          <button type="button" class="link" onclick={() => unlockPrompt.request()}>{t.unlockVault}</button>
+          {t.checkFirst}
+        {:else}
+          {t.checked}
+        {/if}
+      </p>
+    </Setting>
+  {/if}
+</SettingGroup>
+<p class="foot">{t.signOutNote}</p>
+
+<Dialog
   open={revokeKey !== null}
   title={t.revokeTitle}
-  description={t.revokeBody(revokeKey?.name ?? "")}
-  onClose={() => (revokeId = null)}
+  onClose={() => {
+    if (!busyId) revokeId = null;
+  }}
 >
-  {#snippet footer()}
-    <Button type="button" variant="ghost" fullWidth={false} onclick={() => (revokeId = null)} disabled={busyId !== null}>
-      {t.keep}
-    </Button>
-    <Button type="button" fullWidth={false} onclick={confirmRevoke} disabled={busyId !== null}>
-      {busyId ? t.revoking : t.revokeKey}
-    </Button>
+  {t.revokeBody(revokeKey?.name ?? "")}
+  {#snippet actions()}
+    <Button kind="soft" onclick={() => (revokeId = null)} disabled={busyId !== null}>{t.keep}</Button>
+    <Button kind="final" onclick={confirmRevoke} working={busyId !== null}>{busyId ? t.revoking : t.revokeKey}</Button>
   {/snippet}
-</Modal>
+</Dialog>
 
-<Modal
-  open={portalsFor !== null}
-  title={t.portalsFor(portalsFor?.name ?? "")}
-  description={t.portalsBody}
-  onClose={() => (portalsFor = null)}
->
-  <div class="space-y-3">
+<Dialog open={portalsFor !== null} title={t.portalsFor(portalsFor?.name ?? "")} onClose={() => (portalsFor = null)}>
+  <div class="pick">
+    <p>{t.portalsBody}</p>
     {#if portalsLoading}
-      <div class="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner aria-hidden="true" />
-        {t.loading}
-      </div>
+      <Loading label={t.loading} rows={2} />
     {:else if myPortals.length === 0}
-      <p class="text-sm text-muted-foreground">{t.noPortals}</p>
+      <p>{t.noPortals}</p>
     {:else}
       {#if vaultLocked}
-        <Alert tone="warning">
-          {t.lockedHidden}
-          <TextLink onclick={() => unlockPrompt.request()}>{t.unlock}</TextLink>
-        </Alert>
+        <Notice kind="warn" title={t.lockedHidden}>
+          {#snippet action()}<Button kind="plain" size="sm" onclick={() => unlockPrompt.request()}>{t.unlock}</Button>{/snippet}
+        </Notice>
       {/if}
-      <ul class="divide-y divide-border rounded-md border border-border">
+      <ul>
         {#each myPortals as portal (portal.id)}
-          <li class="px-3 py-2.5">
-            <Checkbox
-              checked={granted.has(portal.id)}
-              onchange={() => togglePortal(portal)}
-              disabled={togglingPortal !== null || (portal.state !== "open" && !granted.has(portal.id))}
-            >
-              {portal.title ?? (portal.kind === "form" ? t.lockedForm : t.lockedPortal)}
-              {#if portal.kind === "form"}<span class="text-muted-foreground"> · {t.form}</span>{/if}
-              {#if togglingPortal === portal.id}
-                <span class="text-muted-foreground"> · {t.saving}</span>
-              {/if}
-            </Checkbox>
+          <li>
+            <!-- Set again after each answer, so a refused tick does not stay. -->
+            {#key `${granted.has(portal.id)}${togglingPortal}`}
+              <Tick
+                checked={granted.has(portal.id)}
+                onChange={() => void togglePortal(portal)}
+                disabled={togglingPortal !== null || (portal.state !== "open" && !granted.has(portal.id))}
+              >
+                {portal.title ?? (portal.kind === "form" ? t.lockedForm : t.lockedPortal)}{#if portal.title && portal.kind !== "form"}, {t.oldPortal}{/if}{#if togglingPortal === portal.id}, {t.saving}{/if}
+              </Tick>
+            {/key}
           </li>
         {/each}
       </ul>
     {/if}
-    {#if portalsError}
-      <Alert tone="destructive">{portalsError}</Alert>
-    {/if}
-    <p class="text-xs text-muted-foreground">
-      {t.portalsNote}
-    </p>
+    {#if portalsError}<Notice kind="bad" title={portalsError} />{/if}
+    <p>{t.portalsNote}</p>
   </div>
-  {#snippet footer()}
-    <Button type="button" fullWidth={false} onclick={() => (portalsFor = null)}>{t.done}</Button>
-  {/snippet}
-</Modal>
+  {#snippet actions()}<Button kind="strong" onclick={() => (portalsFor = null)}>{t.done}</Button>{/snippet}
+</Dialog>
+
+<style>
+  p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--t-ink-2);
+  }
+  h3 {
+    margin: 0 0 2px;
+    font-size: 13.5px;
+    font-weight: 560;
+  }
+  .code {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) auto;
+    gap: 8px;
+    justify-content: start;
+    align-items: start;
+  }
+  /* Beside the field, not beside its label. */
+  .code > :global(.btn) {
+    margin-top: 22px;
+  }
+  @media (pointer: coarse) {
+    .code > :global(.btn) {
+      margin-top: 26px;
+    }
+  }
+  .ask {
+    display: grid;
+    gap: 14px;
+    max-width: 28rem;
+  }
+  dl {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--t-paper);
+    font-size: 13px;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 10px;
+  }
+  dt {
+    color: var(--t-ink-2);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  /* Read out and compared letter by letter. */
+  .key,
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+  fieldset {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0 0 8px;
+    font-size: 12.5px;
+    font-weight: 520;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .count {
+    font-size: 13px;
+    color: var(--t-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .may {
+    margin-top: -10px;
+  }
+  .foot {
+    margin-top: -16px;
+  }
+  .link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .link:focus-visible {
+    outline: 2px solid var(--t-blue);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .pick {
+    display: grid;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: 16rem;
+    overflow: auto;
+    border: 1px solid var(--t-hair);
+    border-radius: 9px;
+    color: var(--t-ink);
+  }
+  li {
+    padding: 9px 12px;
+  }
+  li + li {
+    border-top: 1px solid var(--t-hair);
+  }
+</style>

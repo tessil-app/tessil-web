@@ -1,10 +1,11 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DividerRow from "$lib/components/DividerRow.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextInput from "$lib/components/TextInput.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Dialog from "$lib/components/v3/Dialog.svelte";
+  import Field from "$lib/components/v3/Field.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import SettingGroup from "$lib/components/v3/SettingGroup.svelte";
   import { api } from "$lib/api/client";
   import { auth } from "$lib/stores/auth.svelte";
   import PlanRow from "./PlanRow.svelte";
@@ -49,13 +50,15 @@
   }
 
   function cancelConfirm() {
+    if (isDeleting) return;
     confirming = false;
     confirmEmail = "";
     errorMessage = null;
   }
 
-  async function deleteAccount() {
-    if (isDeleting) return;
+  async function deleteAccount(e: SubmitEvent) {
+    e.preventDefault();
+    if (isDeleting || confirmEmail.trim() !== auth.user?.email) return;
     isDeleting = true;
     errorMessage = null;
     try {
@@ -70,106 +73,76 @@
   }
 </script>
 
-<!-- One group, so the rows keep their shared lines. -->
-<div>
-{#if auth.user}
-  {@const email = auth.user.email}
-  <DividerRow title={t.emailTitle} body={t.emailBody}>
-    {#snippet actions()}
-      <span class="text-[13px] text-muted-foreground">{email}</span>
+<SettingGroup>
+  {#if auth.user}
+    {@const email = auth.user.email}
+    <Setting title={t.emailTitle} body={t.emailBody}>
+      {#snippet control()}<span class="value">{email}</span>{/snippet}
+    </Setting>
+  {/if}
+  <PlanRow />
+  <LanguageRow />
+</SettingGroup>
+
+<SettingGroup>
+  <Setting title={t.dataTitle} body={t.dataBody}>
+    {#snippet control()}
+      <Button onclick={exportAccount} working={isExporting}>{isExporting ? t.preparing : t.export}</Button>
     {/snippet}
-  </DividerRow>
-{/if}
+    {#if exportError}
+      <Notice kind="bad" title={exportError}>
+        {#snippet action()}<Button kind="plain" size="sm" onclick={exportAccount}>{t.retry}</Button>{/snippet}
+      </Notice>
+    {/if}
+  </Setting>
+  <Setting title={t.dangerTitle} body={t.dangerBody}>
+    {#snippet control()}<Button kind="careful" onclick={startConfirm}>{t.deleteAccount}</Button>{/snippet}
+  </Setting>
+</SettingGroup>
 
-<PlanRow />
-
-<LanguageRow />
-
-<DividerRow
-  title={t.dataTitle}
-  body={t.dataBody}
->
+<Dialog open={confirming} title={t.deleteAsk} onClose={cancelConfirm}>
+  <form id="delete-account" onsubmit={deleteAccount} novalidate>
+    <p>{t.dangerBody}</p>
+    <Field
+      id="confirm-email"
+      type="email"
+      label={t.typeToConfirm(auth.user?.email ?? "")}
+      bind:value={confirmEmail}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck={false}
+      error={errorMessage ?? undefined}
+      disabled={isDeleting}
+    />
+  </form>
   {#snippet actions()}
+    <Button kind="soft" onclick={cancelConfirm} disabled={isDeleting}>{t.keep}</Button>
     <Button
-      variant="secondary"
-      fullWidth={false}
-      onclick={exportAccount}
-      disabled={isExporting}
+      kind="final"
+      type="submit"
+      form="delete-account"
+      working={isDeleting}
+      disabled={confirmEmail.trim() !== auth.user?.email}
     >
-      {#if isExporting}
-        <Spinner aria-hidden="true" />
-        {t.preparing}
-      {:else}
-        {t.export}
-      {/if}
+      {isDeleting ? t.deleting : t.permanently}
     </Button>
   {/snippet}
+</Dialog>
 
-  {#snippet expanded()}
-    {#if exportError}
-      <Alert tone="destructive">
-        {exportError}
-        {#snippet action()}
-          <Button variant="secondary" fullWidth={false} onclick={exportAccount}>
-            {t.retry}
-          </Button>
-        {/snippet}
-      </Alert>
-    {/if}
-  {/snippet}
-</DividerRow>
-
-<DividerRow
-  title={t.dangerTitle}
-  body={t.dangerBody}
->
-  {#snippet actions()}
-    {#if !confirming}
-      <Button variant="destructive" fullWidth={false} onclick={startConfirm}>
-        {t.deleteAccount}
-      </Button>
-    {/if}
-  {/snippet}
-
-  {#snippet expanded()}
-    {#if confirming && auth.user}
-      <div class="flex flex-wrap items-end gap-2">
-        <div class="flex-1 basis-64 min-w-0">
-          <TextInput
-            id="confirm-email"
-            type="email"
-            label={t.typeToConfirm(auth.user.email)}
-            bind:value={confirmEmail}
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck={false}
-            error={errorMessage ?? undefined}
-            disabled={isDeleting}
-          />
-        </div>
-        <Button
-          variant="secondary"
-          fullWidth={false}
-          onclick={cancelConfirm}
-          disabled={isDeleting}
-        >
-          {t.cancel}
-        </Button>
-        <Button
-          variant="destructive"
-          fullWidth={false}
-          onclick={deleteAccount}
-          disabled={isDeleting || confirmEmail.trim() !== auth.user.email}
-        >
-          {#if isDeleting}
-            <Spinner aria-hidden="true" />
-            {t.deleting}
-          {:else}
-            {t.permanently}
-          {/if}
-        </Button>
-      </div>
-    {/if}
-  {/snippet}
-</DividerRow>
-</div>
+<style>
+  .value {
+    color: var(--t-ink);
+  }
+  form {
+    display: grid;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  p {
+    margin: 0;
+  }
+  form :global(label) {
+    color: var(--t-ink);
+    overflow-wrap: anywhere;
+  }
+</style>

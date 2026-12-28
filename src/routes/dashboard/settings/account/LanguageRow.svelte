@@ -3,9 +3,10 @@
   // translated, and so will emails. Saved on the account, so it holds on
   // every device.
 
-  import Alert from "$lib/components/Alert.svelte";
-  import DividerRow from "$lib/components/DividerRow.svelte";
-  import Select from "$lib/components/Select.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Segmented from "$lib/components/v3/Segmented.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
+  import { toast } from "$lib/components/v3/toast.svelte";
   import { appLocale, chooseLocale } from "$lib/i18n/app.svelte";
   import { isLocale, LANGUAGE_NAME, LOCALES } from "$lib/i18n/locale";
 
@@ -13,40 +14,28 @@
   const t = $derived(settingsMessages[appLocale()].language);
   let value = $state<string>(appLocale());
   let error = $state<string | null>(null);
-  let saved = $state(false);
 
   async function save(next: string) {
     if (!isLocale(next)) return;
     error = null;
-    saved = false;
     try {
       await chooseLocale(next);
-      saved = true;
+      toast.say(t.saved);
     } catch {
+      value = appLocale();
       error = t.failed;
     }
   }
 </script>
 
-<DividerRow
-  title="Language / Taal"
-  body={t.body}
->
-  {#snippet actions()}
-    <Select
-      id="account-language"
-      aria-label="Language / Taal"
+<Setting title="Language / Taal" body={t.body}>
+  {#snippet control()}
+    <Segmented
+      label="Language / Taal"
       bind:value
-      onchange={() => void save(value)}
-      options={LOCALES.map((l) => ({ value: l, label: LANGUAGE_NAME[l] }))}
-      class="w-40"
+      onChange={(next) => void save(next)}
+      options={LOCALES.map((l) => ({ value: l as string, label: LANGUAGE_NAME[l] }))}
     />
   {/snippet}
-  {#snippet expanded()}
-    {#if error}
-      <Alert tone="destructive">{error}</Alert>
-    {:else if saved}
-      <p class="text-sm text-muted-foreground" role="status">{t.saved}</p>
-    {/if}
-  {/snippet}
-</DividerRow>
+  {#if error}<Notice kind="bad" title={error} />{/if}
+</Setting>

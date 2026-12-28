@@ -5,11 +5,9 @@
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import Alert from "$lib/components/Alert.svelte";
-  import Button from "$lib/components/Button.svelte";
-  import DividerRow from "$lib/components/DividerRow.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
-  import TextLink from "$lib/components/TextLink.svelte";
+  import Button from "$lib/components/v3/Button.svelte";
+  import Notice from "$lib/components/v3/Notice.svelte";
+  import Setting from "$lib/components/v3/Setting.svelte";
   import { api, type BillingStatusResponse } from "$lib/api/client";
   import { PORTALS_ANNOUNCED } from "$lib/config/launch";
   import { planName as nameOf } from "$lib/config/plans";
@@ -91,45 +89,34 @@
 </script>
 
 {#if visible}
-  <DividerRow title={t.title} {body}>
-    {#snippet actions()}
+  <Setting title={t.title} {body}>
+    {#snippet control()}
       {#if paid}
-        <Button variant="secondary" fullWidth={false} onclick={manage} disabled={opening}>
-          {#if opening}
-            <Spinner aria-hidden="true" />
-          {/if}
-          {t.manage}
-        </Button>
+        <Button onclick={manage} working={opening}>{t.manage}</Button>
       {:else if status && onPaidPlan}
         <!-- A plan given by hand: nothing to manage, but the plans can be looked at. -->
-        <Button variant="secondary" fullWidth={false} href={hrefFor("/pricing", locale)}>{t.seePlans}</Button>
+        <Button href={hrefFor("/pricing", locale)}>{t.seePlans}</Button>
       {:else if status && PORTALS_ANNOUNCED && arrival === null}
-        <Button fullWidth={false} href={hrefFor("/pricing", locale)}>{t.upgrade}</Button>
+        <Button kind="primary" href={hrefFor("/pricing", locale)}>{t.upgrade}</Button>
       {/if}
     {/snippet}
-
-    {#snippet expanded()}
-      {#if arrival === "waiting"}
-        <Alert tone="info">
-          <span class="inline-flex items-center gap-2">
-            <Spinner aria-hidden="true" />
-            {t.waiting}
-          </span>
-        </Alert>
-      {:else if arrival === "active"}
-        <Alert tone="success" onClose={() => (arrival = null)}>
-          {t.active(planName)}
-          <TextLink href="/dashboard/forms/new">{t.createPortal}</TextLink>
-        </Alert>
-      {:else if arrival === "slow"}
-        <Alert tone="warning">
-          {t.slow}
-          <TextLink href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</TextLink>.
-        </Alert>
-      {/if}
-      {#if openError}
-        <Alert tone="destructive">{openError}</Alert>
-      {/if}
-    {/snippet}
-  </DividerRow>
+    {#if arrival === "waiting"}
+      <Notice title={t.waiting} />
+    {:else if arrival === "active"}
+      <Notice kind="ok" title={t.active(planName)}>
+        {#snippet action()}<Button kind="plain" size="sm" href="/dashboard/forms/new">{t.createPortal}</Button>{/snippet}
+      </Notice>
+    {:else if arrival === "slow"}
+      <Notice kind="warn" title={t.slow}><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</Notice>
+    {/if}
+    {#if openError}<Notice kind="bad" title={openError} />{/if}
+  </Setting>
 {/if}
+
+<style>
+  a {
+    color: var(--t-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
