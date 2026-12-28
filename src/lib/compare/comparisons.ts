@@ -87,7 +87,7 @@ const sendComparisons: Comparison[] = [
       { label: "End-to-end encrypted", tessil: TESSIL.e2e, competitor: "Enterprise plan only (50+ seats), on request" },
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: "Not on free or standard plans" },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: "No; sending needs a free account" },
-      { label: "Free limits", tessil: "1 GB per transfer, 2 GB a month, links up to 7 days", competitor: "3 GB or 10 transfers per 30 days, links 3 days" },
+      { label: "Free limits", tessil: "500 MB per transfer, links up to 3 days; with a free account 1 GB, 2 GB a month, 7 days", competitor: "3 GB or 10 transfers per 30 days, links 3 days" },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "EU (NL); owned by Bending Spoons" },
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "Ads on the free tier" },
@@ -97,7 +97,7 @@ const sendComparisons: Comparison[] = [
     ],
     verdict: [
       "If you just want to lob a file at someone and privacy isn't a concern, WeTransfer is fine once you have an account. If you'd rather the service physically can't read what you send - for client work, documents, anything sensitive - Tessil gives you that without giving up the simple link-based flow.",
-      "The free limits are now close: WeTransfer allows 3 GB per 30 days, Tessil 1 GB per transfer and 2 GB a month. WeTransfer's paid plans send far larger files; Tessil's answer is end-to-end encryption on every plan, including the free one, and no ads.",
+      "The free limits are now close: WeTransfer allows 3 GB per 30 days, Tessil 1 GB per transfer and 2 GB a month with a free account, or 500 MB per transfer without one. WeTransfer's paid plans send far larger files; Tessil's answer is end-to-end encryption on every plan, including the free one, and no ads.",
     ],
     faq: [
       {
@@ -106,7 +106,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can Tessil send large files like WeTransfer?",
-        a: "Up to 1 GB per transfer for free and 5 GB per file on Pro. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
+        a: "Up to 500 MB per transfer without an account, 1 GB with a free account and 5 GB per file on Pro. WeTransfer's paid plans go much larger; its free plan allows 3 GB in total per 30 days.",
       },
       {
         q: "Do I need an account to use Tessil?",
@@ -225,7 +225,7 @@ const sendComparisons: Comparison[] = [
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: true },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
-      { label: "Largest transfer, free", tessil: "1 GB", competitor: "5 GB" },
+      { label: "Largest transfer, free", tessil: "1 GB; 500 MB without an account", competitor: "5 GB" },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "Swiss company (part of Swiss Post)" },
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None" },
       { label: "Price", tessil: TESSIL.price, competitor: "Free Send + paid Tresorit" },
@@ -271,7 +271,7 @@ const sendComparisons: Comparison[] = [
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: true },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
       { label: "Open source", tessil: TESSIL.openSource, competitor: "Encryption library only" },
-      { label: "Largest transfer, free", tessil: "1 GB", competitor: "5 GB stored; up to 10 GB sent live" },
+      { label: "Largest transfer, free", tessil: "1 GB; 500 MB without an account", competitor: "5 GB stored; up to 10 GB sent live" },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "United States (Socket)" },
       { label: "Ads & third-party tracking", tessil: TESSIL.tracking, competitor: "None" },
       { label: "Optional accounts / list of transfers", tessil: true, competitor: false },
@@ -289,7 +289,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Does Tessil delete transfers automatically like Wormhole?",
-        a: "Yes - transfers expire based on the time and download limits you set. Wormhole lets the sender pick up to 24 hours; Tessil goes up to 7 days for free.",
+        a: "Yes - transfers expire based on the time and download limits you set. Wormhole lets the sender pick up to 24 hours; Tessil goes up to 3 days without an account and 7 days with a free one.",
       },
       {
         q: "Where is each service hosted?",
@@ -315,7 +315,7 @@ const sendComparisons: Comparison[] = [
       { label: "End-to-end encrypted", tessil: TESSIL.e2e, competitor: "No; encrypted in transit and at rest" },
       { label: "Key never reaches the server", tessil: TESSIL.keyServer, competitor: false },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
-      { label: "Largest transfer, free", tessil: "1 GB", competitor: "50 GB" },
+      { label: "Largest transfer, free", tessil: "1 GB; 500 MB without an account", competitor: "50 GB" },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "Switzerland (Infomaniak's data centres)" },
       { label: "Open source", tessil: TESSIL.openSource, competitor: "No public server code found" },
       { label: "Password protection", tessil: TESSIL.password, competitor: true },
@@ -332,7 +332,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Can I send 50 GB with Tessil?",
-        a: "No. Free transfers on Tessil go up to 1 GB, and Pro to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
+        a: "No. Free transfers on Tessil go up to 500 MB, or 1 GB with a free account, and Pro to 5 GB per file. If you need to send 50 GB of non-sensitive files, SwissTransfer is the better fit.",
       },
       {
         q: "Is Switzerland or the EU better for privacy?",
@@ -359,7 +359,7 @@ const sendComparisons: Comparison[] = [
     rows: [
       { label: "Encrypted in your browser, key never on the server", tessil: TESSIL.keyServer, competitor: "Not as its security page describes it" },
       { label: "Works without an account", tessil: TESSIL.noAccount, competitor: true },
-      { label: "Largest transfer, free", tessil: "1 GB", competitor: "No limit" },
+      { label: "Largest transfer, free", tessil: "1 GB; 500 MB without an account", competitor: "No limit" },
       { label: "Hosting / jurisdiction", tessil: TESSIL.hosting, competitor: "AWS, several regions; France on business plans" },
       { label: "Open source", tessil: TESSIL.openSource, competitor: false },
       { label: "Password protection", tessil: TESSIL.password, competitor: true },
@@ -376,7 +376,7 @@ const sendComparisons: Comparison[] = [
       },
       {
         q: "Does Tessil have a file size limit?",
-        a: "Yes: 1 GB per transfer on the free plan and 5 GB per file on Pro. That is the honest cost of encrypting everything in the browser.",
+        a: "Yes: 500 MB per transfer without an account, 1 GB with a free account and 5 GB per file on Pro. That is the honest cost of encrypting everything in the browser.",
       },
       {
         q: "Where are files stored?",
