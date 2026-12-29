@@ -55,10 +55,15 @@
     }
   }
 
+  // Some items show only on a phone; a hidden one cannot take the focus.
+  function shownItems(): HTMLElement[] {
+    return [...(menuEl?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])].filter(
+      (item) => item.getClientRects().length > 0,
+    );
+  }
+
   function focusFirstItem() {
-    if (!menuEl) return;
-    const first = menuEl.querySelector<HTMLElement>('[role="menuitem"]');
-    first?.focus();
+    shownItems()[0]?.focus();
   }
 
   function focusMenu() {
@@ -67,9 +72,7 @@
 
   function handleMenuKey(e: KeyboardEvent) {
     if (!menuEl) return;
-    const items = Array.from(
-      menuEl.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    );
+    const items = shownItems();
     if (items.length === 0) return;
     const current = document.activeElement as HTMLElement | null;
     const idx = current ? items.indexOf(current) : -1;

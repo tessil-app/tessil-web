@@ -12,9 +12,13 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
 
   interface Props {
     class?: string;
+    /** A row of the account menu, with the names written out. */
+    inMenu?: boolean;
+    /** After a language was picked. */
+    onPick?: () => void;
   }
 
-  let { class: className }: Props = $props();
+  let { class: className, inMenu = false, onPick }: Props = $props();
 
   const pathname = $derived(page.url.pathname);
   const current = $derived(uiLocale(pathname));
@@ -25,14 +29,21 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
   );
   const visible = $derived(app || targets.filter((t) => t.path).length > 1);
 
-  // Two flat squares, the size of the account button. The language being
-  // read is the filled one.
-  const itemClass =
-    "inline-flex h-7 min-w-7 items-center justify-center rounded-[8px] px-1.5 text-[12px] font-medium uppercase tracking-[0.02em] transition-[background-color,color] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
+  // In the header two flat squares, the size of the account button. The
+  // language being read is the filled one.
+  const itemClass = $derived(
+    cn(
+      "inline-flex items-center justify-center font-medium transition-[background-color,color] duration-150 ease-out focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+      inMenu
+        ? "h-7 rounded-[7px] px-2 text-[13px] pointer-coarse:h-9"
+        : "h-7 min-w-7 rounded-[8px] px-1.5 text-[12px] uppercase tracking-[0.02em]",
+    ),
+  );
   const onClass = "bg-foreground/[0.07] text-foreground";
   const offClass = "text-muted-foreground hover:bg-accent hover:text-foreground";
 
   async function pick(locale: Locale) {
+    onPick?.();
     if (locale !== current) await chooseLocale(locale).catch(() => {});
   }
 </script>
@@ -43,7 +54,7 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
     role="group"
     aria-label="Language / Taal"
   >
-    <span class="inline-flex pr-1 text-muted-foreground max-[359px]:hidden" aria-hidden="true">
+    <span class={cn("inline-flex pr-1 text-muted-foreground", !inMenu && "max-[359px]:hidden")} aria-hidden="true">
       <IconGlobeSimpleRegular class="size-4" />
     </span>
     {#each LOCALES as locale (locale)}
@@ -52,29 +63,40 @@ import { canonicalPath, localizedPath } from "$lib/i18n/paths";
         <button
           type="button"
           lang={HTML_LANG[locale]}
-          aria-pressed={on}
-          aria-label={LANGUAGE_NAME[locale]}
-          title={LANGUAGE_NAME[locale]}
+          role={inMenu ? "menuitemradio" : undefined}
+          aria-checked={inMenu ? on : undefined}
+          aria-pressed={inMenu ? undefined : on}
+          aria-label={inMenu ? undefined : LANGUAGE_NAME[locale]}
+          title={inMenu ? undefined : LANGUAGE_NAME[locale]}
           onclick={() => pick(locale)}
           class={cn(itemClass, "hover:cursor-pointer", on ? onClass : offClass)}
         >
-          {locale}
+          {inMenu ? LANGUAGE_NAME[locale] : locale}
         </button>
       {:else}
         {@const target = targets.find((t) => t.locale === locale)?.path}
         {#if on || !target}
-          <span class={cn(itemClass, onClass)} aria-current="true" title={LANGUAGE_NAME[locale]}>{locale}</span>
+          {#if inMenu}
+            <span class={cn(itemClass, onClass)} role="menuitemradio" aria-checked="true" tabindex="-1">{LANGUAGE_NAME[locale]}</span>
+          {:else}
+            <span class={cn(itemClass, onClass)} aria-current="true" title={LANGUAGE_NAME[locale]}>{locale}</span>
+          {/if}
         {:else}
           <a
             href={target}
             hreflang={HTML_LANG[locale]}
             lang={HTML_LANG[locale]}
-            aria-label={LANGUAGE_NAME[locale]}
-            title={LANGUAGE_NAME[locale]}
-            onclick={() => rememberLocale(locale)}
+            role={inMenu ? "menuitemradio" : undefined}
+            aria-checked={inMenu ? false : undefined}
+            aria-label={inMenu ? undefined : LANGUAGE_NAME[locale]}
+            title={inMenu ? undefined : LANGUAGE_NAME[locale]}
+            onclick={() => {
+              rememberLocale(locale);
+              onPick?.();
+            }}
             class={cn(itemClass, offClass)}
           >
-            {locale}
+            {inMenu ? LANGUAGE_NAME[locale] : locale}
           </a>
         {/if}
       {/if}
